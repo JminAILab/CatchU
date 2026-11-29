@@ -144,9 +144,34 @@ const TAG_SCREEN_NAMES: Record<ItemTagForm, string> = {
 const MATERIAL_WORDS: ReadonlySet<string> = new Set(['텍스트 자료', '올린 문서', '자료', '문서']);
 const CATCH_WORDS: ReadonlySet<string> = new Set(['작업(기록 제목 없음)', '작업']);
 
-/** 표 글자와 뒤 낱말을 함께 바꾼 글. 그 꼴이 받는 낱말이 아니면 null. */
-function tagWithWordName(form: ItemTagForm, word: string): string | null {
-  if (form === 'TEXT_MATERIAL' || form === 'PDF_MATERIAL') return MATERIAL_WORDS.has(word) ? TAG_SCREEN_NAMES[form] : null;
+/**
+ * 「문서」로 끝나는 낱말 뒤에 올 때 함께 바꾸는 조사·어미(PR #661 리뷰). 「문서」와 바꾼 「자료」는 받침이 없어 받침 없는 꼴만 둔다.
+ * 긴 것부터 맞춰 본다. 목록에 없는 말이 오면 표 글자만 바꾸므로 말이 조금 겹칠 뿐 뜻은 그대로다.
+ */
+const NOUN_PARTICLES = ['에서는', '에서도', '입니다', '이었다', '에서', '에게', '에는', '에도', '까지', '부터', '처럼', '보다', '마다', '라고', '라는',
+  '라면', '이다', '이고', '이며', '이나', '이라', '인데', '인지', '였다', '였고', '였던', '들을', '들은', '들이', '들의', '들에', '들과', '들도', '로는',
+  '로도', '로서', '에', '를', '는', '가', '와', '의', '로', '도', '만', '나', '랑', '들', '다', '란'];
+const HANGUL_SYLLABLE = /^[가-힣]/u;
+
+/**
+ * 낱말이 여기서 끝나는가. 뒤가 한글이 아니면 끝난 것이고, 한글이면 조사·어미 하나가 온 뒤 한글이 아닐 때만 끝난 것으로 본다.
+ * 「문서화」·「문서상」·「문서가이드」처럼 다른 단어로 이어지면 끝나지 않은 것이다.
+ */
+function endsWordHere(rest: string): boolean {
+  if (!HANGUL_SYLLABLE.test(rest)) return true;
+  return NOUN_PARTICLES.some((particle) => rest.startsWith(particle) && !HANGUL_SYLLABLE.test(rest.slice(particle.length)));
+}
+
+/**
+ * 표 글자와 뒤 낱말을 함께 바꾼 글. 그 꼴이 받는 낱말이 아니면 null. rest는 낱말 뒤의 글이다.
+ * 「문서」로 끝나는 낱말은 「자료」로 바뀌므로, 뒤 글자와 이어진 다른 단어면 함께 바꾸지 않는다(「「가」 문서화」 → 「PDF 자료화」가 되면 뜻이 달라진다).
+ * 「자료」·「작업」은 바꾼 뒤에도 그 말이 남아(「텍스트 자료실」·「Catch 작업자」) 뜻이 바뀌지 않으므로 뒤를 보지 않는다.
+ */
+function tagWithWordName(form: ItemTagForm, word: string, rest: string): string | null {
+  if (form === 'TEXT_MATERIAL' || form === 'PDF_MATERIAL') {
+    if (!MATERIAL_WORDS.has(word) || (word.endsWith('문서') && !endsWordHere(rest))) return null;
+    return TAG_SCREEN_NAMES[form];
+  }
   return CATCH_WORDS.has(word) ? 'Catch 작업' : null;
 }
 
@@ -166,12 +191,14 @@ const TAG_IN_TEXT = new RegExp(`「([가-힣]{1,2})」(?:( ?)(${TAG_SUFFIX_PATTE
  */
 export function replaceItemTags(item: GatedItem, itemTags: ReadonlyMap<string, ItemTagForm>): GatedItem {
   if (itemTags.size === 0) return item;
-  const text = item.text.replace(TAG_IN_TEXT, (match: string, tag: string, space: string | undefined, suffix: string | undefined) => {
-    const form = itemTags.get(tag);
-    if (form === undefined) return match;
-    if (suffix === undefined) return TAG_SCREEN_NAMES[form];
-    return tagWithWordName(form, suffix) ?? `${TAG_SCREEN_NAMES[form]}${space ?? ''}${suffix}`;
-  });
+  const text = item.text.replace(TAG_IN_TEXT,
+    (match: string, tag: string, _space: string | undefined, suffix: string | undefined, offset: number, whole: string) => {
+      const form = itemTags.get(tag);
+      if (form === undefined) return match;
+      if (suffix === undefined) return TAG_SCREEN_NAMES[form];
+      // 함께 바꾸지 않는 낱말은 표 글자만 바꾸고 빈칸 하나를 두고 남긴다(「「가」문서화」도 「PDF 자료 문서화」).
+      return tagWithWordName(form, suffix, whole.slice(offset + match.length)) ?? `${TAG_SCREEN_NAMES[form]} ${suffix}`;
+    });
   return text === item.text ? item : { ...item, text };
 }
 

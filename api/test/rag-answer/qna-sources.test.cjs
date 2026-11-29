@@ -372,6 +372,20 @@ test('#653 이슈 구성: 보낸 머리글의 표 글자만 itemTags에 들고, 
     ['「다」 문서와 「가」 자료에 같은 내용이 있다', '텍스트 자료와 PDF 자료에 같은 내용이 있다'],
     ['「다」텍스트 자료에서 확인된다', '텍스트 자료에서 확인된다'],
   ];
+
+  // PR #661 리뷰: 「문서」로 끝나는 낱말은 「자료」로 바뀌므로, 뒤 글자와 이어진 다른 단어(「문서화」)면 함께 바꾸지 않는다.
+  // 실패 조건: 「「가」 문서화」가 「PDF 자료화」가 되어 뜻이 달라짐. 조사·어미가 오면 지금처럼 함께 바꾼다.
+  const wordEnd = [
+    ['「가」 문서화 경험을 설명했다', 'PDF 자료 문서화 경험을 설명했다'],
+    ['「다」 문서상으로는 확인된다', '텍스트 자료 문서상으로는 확인된다'],
+    ['「가」 문서가이드를 썼다', 'PDF 자료 문서가이드를 썼다'],
+    ['「가」문서화', 'PDF 자료 문서화'],
+    ['「가」 올린 문서에서 보인다', 'PDF 자료에서 보인다'],
+    ['「가」 문서들을 보면', 'PDF 자료들을 보면'],
+    ['「가」 문서였다.', 'PDF 자료였다.'],
+    ['「다」 자료실에 있다', '텍스트 자료실에 있다'],
+  ];
+  for (const [before, after] of wordEnd) assert.equal(replaceItemTags(answerItem(before), itemTags).text, after, before);
   for (const [before, after] of cases) assert.equal(replaceItemTags(answerItem(before), itemTags).text, after, before);
 });
 
