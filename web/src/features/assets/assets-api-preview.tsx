@@ -6,6 +6,7 @@ import { AssetsConnected, type RepositoryManagementBindings } from "./assets-con
 import { createAuthorDescriptionApi } from "./author-description-api";
 import { createCatchApi } from "./catch-api";
 import { previewCatches, previewRepositories } from "./fixtures";
+import type { CatchAsset } from "./types";
 import styles from "./assets.module.css";
 
 // 합성 응답을 API 경계로 전달하는 개발 도구. 인증·실제 서버 연결을 가장하지 않는다.
@@ -21,12 +22,19 @@ const RESPONSE_MODES = [
   ["save", "저장 실패"],
   ["all", "모두 실패(목록 포함)"],
   ["login", "작성자 설명 저장의 로그인 만료"],
+  ["description", "작성자 설명 조회 실패"],
 ] as const;
 type ResponseMode = (typeof RESPONSE_MODES)[number][0];
-type ResponseSettings = { mode: ResponseMode; catchDelayMs: number; descriptionDelayMs: number };
+/** 상세·작성자 설명 조회가 돌려주는 내용의 길이(#667). `short`는 다시 읽은 뒤 내용이 짧아진 경우를 만든다. */
+const CONTENT_LENGTHS = [
+  ["full", "그대로"],
+  ["short", "짧게(사실·근거·질문 하나씩, 작성자 설명 없음)"],
+] as const;
+type ContentLength = (typeof CONTENT_LENGTHS)[number][0];
+type ResponseSettings = { mode: ResponseMode; content: ContentLength; catchDelayMs: number; descriptionDelayMs: number };
 const DEFAULT_DELAY_MS = 180;
 const MAX_DELAY_MS = 20000;
-const defaultSettings: ResponseSettings = { mode: "success", catchDelayMs: DEFAULT_DELAY_MS, descriptionDelayMs: DEFAULT_DELAY_MS };
+const defaultSettings: ResponseSettings = { mode: "success", content: "full", catchDelayMs: DEFAULT_DELAY_MS, descriptionDelayMs: DEFAULT_DELAY_MS };
 function initialSettings(): ResponseSettings {
   if (typeof window === "undefined") return defaultSettings;
   const requested = new URLSearchParams(window.location.search).get("failure");
@@ -55,9 +63,17 @@ records.set(previewCatches[0].catchId, { ...structuredClone(previewCatches[0]), 
   { kind: "REWORKED_LINES", paths: ["src/errors/error-response.ts"], commits: ["4f1c9a2e7b3d5c8a1f6e0b9d2c4a7e5f3b8d1c06", "a7d3e5f1c9b2d4e6f8a0c1b3d5e7f9a2c4b6d8e0"] },
   { kind: "TEST_FILES_PRESENT", paths: ["test/errors/error-response.test.ts"], commits: ["c2e4f6a8b0d1e3f5a7c9b2d4e6f8a0c1e3b5d7f9"] },
 ] });
+/** 상세 조회 응답만 짧게 줄인 사본. 메모리의 합성 자료와 목록·저장 응답은 그대로다. */
+function shortened(item: CatchAsset): CatchAsset {
+  return {
+    ...item, workFacts: item.workFacts.slice(0, 1), revisitFacts: [],
+    evidence: item.evidence.slice(0, 1).map((evidence) => ({ ...evidence, representedFacts: evidence.representedFacts.slice(0, 1), coverageLimits: [] })),
+    reflection: { ...item.reflection, questions: item.reflection.questions.slice(0, 1) },
+  };
+}
 const api = createCatchApi(async (path, options) => {
   // 요청을 받을 때의 설정으로 응답한다. 기다리는 동안 설정을 바꿔도 이미 보낸 요청의 결과는 바뀌지 않는다.
-  const { mode, catchDelayMs } = settings;
+  const { mode, content, catchDelayMs } = settings;
   await wait(path.startsWith("/catches?") ? DEFAULT_DELAY_MS : catchDelayMs);
   if (mode === "all" || (mode === "detail" && !path.startsWith("/catches?"))) {
     return readApiResponse(Response.json({ code: "INTERNAL_ERROR", message: "모의 오류" }, { status: 500 }));
@@ -93,7 +109,7 @@ const api = createCatchApi(async (path, options) => {
     }));
   }
   const item = records.get(decodeURIComponent(url.pathname.split("/").at(-1) ?? ""));
-  return readApiResponse(item ? Response.json(item)
+  return readApiResponse(item ? Response.json(content === "short" ? shortened(item) : item)
     : Response.json({ code: "RESOURCE_UNAVAILABLE", message: "열 수 없음" }, { status: 404 }));
 });
 
@@ -104,9 +120,10 @@ const descriptions = new Map<string, string>([
   [previewCatches[1].catchId, "[합성] 칸 제목 없이 쓴 옛 설명입니다."],
 ]);
 const descriptionApi = createAuthorDescriptionApi(async (path, options = {}) => {
-  const { mode, descriptionDelayMs } = settings;
+  const { mode, content, descriptionDelayMs } = settings;
   await wait(descriptionDelayMs);
   const catchId = decodeURIComponent(path.split("/")[2] ?? "");
+  if (mode === "description" && options.method !== "PUT") return readApiResponse(Response.json({ code: "INTERNAL_ERROR", message: "모의 설명 조회 실패" }, { status: 500 }));
   if (options.method === "PUT") {
     if (mode === "save") return readApiResponse(Response.json({ code: "INTERNAL_ERROR", message: "모의 저장 실패" }, { status: 500 }));
     if (mode === "login") return readApiResponse(Response.json({ code: "AUTH_INVALID", message: "모의 로그인 만료" }, { status: 401 }));
@@ -114,7 +131,8 @@ const descriptionApi = createAuthorDescriptionApi(async (path, options = {}) => 
     const value = typeof body?.description === "string" ? body.description : "";
     if (value.trim()) descriptions.set(catchId, value); else descriptions.delete(catchId);
   }
-  const stored = descriptions.get(catchId) ?? null;
+  // 짧게: 읽을 때만 설명이 없는 것으로 돌려준다. 저장해 둔 합성 설명은 지우지 않는다.
+  const stored = content === "short" && options.method !== "PUT" ? null : descriptions.get(catchId) ?? null;
   return readApiResponse(Response.json({ authorDescription: stored, authorDescriptionUpdatedAt: stored === null ? null : new Date().toISOString() }));
 });
 
@@ -152,6 +170,12 @@ function ResponseSettingsPanel() {
           {RESPONSE_MODES.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
         </select>
       </label>
+      <label>상세 내용 길이
+        <select value={current.content} data-testid="preview-content-length"
+          onChange={(event) => changeSettings({ content: event.target.value as ContentLength })}>
+          {CONTENT_LENGTHS.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+        </select>
+      </label>
       <label>Catch 상세·저장 응답 지연(ms)
         <input type="number" min={0} max={MAX_DELAY_MS} step={100} value={current.catchDelayMs} data-testid="preview-catch-delay"
           onChange={(event) => changeSettings({ catchDelayMs: parseDelay(event.target.value) })} />
@@ -165,14 +189,20 @@ function ResponseSettingsPanel() {
   </details>;
 }
 
+/** 주소에 `editor=off`가 있으면 작성자 설명 편집기 없이 조립한다(#667: 편집기가 없는 상세의 스크롤 위치 확인). */
+function subscribeNothing() { return () => {}; }
+function editorOff() { return new URLSearchParams(window.location.search).get("editor") === "off"; }
+
 export function AssetsApiPreview() {
+  const withoutEditor = useSyncExternalStore(subscribeNothing, editorOff, () => false);
   return <div className={`${styles.preview} ${styles.standalonePreview}`}>
     <aside className={styles.previewToolbar}><div><strong>내 자산 API 연결 동작 · 모의 응답</strong>
       <p>자료와 응답은 모두 예시입니다. 실제 로그인·API·DB 연결 검증 화면이 아닙니다.</p>
-      <p>조회 실패는 failure=all, 상세 실패는 failure=detail, 저장 실패는 failure=save로 확인합니다. 작성자 설명 저장의 로그인 만료는 failure=login입니다.
+      <p>조회 실패는 failure=all, 상세 실패는 failure=detail, 저장 실패는 failure=save로 확인합니다. 작성자 설명 저장의 로그인 만료는 failure=login, 작성자 설명 조회 실패는 failure=description입니다.
+        editor=off를 붙이면 작성자 설명 편집기 없이 엽니다.
         저장은 메모리의 합성 자료에만 적용되고 새로고침하면 초기화됩니다.</p>
       <p>Catch 상세 창 머리말의 「검증용 응답 설정」에서 새로고침 없이 다음 응답과 응답 지연을 바꿀 수 있습니다.</p></div></aside>
-    <AssetsConnected api={api} descriptionApi={descriptionApi} repositories={previewRepositories}
+    <AssetsConnected api={api} descriptionApi={withoutEditor ? undefined : descriptionApi} repositories={previewRepositories}
       repositoryManagement={(bindings) => <ManagementPreview bindings={bindings} />}
       detailTools={<ResponseSettingsPanel />} />
   </div>;

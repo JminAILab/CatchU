@@ -236,9 +236,11 @@ export function AssetsView(props: AssetsViewProps) {
 
 /** 기록 칸의 구역 이름. 화면 낭독기에만 읽히고, 다시 읽은 뒤 초점을 둘 칸을 찾는 데도 쓴다(#666). */
 export const RECORD_COLUMN_LABEL = "Catch 기록과 초안";
+/** 쓰기 칸의 구역 이름. 화면 낭독기에만 읽히고, 다시 읽은 뒤 스크롤 위치를 되돌릴 칸을 찾는 데도 쓴다(#667). */
+export const WRITE_COLUMN_LABEL = "질문과 작성자 설명";
 
-/** 두 칸 배치의 기준(#635, #615와 같은 폭). `assets.module.css`의 같은 미디어 쿼리와 함께 고친다. */
-const WIDE_DETAIL_QUERY = "(min-width: 1200px) and (min-height: 600px)";
+/** 두 칸 배치의 기준(#635, #615와 같은 폭). `assets.module.css`의 같은 미디어 쿼리와 함께 고친다. 스크롤 위치 복원도 이 기준으로 배치를 확인한다(#667). */
+export const WIDE_DETAIL_QUERY = "(min-width: 1200px) and (min-height: 600px)";
 function subscribeWideDetail(onChange: () => void) {
   const query = window.matchMedia(WIDE_DETAIL_QUERY);
   query.addEventListener("change", onChange);
@@ -335,7 +337,7 @@ function CatchDetail({ item, state, repositoryName, onClose, onRetry, dataMode =
               : <p>{item.draft.status === "FAILED" ? "설명 초안을 생성하지 못했습니다. 위의 사실과 근거는 확인할 수 있습니다." : "생성된 설명 초안이 없습니다."}</p>}
           </section>}
         </section>
-        <section className={styles.writeColumn} aria-label="질문과 작성자 설명">
+        <section className={styles.writeColumn} aria-label={WRITE_COLUMN_LABEL}>
           <section className={styles.detailSection}><h3>생각해 볼 질문 <span className={styles.small}>본인만 확인</span></h3>
             {item.reflection.status === "GENERATED" && item.reflection.questions.length > 0 ? <ul className={styles.questions}>{item.reflection.questions.map((question, index) => <li key={index}>{question}</li>)}</ul>
               : <p>{item.reflection.status === "FAILED" ? "질문을 생성하지 못했습니다." : "생성된 질문이 없습니다."}</p>}
