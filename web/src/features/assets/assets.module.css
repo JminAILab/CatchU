@@ -16,6 +16,17 @@
 .preview h1, .preview h2, .preview h3, .preview h4, .preview p { margin-top: 0; }
 .previewToolbar { background: #edf2fc; border-bottom: 1px solid #d1ddee; padding: 18px max(24px, calc((100vw - 1120px) / 2)); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .previewToolbar p { font-size: 13px; margin: 4px 0 0; color: #4b5e7a; }
+/* 합성 미리보기 전용 검증 도구(#666). 상세 창 머리말 둘째 줄에 접힌 채로 둔다. 제품 화면에는 그려지지 않는다. */
+.previewTools { font-size: 13px; color: #4b5e7a; background: #edf2fc; border: 1px dashed #9db2d4; border-radius: 8px; padding: 6px 10px; }
+.previewTools summary { cursor: pointer; overflow-wrap: anywhere; }
+.previewTools p { margin: 6px 0 0; }
+.previewToolsFields { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
+.previewToolsFields label { display: grid; gap: 4px; font-weight: 600; }
+.previewToolsFields select, .previewToolsFields input { font: inherit; padding: 4px 6px; border: 1px solid #9db2d4; border-radius: 6px; background: #fff; color: var(--color-ink); max-width: 100%; }
+.previewToolsFields input { width: 9em; }
+/* 검증 도구만큼 머리말이 높아지므로, 초점을 받은 요소가 붙어 있는 머리말 밑에 가리지 않게 여백을 늘린다(한 줄 배치). */
+.catchDialog:has(.previewTools) { scroll-padding-top: 150px; }
+.catchDialog:has(.previewTools[open]) { scroll-padding-top: 300px; }
 .previewControls { display: flex; flex-wrap: wrap; gap: 14px; flex-shrink: 0; }
 .previewControls label { font-size: 12px; display: grid; gap: 3px; }
 .preview select { min-height: 44px; padding: 10px 14px; border: 1px solid #bdc8d6; border-radius: 9px; background: var(--color-surface); color: var(--ink); max-width: 100%; }
@@ -122,6 +133,8 @@
 /* 쓰기 칸. 한 줄 배치에서도 옅은 바탕으로 기록 칸과 구분한다. */
 .writeColumn { margin: 30px -32px 0; padding: 24px 32px 28px; background: var(--color-background); border-top: 1px solid var(--line); }
 .writeColumn > .detailSection:first-child { margin-top: 0; }
+/* 기록 칸은 두 칸 배치에서 Tab으로, 한 줄 배치에서는 읽지 못했던 상세를 다시 읽은 뒤(#666) 초점을 받는다. */
+.readColumn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }
 /* 질문마다 상자 하나 */
 .detailSection .questions { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
 .detailSection .questions li { margin: 0; padding: 11px 13px; border: 1px solid #d1ddee; border-radius: 8px; background: #f1f5fc; line-height: 1.65; }
@@ -180,7 +193,7 @@
   /* position: relative는 칸 안의 낭독기 전용 글자(절대 위치)가 칸 밖 창 스크롤을 만들지 않게 칸이 담으려는 것이다. */
   .readColumn, .writeColumn, .detailState { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 22px 26px 32px; }
   .writeColumn { margin: 0; border-top: 0; border-left: 1px solid var(--line); }
-  .readColumn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -4px; }
+  .readColumn:focus-visible { outline-offset: -4px; }
   .factGrid { grid-template-columns: 1fr; gap: 16px; margin-top: 22px; }
   .decisionBar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; margin: 0; padding: 8px 14px 10px; }
   .actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); min-width: 0; }
