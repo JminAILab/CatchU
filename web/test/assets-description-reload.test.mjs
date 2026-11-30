@@ -5,6 +5,9 @@
  * 상세를 비우므로 설명 편집기가 해제되고, 조회가 끝나면 서버 설명으로 새로 열린다(#461 리뷰 지적).
  * - 저장하지 않은 설명이 있으면 다시 읽기 전에 묻는다. 머무르면 다시 읽지 않아 입력·미저장 상태가 남는다.
  * - 계속하면 다시 읽는다. 저장하지 않은 설명이 없으면 묻지 않고 다시 읽는다.
+ * - 같은 Catch를 다시 읽어 상세가 보이면 저장하려던 전환 단추로 초점을 돌려준다(#650). 머물렀거나 읽지 못했거나
+ *   그 사이 상세가 닫히거나 다른 Catch로 바뀌면 돌려주지 않고, 사용자가 다른 곳으로 옮긴 초점은 빼앗지 않는다.
+ *   초점 시험의 화면 요소는 대역이다. 브라우저의 실제 초점과 화면 낭독기 낭독은 이 시험으로 확인하지 않는다.
  * 원본 tsx를 변환해 불러온다. Catch·설명 서버는 계약 모양 대역이며 실제 브라우저·api·DB 검증이 아니다.
  */
 import assert from "node:assert/strict";
@@ -45,7 +48,7 @@ const hooks = registerHooks({
     return nextLoad(url, context);
   },
 });
-const { reloadDetail } = await import(new URL("../src/features/assets/assets-connected.tsx", import.meta.url).href);
+const { reloadDetail, returnFocusToSwitch } = await import(new URL("../src/features/assets/assets-connected.tsx", import.meta.url).href);
 const { createAssetsStore } = await import(new URL("../src/features/assets/assets-store.ts", import.meta.url).href);
 const { createDescriptionEditorModel } = await import(new URL("../src/features/assets/author-description-editor.tsx", import.meta.url).href);
 const { UNSAVED_MESSAGE } = await import(new URL("../src/features/profile/use-unsaved-guard.ts", import.meta.url).href);
@@ -121,4 +124,88 @@ test("다시 불러오기: 저장하지 않은 설명이 없으면 묻지 않고
   assert.deepEqual(dialog.asked, []);
   assert.equal(api.calls.detail, 2);
   assert.equal(store.getSnapshot().mutation, null);
+});
+
+/** 처음 연 뒤의 상세 조회 결과를 시험이 정하는 Catch 대역. `detailResults`에서 차례로 꺼내 쓰고, 다 쓰면 성공이다. */
+async function failedDetail(kind, detailResults = []) {
+  const api = catchApi();
+  api.detail = async (catchId) => {
+    api.calls.detail += 1;
+    const next = api.calls.detail > 1 ? detailResults.shift() : undefined;
+    return next ? next() : { kind: "success", data: { ...item, catchId } };
+  };
+  const store = createAssetsStore(api);
+  await store.openDetail(item.catchId);
+  await store.update(kind === "mismatch" ? { kind, mismatch: true } : { kind, visibility: "PUBLIC" });
+  assert.equal(store.getSnapshot().mutation.status, "error");
+  return { api, store, registry: createUnsavedRegistry() };
+}
+
+test("다시 불러오기: 같은 Catch를 다시 읽으면 저장하려던 전환 단추의 종류를 돌려준다(공개·불일치)", async () => {
+  for (const kind of ["visibility", "mismatch"]) {
+    const { store, registry } = await failedDetail(kind);
+    assert.equal(await reloadDetail(store, item.catchId, confirmer(true).confirm, registry), kind);
+    assert.equal(store.getSnapshot().mutation, null); // 오류 안내가 사라지고 전환 단추를 다시 누를 수 있다
+  }
+});
+
+test("다시 불러오기: 머무르면 초점을 돌려줄 곳이 없다(다시 읽지 않는다)", async () => {
+  const { api, store, registry } = await failedDetailWithEditor("미저장 입력");
+  assert.equal(await reloadDetail(store, item.catchId, confirmer(false).confirm, registry), null);
+  assert.equal(api.calls.detail, 1);
+});
+
+test("다시 불러오기: 읽지 못하면 초점을 돌려주지 않고 저장 잠금도 그대로다", async () => {
+  const { store, registry } = await failedDetail("visibility", [async () => ({ kind: "lookup-failed", status: 500, code: "INTERNAL_ERROR" })]);
+  assert.equal(await reloadDetail(store, item.catchId, confirmer(true).confirm, registry), null);
+  assert.equal(store.getSnapshot().detailState, "error");
+  assert.equal(store.getSnapshot().mutation.status, "error");
+});
+
+test("다시 불러오기: 읽는 동안 상세를 닫거나 다른 Catch로 옮기면 초점을 돌려주지 않는다", async () => {
+  for (const next of [null, "synthetic-catch-other"]) {
+    let release;
+    const { store, registry } = await failedDetail("mismatch", [() => new Promise((resolve) => { release = () => resolve({ kind: "success", data: item }); })]);
+    const reloading = reloadDetail(store, item.catchId, confirmer(true).confirm, registry);
+    await tick();
+    const moved = store.openDetail(next);
+    release();
+    assert.equal(await reloading, null);
+    await moved;
+    assert.equal(store.getSnapshot().selectedId, next);
+  }
+});
+
+/** 화면 요소 대역. 초점을 받았는지만 기록한다. */
+function fakeScreen() {
+  const body = { isConnected: true };
+  const switches = { mismatch: { isConnected: true, focused: 0, focus() { this.focused += 1; } }, visibility: { isConnected: true, focused: 0, focus() { this.focused += 1; } } };
+  const root = { querySelector: (selector) => switches[/catch-(\w+)-switch/.exec(selector)?.[1]] ?? null };
+  return { body, switches, root };
+}
+
+test("초점 복귀: 초점이 문서로 빠져 있으면 저장하려던 전환 단추로 옮긴다", () => {
+  for (const active of ["body", "null", "removed"]) {
+    const { body, switches, root } = fakeScreen();
+    const activeElement = active === "body" ? body : active === "null" ? null : { isConnected: false };
+    assert.equal(returnFocusToSwitch(root, "visibility", { activeElement, body }), switches.visibility, active);
+    assert.equal(switches.visibility.focused, 1);
+    assert.equal(switches.mismatch.focused, 0);
+  }
+  const { body, switches, root } = fakeScreen();
+  assert.equal(returnFocusToSwitch(root, "mismatch", { activeElement: body, body }), switches.mismatch);
+  assert.equal(switches.mismatch.focused, 1);
+});
+
+test("초점 복귀: 사용자가 다른 곳으로 옮긴 초점은 빼앗지 않는다", () => {
+  const { body, switches, root } = fakeScreen();
+  const closeButton = { isConnected: true };
+  assert.equal(returnFocusToSwitch(root, "visibility", { activeElement: closeButton, body }), null);
+  assert.equal(switches.visibility.focused, 0);
+});
+
+test("초점 복귀: 전환 단추가 화면에 없으면 아무것도 하지 않는다", () => {
+  const { body } = fakeScreen();
+  assert.equal(returnFocusToSwitch({ querySelector: () => null }, "visibility", { activeElement: body, body }), null);
+  assert.equal(returnFocusToSwitch(null, "visibility", { activeElement: body, body }), null);
 });
