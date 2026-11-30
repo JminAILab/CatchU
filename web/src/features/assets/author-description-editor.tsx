@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { useUnsavedChanges } from "@/components/auth/use-unsaved-changes";
 import { UNSAVED_MESSAGE, useUnsavedGuard } from "@/features/profile/use-unsaved-guard";
 import { accessTokenStore } from "@/lib/access-token";
@@ -98,13 +98,20 @@ export function createDescriptionEditorModel(catchId: string, api: AuthorDescrip
 }
 
 /** Catch 상세의 작성자 설명 편집(U4 W1). 상세 모달 안에서 Catch마다 새로 마운트한다(key=catchId). */
-export function AuthorDescriptionEditor({ catchId, api, deps }: {
+export function AuthorDescriptionEditor({ catchId, api, deps, onLoadShown }: {
   catchId: string; api: AuthorDescriptionApi; deps?: DescriptionEditorDeps;
+  /**
+   * 설명 읽기가 끝나(성공·실패) 그 화면이 반영된 직후에 부른다(#667). 읽는 동안의 한 줄 안내가 글칸이나 실패 안내로 바뀌어
+   * 쓰기 칸 높이가 달라지는 때라, 상세 창이 쓰기 칸의 스크롤 위치를 다시 맞추는 데 쓴다. 응답 시각이 아니라 화면 반영 뒤다.
+   */
+  onLoadShown?: () => void;
 }) {
   const [model] = useState(() => createDescriptionEditorModel(catchId, api, deps));
   const view = useSyncExternalStore(model.store.subscribe, model.store.get, model.store.get);
   const dirty = view.load === "ready" && isDescriptionDirty(view.edit);
   useEffect(() => { void model.load(); return () => model.dispose(); }, [model]);
+  const loadShown = view.load !== "loading";
+  useLayoutEffect(() => { if (loadShown) onLoadShown?.(); }, [loadShown, onLoadShown]);
   useUnsavedGuard(dirty);
   // 상세를 연 채 뒤로·앞으로 가기로 catchId가 바뀌면 이 편집기가 해제된다.
   useUnsavedTraverseGuard(dirty, UNSAVED_MESSAGE);

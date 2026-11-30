@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { AssetsView, RECORD_COLUMN_LABEL, parseAuthorDescriptionFilter, parseVisibilityFilter } from "./assets-view";
+import { AssetsView, RECORD_COLUMN_LABEL, WIDE_DETAIL_QUERY, WRITE_COLUMN_LABEL, parseAuthorDescriptionFilter, parseVisibilityFilter } from "./assets-view";
 import { CatchActions } from "./catch-actions";
 import { createAssetsStore, sameFilter, type AssetsStore } from "./assets-store";
+import { createDetailScrollRestore, type DetailColumns } from "./detail-scroll-restore";
 import { catchErrorText, type CatchApi, type CatchListFilter } from "./catch-api";
 import type { AuthorDescriptionApi } from "./author-description-api";
 import { AuthorDescriptionEditor } from "./author-description-editor";
@@ -139,6 +140,15 @@ function keepSwitchInView(target: HTMLElement) {
   for (const type of USER_INPUT_EVENTS) dialog.addEventListener(type, stop, { passive: true });
 }
 
+/** 지금 화면의 기록 칸과 쓰기 칸(#667). 상세를 읽는 중이거나 읽지 못해 두 칸이 없으면 null이다. */
+function detailColumns(root: ParentNode | null): DetailColumns {
+  return {
+    record: root?.querySelector<HTMLElement>(FOCUS_SELECTORS.record) ?? null,
+    write: root?.querySelector<HTMLElement>(`section[aria-label="${WRITE_COLUMN_LABEL}"]`) ?? null,
+  };
+}
+const isWideDetail = () => window.matchMedia(WIDE_DETAIL_QUERY).matches;
+
 /** #106의 인증 가드 안에 조립하는 B 화면. 제품 경로나 토큰 저장소를 소유하지 않는다. */
 export function AssetsConnected({ api, descriptionApi, repositories, repositoryNotice, repositoryManagement, detailTools }: Props) {
   const store = useMemo(() => createAssetsStore(api), [api]);
@@ -156,13 +166,27 @@ export function AssetsConnected({ api, descriptionApi, repositories, repositoryN
   const rootRef = useRef<HTMLDivElement>(null);
   // 다시 불러오기 표. 상세를 닫거나 다른 Catch로 옮기거나 같은 Catch를 새로 열면 올라가, 앞서 누른 다시 불러오기가 초점을 옮기지 않는다(#650·#666).
   const reloadTicket = useRef(0);
-  useEffect(() => { reloadTicket.current += 1; }, [catchId, snapshot.managementOpen, store]);
+  // 다시 읽기 전의 두 칸 스크롤 위치(#667). 되돌리는 때와 버리는 때는 `detail-scroll-restore.ts`에 적었다.
+  const scrollRestore = useMemo(() => createDetailScrollRestore<ParentNode | null>({ columns: detailColumns, isWide: isWideDetail }), []);
+  // 상세를 닫거나 다른 Catch로 옮기거나 같은 Catch를 새로 열면 기억한 위치도 버린다.
+  useEffect(() => { reloadTicket.current += 1; scrollRestore.discard(); }, [catchId, snapshot.managementOpen, store, scrollRestore]);
+  // 기다리는 동안 한 줄 배치로 바뀌면 되돌리지 않는다. 다시 넓어져도 되살리지 않는다.
+  useEffect(() => {
+    const query = window.matchMedia(WIDE_DETAIL_QUERY);
+    const onChange = () => { if (!query.matches) scrollRestore.discard(); };
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, [scrollRestore]);
   /** 결정 줄과 본문의 다시 불러오기가 함께 쓴다. 다시 읽고, 그 결과에 맞는 곳으로 초점을 옮긴다(#650·#666). */
   function reloadAndReturnFocus() {
     const ticket = ++reloadTicket.current;
     const stopWatching = watchUserInput(rootRef.current);
+    // 스크롤 위치는 읽기 전에 기억한다. 되돌리기는 상세가 화면에 반영된 뒤 아래 효과가 한다.
+    const round = catchId ? scrollRestore.capture(rootRef.current, catchId) : null;
     void reloadDetail(store, catchId, (message) => window.confirm(message)).then((where) => {
       const touched = stopWatching();
+      // 확인창에서 머물렀으면 다시 읽지 않았으므로 이번에 기억한 위치를 버린다. 읽지 못한 경우(`retry`)는 기억해 둔다.
+      if (!where && round !== null) scrollRestore.discard(round);
       if (!where || ticket !== reloadTicket.current) return;
       const focused = returnFocusAfterReload(rootRef.current, where, document, touched);
       // 전환 단추는 좁은 화면에서 늦게 채워지는 내용에 밀리므로 보이게 따라간다. 사용자가 이미 화면을 움직였으면 따라가지 않는다.
@@ -199,6 +223,15 @@ export function AssetsConnected({ api, descriptionApi, repositories, repositoryN
   const listMatches = sameFilter(snapshot.filter, filter);
   const visibleCatchId = snapshot.managementOpen ? null : catchId;
   const detailMatches = snapshot.selectedId === visibleCatchId;
+  // 상세의 두 칸이 화면에 반영된 직후 스크롤 위치를 되돌린다(#667). 응답이 온 때가 아니라 그 화면이 그려진 뒤다.
+  const shownDetail = detailMatches && snapshot.detailState === "ready" ? snapshot.detail : undefined;
+  const hasDescriptionEditor = descriptionApi !== undefined;
+  useLayoutEffect(() => {
+    if (shownDetail) scrollRestore.detailShown(rootRef.current, shownDetail.catchId, hasDescriptionEditor);
+  }, [shownDetail, hasDescriptionEditor, scrollRestore]);
+  const descriptionShown = useCallback(() => {
+    if (catchId) scrollRestore.descriptionShown(rootRef.current, catchId);
+  }, [catchId, scrollRestore]);
   return (
     <div className={styles.preview} ref={rootRef}>
       <AssetsView dataMode="api" items={listMatches ? snapshot.items : []}
@@ -214,7 +247,8 @@ export function AssetsConnected({ api, descriptionApi, repositories, repositoryN
           onChange={(change) => { void store.update(change); }}
           onReload={reloadAndReturnFocus} /> : null}
         descriptionEditor={detailMatches && snapshot.detail && descriptionApi
-          ? <AuthorDescriptionEditor key={snapshot.detail.catchId} catchId={snapshot.detail.catchId} api={descriptionApi} /> : null}
+          ? <AuthorDescriptionEditor key={snapshot.detail.catchId} catchId={snapshot.detail.catchId} api={descriptionApi}
+            onLoadShown={descriptionShown} /> : null}
         detailNotice={<><ModalReauthNotice />{detailTools}</>}
         selectedId={visibleCatchId}
         hasMore={listMatches && snapshot.nextCursor !== null} moreState={snapshot.moreState}
