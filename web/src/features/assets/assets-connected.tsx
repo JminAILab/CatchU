@@ -31,6 +31,8 @@ type Props = {
   /** 저장소 이름 조회는 Catch 목록·상세 조회를 막지 않는다. */
   repositoryNotice?: ReactNode;
   repositoryManagement: (bindings: RepositoryManagementBindings) => ReactNode;
+  /** 개발용 합성 미리보기가 Catch 상세 창 머리말에 넣는 검증 도구(#666). 제품 조립에서는 주지 않는다. 상세 창이 열려 있으면 창 밖은 조작할 수 없어 창 안에 둔다. */
+  detailTools?: ReactNode;
 };
 
 /** 결정 줄의 전환 단추. `catch-actions.tsx`가 `data-testid="catch-<종류>-switch"`로 그린다. */
@@ -138,7 +140,7 @@ function keepSwitchInView(target: HTMLElement) {
 }
 
 /** #106의 인증 가드 안에 조립하는 B 화면. 제품 경로나 토큰 저장소를 소유하지 않는다. */
-export function AssetsConnected({ api, descriptionApi, repositories, repositoryNotice, repositoryManagement }: Props) {
+export function AssetsConnected({ api, descriptionApi, repositories, repositoryNotice, repositoryManagement, detailTools }: Props) {
   const store = useMemo(() => createAssetsStore(api), [api]);
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   const params = useSearchParams();
@@ -213,7 +215,7 @@ export function AssetsConnected({ api, descriptionApi, repositories, repositoryN
           onReload={reloadAndReturnFocus} /> : null}
         descriptionEditor={detailMatches && snapshot.detail && descriptionApi
           ? <AuthorDescriptionEditor key={snapshot.detail.catchId} catchId={snapshot.detail.catchId} api={descriptionApi} /> : null}
-        detailNotice={<ModalReauthNotice />}
+        detailNotice={<><ModalReauthNotice />{detailTools}</>}
         selectedId={visibleCatchId}
         hasMore={listMatches && snapshot.nextCursor !== null} moreState={snapshot.moreState}
         onLoadMore={() => { void store.loadMore(); }}
