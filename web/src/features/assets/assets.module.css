@@ -122,6 +122,8 @@
 /* 쓰기 칸. 한 줄 배치에서도 옅은 바탕으로 기록 칸과 구분한다. */
 .writeColumn { margin: 30px -32px 0; padding: 24px 32px 28px; background: var(--color-background); border-top: 1px solid var(--line); }
 .writeColumn > .detailSection:first-child { margin-top: 0; }
+/* 기록 칸은 두 칸 배치에서 Tab으로, 한 줄 배치에서는 읽지 못했던 상세를 다시 읽은 뒤(#666) 초점을 받는다. */
+.readColumn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }
 /* 질문마다 상자 하나 */
 .detailSection .questions { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
 .detailSection .questions li { margin: 0; padding: 11px 13px; border: 1px solid #d1ddee; border-radius: 8px; background: #f1f5fc; line-height: 1.65; }
@@ -180,7 +182,7 @@
   /* position: relative는 칸 안의 낭독기 전용 글자(절대 위치)가 칸 밖 창 스크롤을 만들지 않게 칸이 담으려는 것이다. */
   .readColumn, .writeColumn, .detailState { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 22px 26px 32px; }
   .writeColumn { margin: 0; border-top: 0; border-left: 1px solid var(--line); }
-  .readColumn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -4px; }
+  .readColumn:focus-visible { outline-offset: -4px; }
   .factGrid { grid-template-columns: 1fr; gap: 16px; margin-top: 22px; }
   .decisionBar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; margin: 0; padding: 8px 14px 10px; }
   .actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); min-width: 0; }

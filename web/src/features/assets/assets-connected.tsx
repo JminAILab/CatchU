@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { AssetsView, parseAuthorDescriptionFilter, parseVisibilityFilter } from "./assets-view";
+import { AssetsView, RECORD_COLUMN_LABEL, parseAuthorDescriptionFilter, parseVisibilityFilter } from "./assets-view";
 import { CatchActions } from "./catch-actions";
 import { createAssetsStore, sameFilter, type AssetsStore } from "./assets-store";
 import { catchErrorText, type CatchApi, type CatchListFilter } from "./catch-api";
@@ -37,22 +37,41 @@ type Props = {
 export type DecisionSwitchKind = "mismatch" | "visibility";
 
 /**
- * [현재 상태 다시 불러오기]. 다시 읽는 동안 상세가 비어 작성자 설명 편집기가 해제되므로,
+ * 상세를 다시 읽은 뒤 초점을 둘 곳(#650·#666).
+ * - `mismatch`·`visibility`: 저장하려던 전환 단추. 저장 결과를 모르는 채 다시 읽어 상세가 보일 때다.
+ * - `record`: 기록 칸. 저장하려던 것 없이 상세를 읽지 못했다가 다시 읽어 상세가 보일 때다. 읽을 내용이 시작하는 곳이다.
+ * - `retry`: 본문의 [다시 불러오기]. 다시 읽지 못했을 때다. 그 자리에서 실패 안내를 확인하고 다시 누를 수 있다.
+ */
+export type ReloadFocusTarget = DecisionSwitchKind | "record" | "retry";
+
+const FOCUS_SELECTORS: Record<ReloadFocusTarget, string> = {
+  mismatch: '[data-testid="catch-mismatch-switch"]',
+  visibility: '[data-testid="catch-visibility-switch"]',
+  record: `section[aria-label="${RECORD_COLUMN_LABEL}"]`,
+  retry: '[data-testid="catch-detail-retry"]',
+};
+
+/**
+ * 결정 줄의 [현재 상태 다시 불러오기]와 본문의 [다시 불러오기]. 다시 읽는 동안 상세가 비어 작성자 설명 편집기가 해제되므로,
  * 저장하지 않은 설명이 있으면 먼저 묻는다(BR2.2). 머무르면 다시 읽지 않고 입력을 그대로 둔다.
+ * 본문의 [다시 불러오기]는 상세를 읽지 못해 편집기가 없을 때만 보이므로 물을 것이 없다.
  *
- * 같은 Catch를 다시 읽어 상세가 보이면 초점을 돌려줄 전환 단추의 종류를 돌려준다(#650). 저장하려던 단추다.
- * 다시 읽는 동안 결정 줄이 사라지므로 종류는 읽기 전에 저장소에서 꺼내 둔다.
- * 머물렀거나, 읽지 못했거나, 그 사이 상세가 닫히거나 다른 Catch로 바뀌었으면 null이다.
+ * 같은 Catch를 다시 읽은 결과에 따라 초점을 둘 곳을 돌려준다(#650·#666). 다시 읽는 동안 결정 줄이 사라지므로
+ * 저장하려던 전환 단추의 종류는 읽기 전에 저장소에서 꺼내 둔다.
+ * 머물렀거나 그 사이 상세가 닫히거나 다른 Catch로 바뀌었으면 null이다.
  */
 export async function reloadDetail(store: Pick<AssetsStore, "openDetail" | "getSnapshot">, catchId: string | null, confirm: ConfirmDialog,
-  registry: Pick<UnsavedRegistry, "hasUnsaved"> = unsavedChanges): Promise<DecisionSwitchKind | null> {
+  registry: Pick<UnsavedRegistry, "hasUnsaved"> = unsavedChanges): Promise<ReloadFocusTarget | null> {
   if (!catchId || !confirmDiscardUnsaved(registry, confirm, UNSAVED_MESSAGE)) return null;
   const failed = store.getSnapshot().mutation;
   // 공개를 켤 때 함께 보내는 확인 요청은 공개 단추에서 나온 것이라 공개 단추로 돌려준다.
-  const kind: DecisionSwitchKind = failed?.catchId === catchId && failed.kind === "mismatch" ? "mismatch" : "visibility";
+  const attempted: DecisionSwitchKind | null = failed?.catchId === catchId && failed.status === "error"
+    ? (failed.kind === "mismatch" ? "mismatch" : "visibility") : null;
   await store.openDetail(catchId, true);
   const snapshot = store.getSnapshot();
-  return snapshot.selectedId === catchId && snapshot.detailState === "ready" && snapshot.detail?.catchId === catchId ? kind : null;
+  if (snapshot.selectedId !== catchId) return null;
+  if (snapshot.detailState === "error") return "retry";
+  return snapshot.detailState === "ready" && snapshot.detail?.catchId === catchId ? attempted ?? "record" : null;
 }
 
 /** 초점이 갈 곳을 잃었는지. 초점이 있던 요소가 화면에서 사라지면 브라우저는 초점을 문서(body)로 뺀다. */
@@ -61,19 +80,37 @@ function focusLost(active: Element | null, body: Element | null): boolean {
 }
 
 /**
- * 다시 불러온 뒤 저장하려던 전환 단추로 초점을 돌려준다(#650). 초점이 문서로 빠져 있을 때만 옮긴다.
- * 기다리는 동안 사용자가 [닫기] 같은 다른 곳으로 옮긴 초점은 빼앗지 않는다. 옮겼으면 그 단추를, 아니면 null을 돌려준다.
+ * 다시 불러온 뒤 정한 곳으로 초점을 옮긴다(#650·#666). 초점이 문서로 빠져 있을 때만 옮긴다.
+ * 기다리는 동안 사용자가 [닫기] 같은 다른 곳으로 옮긴 초점은 빼앗지 않는다. 옮겼으면 그 요소를, 아니면 null을 돌려준다.
+ * `keepScroll`이면 초점만 옮기고 화면은 스크롤하지 않는다. 기다리는 동안 사용자가 직접 움직인 화면을 되돌리지 않으려는 것이다.
  */
-export function returnFocusToSwitch(root: Pick<ParentNode, "querySelector"> | null, kind: DecisionSwitchKind,
-  doc: { activeElement: Element | null; body: Element | null }): HTMLElement | null {
+export function returnFocusAfterReload(root: Pick<ParentNode, "querySelector"> | null, where: ReloadFocusTarget,
+  doc: { activeElement: Element | null; body: Element | null }, keepScroll = false): HTMLElement | null {
   if (!focusLost(doc.activeElement, doc.body)) return null;
-  const target = root?.querySelector<HTMLElement>(`[data-testid="catch-${kind}-switch"]`) ?? null;
-  target?.focus();
+  const target = root?.querySelector<HTMLElement>(FOCUS_SELECTORS[where]) ?? null;
+  // 기록 칸은 한 줄 배치에서 초점을 받지 않는 구역이다. Tab 순서에는 넣지 않고 이번에만 초점을 받을 수 있게 한다.
+  if (target && where === "record" && !target.hasAttribute("tabindex")) target.tabIndex = -1;
+  target?.focus({ preventScroll: keepScroll });
   return target;
 }
 
 /** 사용자가 직접 화면을 움직이거나 조작했다고 보는 입력. 휠·터치·스크롤 막대 누르기·키보드다. */
 const USER_INPUT_EVENTS = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+
+/**
+ * 다시 읽는 동안 사용자가 상세 창을 직접 조작했는지 지켜본다(#666). 돌려준 함수를 부르면 그만 지켜보고, 그동안 조작이 있었는지를 알려 준다.
+ * 조작이 있었으면 읽은 뒤 초점을 옮길 때 화면을 스크롤하지 않는다.
+ */
+function watchUserInput(root: ParentNode | null) {
+  const dialog = root?.querySelector("dialog[open]") ?? null;
+  let touched = false;
+  const mark = () => { touched = true; };
+  if (dialog) for (const type of USER_INPUT_EVENTS) dialog.addEventListener(type, mark, { passive: true });
+  return () => {
+    if (dialog) for (const type of USER_INPUT_EVENTS) dialog.removeEventListener(type, mark);
+    return touched;
+  };
+}
 
 /**
  * 초점을 돌려준 전환 단추가 화면 밖으로 밀리지 않게 한다(#650). 창 전체가 스크롤하는 좁은 화면에서는 결정 줄이 창 맨 끝에 있는데,
@@ -115,9 +152,21 @@ export function AssetsConnected({ api, descriptionApi, repositories, repositoryN
   const catchId = params.get("catchId");
 
   const rootRef = useRef<HTMLDivElement>(null);
-  // 다시 불러오기 표. 상세를 닫거나 다른 Catch로 옮기거나 같은 Catch를 새로 열면 올라가, 앞서 누른 다시 불러오기가 초점을 옮기지 않는다(#650).
+  // 다시 불러오기 표. 상세를 닫거나 다른 Catch로 옮기거나 같은 Catch를 새로 열면 올라가, 앞서 누른 다시 불러오기가 초점을 옮기지 않는다(#650·#666).
   const reloadTicket = useRef(0);
   useEffect(() => { reloadTicket.current += 1; }, [catchId, snapshot.managementOpen, store]);
+  /** 결정 줄과 본문의 다시 불러오기가 함께 쓴다. 다시 읽고, 그 결과에 맞는 곳으로 초점을 옮긴다(#650·#666). */
+  function reloadAndReturnFocus() {
+    const ticket = ++reloadTicket.current;
+    const stopWatching = watchUserInput(rootRef.current);
+    void reloadDetail(store, catchId, (message) => window.confirm(message)).then((where) => {
+      const touched = stopWatching();
+      if (!where || ticket !== reloadTicket.current) return;
+      const focused = returnFocusAfterReload(rootRef.current, where, document, touched);
+      // 전환 단추는 좁은 화면에서 늦게 채워지는 내용에 밀리므로 보이게 따라간다. 사용자가 이미 화면을 움직였으면 따라가지 않는다.
+      if (focused && !touched && (where === "mismatch" || where === "visibility")) keepSwitchInView(focused);
+    });
+  }
 
   useEffect(() => () => store.dispose(), [store]);
   useEffect(() => { void store.selectFilter(filter); }, [filter, store]);
@@ -161,14 +210,7 @@ export function AssetsConnected({ api, descriptionApi, repositories, repositoryN
         detailActions={detailMatches && snapshot.detail ? <CatchActions key={snapshot.detail.catchId}
           item={snapshot.detail} mutation={snapshot.mutation}
           onChange={(change) => { void store.update(change); }}
-          onReload={() => {
-            const ticket = ++reloadTicket.current;
-            void reloadDetail(store, catchId, (message) => window.confirm(message)).then((kind) => {
-              if (!kind || ticket !== reloadTicket.current) return;
-              const focused = returnFocusToSwitch(rootRef.current, kind, document);
-              if (focused) keepSwitchInView(focused);
-            });
-          }} /> : null}
+          onReload={reloadAndReturnFocus} /> : null}
         descriptionEditor={detailMatches && snapshot.detail && descriptionApi
           ? <AuthorDescriptionEditor key={snapshot.detail.catchId} catchId={snapshot.detail.catchId} api={descriptionApi} /> : null}
         detailNotice={<ModalReauthNotice />}
@@ -185,7 +227,7 @@ export function AssetsConnected({ api, descriptionApi, repositories, repositoryN
           changeQuery({ catchId: null });
         }}
         onRetryList={() => { void store.refresh(filter); }}
-        onRetryDetail={() => { if (catchId) void store.openDetail(catchId, true); }}
+        onRetryDetail={reloadAndReturnFocus}
         repositoryManagement={repositoryManagement(bindings)} />
     </div>
   );

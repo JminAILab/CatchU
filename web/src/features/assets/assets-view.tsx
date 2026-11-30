@@ -91,16 +91,18 @@ function GeneratedContentNotice({ item }: { item?: CatchAsset }) {
   );
 }
 
-function StateMessage({ title, children, retry }: {
+function StateMessage({ title, children, retry, retryTestId }: {
   title: string;
   children: ReactNode;
   retry?: () => void;
+  /** 다시 읽지 못했을 때 초점을 둘 단추를 찾는 이름(#666). 상세 본문의 [다시 불러오기]만 쓴다. */
+  retryTestId?: string;
 }) {
   return (
     <div className={styles.state} role="status">
       <h3>{title}</h3>
       <p>{children}</p>
-      {retry && <button className={styles.secondaryButton} onClick={retry}>다시 불러오기</button>}
+      {retry && <button className={styles.secondaryButton} data-testid={retryTestId} onClick={retry}>다시 불러오기</button>}
     </div>
   );
 }
@@ -232,6 +234,9 @@ export function AssetsView(props: AssetsViewProps) {
   );
 }
 
+/** 기록 칸의 구역 이름. 화면 낭독기에만 읽히고, 다시 읽은 뒤 초점을 둘 칸을 찾는 데도 쓴다(#666). */
+export const RECORD_COLUMN_LABEL = "Catch 기록과 초안";
+
 /** 두 칸 배치의 기준(#635, #615와 같은 폭). `assets.module.css`의 같은 미디어 쿼리와 함께 고친다. */
 const WIDE_DETAIL_QUERY = "(min-width: 1200px) and (min-height: 600px)";
 function subscribeWideDetail(onChange: () => void) {
@@ -282,11 +287,12 @@ function CatchDetail({ item, state, repositoryName, onClose, onRetry, dataMode =
       </div>
       {!ready ? <div className={styles.detailState}>
         {state === "loading" ? <StateMessage title="상세 내용을 불러오고 있습니다">근거와 설명을 확인하고 있어요.</StateMessage>
-          : state === "error" ? <StateMessage title="상세 내용을 불러오지 못했습니다" retry={onRetry}>{errorMessage ?? "현재는 결과를 확인할 수 없습니다. 다시 불러와 주세요."}</StateMessage>
+          : state === "error" ? <StateMessage title="상세 내용을 불러오지 못했습니다" retry={onRetry} retryTestId="catch-detail-retry">{errorMessage ?? "현재는 결과를 확인할 수 없습니다. 다시 불러와 주세요."}</StateMessage>
           : <StateMessage title="이 Catch를 열 수 없습니다">목록으로 돌아가 확인할 Catch를 다시 선택해 주세요.</StateMessage>}
       </div> : <div className={styles.detailBody}>
-        {/* 기록 칸. 누를 것이 없는 Catch도 키보드로 내릴 수 있게 두 칸 배치에서만 초점을 받는다. 구역 이름은 낭독기에만 읽힌다. */}
-        <section className={styles.readColumn} aria-label="Catch 기록과 초안" tabIndex={wide ? 0 : undefined}>
+        {/* 기록 칸. 누를 것이 없는 Catch도 키보드로 내릴 수 있게 두 칸 배치에서만 초점을 받는다. 구역 이름은 낭독기에만 읽힌다.
+            읽지 못했던 상세를 다시 읽은 뒤에는 배치와 상관없이 이 칸으로 초점을 옮긴다(#666, `assets-connected.tsx`). */}
+        <section className={styles.readColumn} aria-label={RECORD_COLUMN_LABEL} tabIndex={wide ? 0 : undefined}>
           <p className={styles.repository}>{repositoryName ?? "저장소 정보 없음"}</p>
           {item.title !== null && <h3 className={styles.detailTitle}>{item.title}</h3>}
           <StatusBadges item={item} />

@@ -5,8 +5,10 @@
  * 상세를 비우므로 설명 편집기가 해제되고, 조회가 끝나면 서버 설명으로 새로 열린다(#461 리뷰 지적).
  * - 저장하지 않은 설명이 있으면 다시 읽기 전에 묻는다. 머무르면 다시 읽지 않아 입력·미저장 상태가 남는다.
  * - 계속하면 다시 읽는다. 저장하지 않은 설명이 없으면 묻지 않고 다시 읽는다.
- * - 같은 Catch를 다시 읽어 상세가 보이면 저장하려던 전환 단추로 초점을 돌려준다(#650). 머물렀거나 읽지 못했거나
+ * - 같은 Catch를 다시 읽어 상세가 보이면 저장하려던 전환 단추로 초점을 돌려준다(#650). 머물렀거나
  *   그 사이 상세가 닫히거나 다른 Catch로 바뀌면 돌려주지 않고, 사용자가 다른 곳으로 옮긴 초점은 빼앗지 않는다.
+ * - 본문의 [다시 불러오기]도 같은 함수를 지난다(#666). 저장하려던 것 없이 읽지 못했다가 다시 읽으면 기록 칸으로,
+ *   다시 읽지 못하면 본문의 [다시 불러오기]로 초점을 둔다. 결정 줄의 재조회가 읽지 못한 뒤 본문에서 다시 읽으면 저장하려던 전환 단추다.
  *   초점 시험의 화면 요소는 대역이다. 브라우저의 실제 초점과 화면 낭독기 낭독은 이 시험으로 확인하지 않는다.
  * 원본 tsx를 변환해 불러온다. Catch·설명 서버는 계약 모양 대역이며 실제 브라우저·api·DB 검증이 아니다.
  */
@@ -48,7 +50,7 @@ const hooks = registerHooks({
     return nextLoad(url, context);
   },
 });
-const { reloadDetail, returnFocusToSwitch } = await import(new URL("../src/features/assets/assets-connected.tsx", import.meta.url).href);
+const { reloadDetail, returnFocusAfterReload } = await import(new URL("../src/features/assets/assets-connected.tsx", import.meta.url).href);
 const { createAssetsStore } = await import(new URL("../src/features/assets/assets-store.ts", import.meta.url).href);
 const { createDescriptionEditorModel } = await import(new URL("../src/features/assets/author-description-editor.tsx", import.meta.url).href);
 const { UNSAVED_MESSAGE } = await import(new URL("../src/features/profile/use-unsaved-guard.ts", import.meta.url).href);
@@ -155,11 +157,63 @@ test("다시 불러오기: 머무르면 초점을 돌려줄 곳이 없다(다시
   assert.equal(api.calls.detail, 1);
 });
 
-test("다시 불러오기: 읽지 못하면 초점을 돌려주지 않고 저장 잠금도 그대로다", async () => {
-  const { store, registry } = await failedDetail("visibility", [async () => ({ kind: "lookup-failed", status: 500, code: "INTERNAL_ERROR" })]);
-  assert.equal(await reloadDetail(store, item.catchId, confirmer(true).confirm, registry), null);
+const lookupFailed = async () => ({ kind: "lookup-failed", status: 500, code: "INTERNAL_ERROR" });
+
+test("다시 불러오기: 읽지 못하면 본문의 [다시 불러오기]로 초점을 두고 저장 잠금은 그대로다", async () => {
+  const { store, registry } = await failedDetail("visibility", [lookupFailed]);
+  assert.equal(await reloadDetail(store, item.catchId, confirmer(true).confirm, registry), "retry");
   assert.equal(store.getSnapshot().detailState, "error");
   assert.equal(store.getSnapshot().mutation.status, "error");
+});
+
+test("본문 다시 불러오기: 결정 줄의 재조회가 읽지 못한 뒤 본문에서 다시 읽으면 저장하려던 전환 단추다(반복 실패는 [다시 불러오기])", async () => {
+  for (const kind of ["visibility", "mismatch"]) {
+    const { store, registry } = await failedDetail(kind, [lookupFailed, lookupFailed]);
+    const dialog = confirmer(false);
+    assert.equal(await reloadDetail(store, item.catchId, dialog.confirm, registry), "retry"); // 결정 줄의 재조회 실패
+    assert.equal(await reloadDetail(store, item.catchId, dialog.confirm, registry), "retry"); // 본문에서 다시 실패
+    assert.equal(await reloadDetail(store, item.catchId, dialog.confirm, registry), kind);    // 본문에서 성공
+    assert.deepEqual(dialog.asked, []); // 읽지 못한 상세에는 편집기가 없어 묻지 않는다
+    assert.equal(store.getSnapshot().mutation, null);
+  }
+});
+
+/** 상세를 처음부터 읽지 못한 Catch 대역. `detailResults`에서 차례로 꺼내 쓰고, 다 쓰면 성공이다. */
+async function unreadableDetail(detailResults) {
+  const api = catchApi();
+  api.detail = async (catchId) => {
+    api.calls.detail += 1;
+    const next = detailResults.shift();
+    return next ? next() : { kind: "success", data: { ...item, catchId } };
+  };
+  const store = createAssetsStore(api);
+  await store.openDetail(item.catchId);
+  assert.equal(store.getSnapshot().detailState, "error");
+  return { api, store, registry: createUnsavedRegistry() };
+}
+
+test("본문 다시 불러오기: 처음 읽지 못한 상세를 다시 읽으면 기록 칸이다(반복 실패는 [다시 불러오기])", async () => {
+  const { api, store, registry } = await unreadableDetail([lookupFailed, lookupFailed]);
+  const dialog = confirmer(false);
+  assert.equal(await reloadDetail(store, item.catchId, dialog.confirm, registry), "retry");
+  assert.equal(store.getSnapshot().detailState, "error");
+  assert.equal(await reloadDetail(store, item.catchId, dialog.confirm, registry), "record");
+  assert.equal(store.getSnapshot().detailState, "ready");
+  assert.equal(api.calls.detail, 3);
+  assert.deepEqual(dialog.asked, []);
+});
+
+test("본문 다시 불러오기: 읽는 동안 상세를 닫거나 다른 Catch로 옮기면 초점을 옮기지 않는다", async () => {
+  for (const next of [null, "synthetic-catch-other"]) {
+    let release;
+    const { store, registry } = await unreadableDetail([lookupFailed, () => new Promise((resolve) => { release = () => resolve({ kind: "success", data: item }); })]);
+    const retrying = reloadDetail(store, item.catchId, confirmer(true).confirm, registry);
+    await tick();
+    const moved = store.openDetail(next);
+    release();
+    assert.equal(await retrying, null);
+    await moved;
+  }
 });
 
 test("다시 불러오기: 읽는 동안 상세를 닫거나 다른 Catch로 옮기면 초점을 돌려주지 않는다", async () => {
@@ -176,36 +230,75 @@ test("다시 불러오기: 읽는 동안 상세를 닫거나 다른 Catch로 옮
   }
 });
 
-/** 화면 요소 대역. 초점을 받았는지만 기록한다. */
+/** 화면 요소 대역. 초점을 받은 횟수와 그때의 선택 사항만 기록한다. */
 function fakeScreen() {
   const body = { isConnected: true };
-  const switches = { mismatch: { isConnected: true, focused: 0, focus() { this.focused += 1; } }, visibility: { isConnected: true, focused: 0, focus() { this.focused += 1; } } };
-  const root = { querySelector: (selector) => switches[/catch-(\w+)-switch/.exec(selector)?.[1]] ?? null };
-  return { body, switches, root };
+  const element = (attributes = {}) => ({
+    isConnected: true, focused: 0, options: null, attributes, focus(options) { this.focused += 1; this.options = options; },
+    hasAttribute(name) { return name in this.attributes; },
+  });
+  const switches = { mismatch: element(), visibility: element() };
+  const others = { record: element(), retry: element() };
+  const root = { querySelector: (selector) => switches[/catch-(\w+)-switch/.exec(selector)?.[1]]
+    ?? (selector === 'section[aria-label="Catch 기록과 초안"]' ? others.record : selector === '[data-testid="catch-detail-retry"]' ? others.retry : null) };
+  return { body, switches, others, root };
 }
 
 test("초점 복귀: 초점이 문서로 빠져 있으면 저장하려던 전환 단추로 옮긴다", () => {
   for (const active of ["body", "null", "removed"]) {
     const { body, switches, root } = fakeScreen();
     const activeElement = active === "body" ? body : active === "null" ? null : { isConnected: false };
-    assert.equal(returnFocusToSwitch(root, "visibility", { activeElement, body }), switches.visibility, active);
+    assert.equal(returnFocusAfterReload(root, "visibility", { activeElement, body }), switches.visibility, active);
     assert.equal(switches.visibility.focused, 1);
     assert.equal(switches.mismatch.focused, 0);
   }
   const { body, switches, root } = fakeScreen();
-  assert.equal(returnFocusToSwitch(root, "mismatch", { activeElement: body, body }), switches.mismatch);
+  assert.equal(returnFocusAfterReload(root, "mismatch", { activeElement: body, body }), switches.mismatch);
   assert.equal(switches.mismatch.focused, 1);
 });
 
 test("초점 복귀: 사용자가 다른 곳으로 옮긴 초점은 빼앗지 않는다", () => {
   const { body, switches, root } = fakeScreen();
   const closeButton = { isConnected: true };
-  assert.equal(returnFocusToSwitch(root, "visibility", { activeElement: closeButton, body }), null);
+  assert.equal(returnFocusAfterReload(root, "visibility", { activeElement: closeButton, body }), null);
   assert.equal(switches.visibility.focused, 0);
 });
 
 test("초점 복귀: 전환 단추가 화면에 없으면 아무것도 하지 않는다", () => {
   const { body } = fakeScreen();
-  assert.equal(returnFocusToSwitch({ querySelector: () => null }, "visibility", { activeElement: body, body }), null);
-  assert.equal(returnFocusToSwitch(null, "visibility", { activeElement: body, body }), null);
+  assert.equal(returnFocusAfterReload({ querySelector: () => null }, "visibility", { activeElement: body, body }), null);
+  assert.equal(returnFocusAfterReload(null, "visibility", { activeElement: body, body }), null);
+});
+
+test("초점 복귀: 기록 칸과 본문의 [다시 불러오기]도 초점이 문서로 빠져 있을 때만 옮긴다(#666)", () => {
+  for (const where of ["record", "retry"]) {
+    const { body, switches, others, root } = fakeScreen();
+    assert.equal(returnFocusAfterReload(root, where, { activeElement: body, body }), others[where], where);
+    assert.equal(others[where].focused, 1);
+    assert.equal(switches.visibility.focused + switches.mismatch.focused, 0);
+    const kept = fakeScreen();
+    assert.equal(returnFocusAfterReload(kept.root, where, { activeElement: { isConnected: true }, body: kept.body }), null);
+    assert.equal(kept.others[where].focused, 0);
+  }
+});
+
+test("초점 복귀: 기록 칸은 초점을 받지 않는 배치에서만 Tab 순서 밖(-1)으로 초점을 받게 한다(#666)", () => {
+  const narrow = fakeScreen();
+  returnFocusAfterReload(narrow.root, "record", { activeElement: narrow.body, body: narrow.body });
+  assert.equal(narrow.others.record.tabIndex, -1);
+  const wide = fakeScreen();
+  wide.others.record.attributes.tabindex = "0"; // 두 칸 배치에서는 이미 Tab 순서에 있어 건드리지 않는다
+  returnFocusAfterReload(wide.root, "record", { activeElement: wide.body, body: wide.body });
+  assert.equal(wide.others.record.tabIndex, undefined);
+  const failed = fakeScreen();
+  returnFocusAfterReload(failed.root, "retry", { activeElement: failed.body, body: failed.body });
+  assert.equal(failed.others.retry.tabIndex, undefined);
+});
+
+test("초점 복귀: 기다리는 동안 사용자가 화면을 움직였으면 초점만 옮기고 스크롤하지 않는다(#666)", () => {
+  const { body, others, switches, root } = fakeScreen();
+  returnFocusAfterReload(root, "record", { activeElement: body, body }, true);
+  assert.deepEqual(others.record.options, { preventScroll: true });
+  returnFocusAfterReload(root, "visibility", { activeElement: body, body });
+  assert.deepEqual(switches.visibility.options, { preventScroll: false });
 });
