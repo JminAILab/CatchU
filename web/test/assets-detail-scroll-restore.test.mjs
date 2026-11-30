@@ -13,7 +13,15 @@ const CATCH = "catch-a";
 /** 스크롤 칸 대역. `max`는 지금 내용으로 갈 수 있는 끝이다. */
 function column(max, top = 0) {
   let value = top;
-  return { max, get scrollTop() { return value; }, set scrollTop(next) { value = Math.max(0, Math.min(this.max, next)); } };
+  const scrolled = new Set();
+  return {
+    max, get scrollTop() { return value; }, set scrollTop(next) { value = Math.max(0, Math.min(this.max, next)); },
+    addEventListener(type, listener) { if (type === "scroll") scrolled.add(listener); },
+    removeEventListener(type, listener) { if (type === "scroll") scrolled.delete(listener); },
+    listeners: () => scrolled.size,
+    /** 위치를 옮기고 브라우저처럼 스크롤을 알린다. 0이면 위치는 그대로 두고 알리기만 한다. */
+    scrollBy(delta) { this.scrollTop = value + delta; for (const listener of [...scrolled]) listener(); },
+  };
 }
 /** 화면 대역. `show`는 두 칸을 새로 그리고, `hide`는 읽는 중·읽지 못한 화면처럼 두 칸을 없앤다. */
 function screen() {
@@ -255,4 +263,54 @@ test("배치: 한 줄 배치에서 누른 다시 불러오기는 앞서 기억�
   view.show(900, 700);
   view.restore.detailShown(null, CATCH, false);
   assert.deepEqual(view.tops(), [0, 0]);
+});
+
+test("사용자 조작: 쓰기 칸을 움직였다가 첫 복원 위치로 돌아와도 늦은 설명이 되돌리지 않는다", () => {
+  const view = pressed();
+  view.show(900, 120);
+  view.restore.detailShown(null, CATCH, true);
+  view.state.write.scrollBy(0); // 첫 복원이 낸 스크롤 알림(위치는 복원한 그대로)
+  view.state.write.scrollBy(-80); // 사용자가 위로 올렸다가
+  view.state.write.scrollBy(80); // 첫 복원 위치(120)로 돌아왔다
+  assert.equal(view.state.write.scrollTop, 120);
+  view.state.write.max = 700;
+  view.restore.descriptionShown(null, CATCH);
+  assert.deepEqual(view.tops(), [250, 120]);
+  assert.equal(view.state.write.listeners(), 0);
+});
+
+test("사용자 조작: 첫 복원이 낸 스크롤 알림은 사용자 조작으로 보지 않는다", () => {
+  const view = pressed();
+  view.show(900, 120);
+  view.restore.detailShown(null, CATCH, true);
+  view.state.write.scrollBy(0);
+  view.state.write.scrollBy(0);
+  view.state.write.max = 700;
+  view.restore.descriptionShown(null, CATCH);
+  assert.deepEqual(view.tops(), [250, 300]);
+  assert.equal(view.state.write.listeners(), 0);
+});
+
+test("사용자 조작: 움직였다가 돌아온 뒤 이어서 다시 누르면 처음 위치가 아니라 지금 위치를 기억한다", () => {
+  const view = pressed();
+  view.show(900, 120);
+  view.restore.detailShown(null, CATCH, true);
+  view.state.write.scrollBy(-80);
+  view.state.write.scrollBy(80);
+  const old = view.state.write;
+  view.restore.capture(null, CATCH);
+  assert.equal(old.listeners(), 0);
+  view.hide();
+  view.show(900, 700);
+  view.restore.detailShown(null, CATCH, false);
+  assert.deepEqual(view.tops(), [250, 120]);
+});
+
+test("버리기: 설명을 기다리다 버리면 쓰기 칸을 더 지켜보지 않는다", () => {
+  const view = pressed();
+  view.show(900, 120);
+  view.restore.detailShown(null, CATCH, true);
+  assert.equal(view.state.write.listeners(), 1);
+  view.restore.discard();
+  assert.equal(view.state.write.listeners(), 0);
 });
