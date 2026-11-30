@@ -178,7 +178,7 @@ const MATERIAL_WORDS: ReadonlySet<string> = new Set(['텍스트 자료', '올린
 const CATCH_WORDS: ReadonlySet<string> = new Set(['작업(기록 제목 없음)', '작업']);
 
 /**
- * 맨 「문서」 뒤에 올 때 함께 바꾸는 조사·어미(PR #661 리뷰). 「문서」와 바꾼 「자료」는 받침이 없어 받침 없는 꼴만 둔다.
+ * 맨 「문서」·「자료」 뒤에 올 때 함께 바꾸는 조사·어미(PR #661 리뷰). 「문서」·「자료」는 받침이 없어 받침 없는 꼴만 둔다.
  * 목록에 없는 말이 오면 표 글자만 바꾸므로 말이 조금 겹칠 뿐 뜻은 그대로다.
  */
 const NOUN_PARTICLES = ['에서부터', '에서는', '에서도', '에서만', '에서의', '에게서', '이었다', '이었고', '이라는', '이라고', '이므로', '이지만',
@@ -199,13 +199,14 @@ function endsWordHere(rest: string): boolean {
 
 /**
  * 표 글자와 뒤 낱말을 함께 바꾼 글. 그 꼴이 받는 낱말이 아니면 null. rest는 낱말 뒤의 글이다.
- * 맨 「문서」는 「자료」로 바뀌므로, 뒤 글자와 이어진 다른 단어면 함께 바꾸지 않는다(「「가」 문서화」가 「PDF 자료화」가 되면 뜻이 달라진다).
+ * 맨 「문서」·「자료」는 뒤 글자와 이어진 다른 단어면 함께 바꾸지 않는다. 「「가」 문서화」가 「PDF 자료화」가 되면 뜻이 달라지고,
+ * 「「가」 자료구조」가 「PDF 자료구조」가 되면 자료 이름과 내용의 경계가 흐려진다(PR #661 리뷰). 표 글자만 바꿔 「PDF 자료 자료구조」로 둔다.
  * 「올린 문서」는 모델이 머리글에서 그대로 옮기는 말이라 늘 함께 바꾼다(「「가」 올린 문서에만」 → 「PDF 자료에만」).
- * 「자료」·「작업」은 바꾼 뒤에도 그 말이 남아(「텍스트 자료실」·「Catch 작업자」) 뜻이 바뀌지 않으므로 뒤를 보지 않는다.
+ * 「작업」은 함께 바꾸든 표 글자만 바꾸든 「Catch 작업…」으로 같아서 뒤를 보지 않는다.
  */
 function tagWithWordName(tag: ItemTag, word: string, rest: string): string | null {
   if (tag.form === 'TEXT_MATERIAL' || tag.form === 'PDF_MATERIAL') {
-    if (!MATERIAL_WORDS.has(word) || (word === '문서' && !endsWordHere(rest))) return null;
+    if (!MATERIAL_WORDS.has(word) || ((word === '문서' || word === '자료') && !endsWordHere(rest))) return null;
     return screenName(tag);
   }
   return CATCH_WORDS.has(word) ? `${screenName(tag)} 작업` : null;
