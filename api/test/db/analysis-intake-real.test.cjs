@@ -320,8 +320,10 @@ test('실제 공급: 저장 동의는 큐 보내기의 모양·저장소·판본
 test('실제 공급: 합성·이전 고지나 배포된 현재 범위와 다른 판본은 403 CONSENT_REQUIRED다', async t => {
   const s = await start(t);
   const user = await s.real();
+  // 이전 실제 고지는 v1과, #663에서 v4로 올리기 전의 v3다.
   for (const changes of [{ accepted: false }, { noticeRevision: SYNTHETIC_NOTICE.noticeRevision },
-    { noticeRevision: 'catchu-real-analysis-notice-v1' }, { scopeRevision: SYNTHETIC_NOTICE.scopeRevision }, { scopeRevision: NEXT_SCOPE }]) {
+    { noticeRevision: 'catchu-real-analysis-notice-v1' }, { noticeRevision: 'catchu-real-analysis-notice-v3' },
+    { scopeRevision: SYNTHETIC_NOTICE.scopeRevision }, { scopeRevision: NEXT_SCOPE }]) {
     await error(await s.post(user, randomUUID(), command({ consent: consent(changes) })), 403, 'CONSENT_REQUIRED');
   }
   // 합성 저장소·합성 판본 본문은 실제 회원의 현재 선정 밖이다.
