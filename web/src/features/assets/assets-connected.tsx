@@ -72,24 +72,32 @@ export function returnFocusToSwitch(root: Pick<ParentNode, "querySelector"> | nu
   return target;
 }
 
-/** 초점을 돌려준 뒤 늦게 채워지는 내용을 따라 단추를 보이게 두는 시간. 작성자 설명을 읽는 요청 하나를 기다리는 정도다. */
-const KEEP_IN_VIEW_MS = 3000;
+/** 사용자가 직접 화면을 움직이거나 조작했다고 보는 입력. 휠·터치·스크롤 막대 누르기·키보드다. */
+const USER_INPUT_EVENTS = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
 
 /**
  * 초점을 돌려준 전환 단추가 화면 밖으로 밀리지 않게 한다(#650). 창 전체가 스크롤하는 좁은 화면에서는 결정 줄이 창 맨 끝에 있는데,
  * 작성자 설명 칸이 조회를 마치고 늘어나면 방금 초점을 받은 단추가 아래로 밀려 보이지 않는다.
- * 초점이 그 단추에 있는 동안만 따라가고, 초점이 떠나거나 시간이 지나면 그만둔다. 두 칸 배치에서는 결정 줄이 움직이지 않아 하는 일이 없다.
+ * 설명 응답이 언제 올지 모르므로 시간으로 끊지 않는다. 초점이 그 단추를 떠나거나 사용자가 스크롤·조작하면 그만둔다.
+ * 사용자가 다른 곳을 보려고 옮긴 화면을 늦게 온 응답이 다시 끌어오지 않게 하려는 것이다.
+ * 두 칸 배치에서는 결정 줄이 움직이지 않아 하는 일이 없다.
  */
 function keepSwitchInView(target: HTMLElement) {
   const dialog = target.closest("dialog");
   if (!dialog || typeof ResizeObserver === "undefined") return;
+  const stop = () => {
+    observer.disconnect();
+    target.removeEventListener("blur", stop);
+    for (const type of USER_INPUT_EVENTS) dialog.removeEventListener(type, stop);
+  };
   const observer = new ResizeObserver(() => {
-    if (document.activeElement === target) target.scrollIntoView({ block: "nearest" });
+    // 상세가 닫히거나 다시 그려져 단추가 화면에서 빠지면 blur 없이 사라지므로 여기서 정리한다.
+    if (!target.isConnected || document.activeElement !== target) stop();
+    else target.scrollIntoView({ block: "nearest" });
   });
   for (const child of dialog.children) observer.observe(child);
-  const stop = () => { observer.disconnect(); window.clearTimeout(timer); target.removeEventListener("blur", stop); };
-  const timer = window.setTimeout(stop, KEEP_IN_VIEW_MS);
   target.addEventListener("blur", stop);
+  for (const type of USER_INPUT_EVENTS) dialog.addEventListener(type, stop, { passive: true });
 }
 
 /** #106의 인증 가드 안에 조립하는 B 화면. 제품 경로나 토큰 저장소를 소유하지 않는다. */
