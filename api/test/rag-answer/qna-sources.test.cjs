@@ -4,7 +4,7 @@
 require('reflect-metadata');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { buildQnaSources, buildItemContexts, itemTag, QNA_ITEM_TAGS, sanitizeItemContextLine } = require('../../dist/rag-answer/qna-sources');
+const { buildQnaSources, buildItemContexts, itemTag, QNA_ITEM_TAGS, replaceItemTags, sanitizeItemContextLine } = require('../../dist/rag-answer/qna-sources');
 const {
   AUTHOR_MATERIAL_VOICE_INSTRUCTION, BASE_SUMMARY_INSTRUCTION, QNA_ATTACH_PER_CATCH_LIMIT, QNA_INSTRUCTION, QNA_ITEM_CONTEXT_MAX_LENGTH,
   QNA_SEARCH_LIMIT, QNA_SOURCE_TOTAL_LIMIT,
@@ -343,4 +343,151 @@ test('S16 모델이 머리글의 고정 글자를 인용 항목·AI 해석 항�
   const result = logs.find((log) => log.args[0]?.event === 'ai_gate_result')?.args[0];
   assert.equal(result.dropReasons.fact, 0, '머리글 글자 때문에 버린 항목이 없다');
   assert.ok(!ASCII_LETTER_OR_DIGIT.test(output.items.map((item) => item.text).join('')), '옮겨 쓴 글에 숫자·영문자가 없다');
+});
+
+// ---- #653 답 글의 표 글자를 화면의 자료 종류 표시로 바꾸기 ------------------------------------------------------------------
+// 먼저 정한 시나리오(이슈 #653 완료 기준, 2026-11-28 팀장 결정 「답 글 후처리」):
+// - 이슈와 같은 구성(첫 탭 PDF·Catch, 둘째 탭 같은 Catch의 겹친 사본·텍스트 자료)에서 모델이 「「다」 텍스트 자료」·「가」처럼 쓴다.
+// - 기대: 받은 사람이 받는 글에는 보낸 표 글자가 없고, 그 자리에 화면의 종류 표시(텍스트 자료·PDF 자료·Catch)가 들어간다. 조사는 그대로 맞는다.
+//         항목 종류·인용·개수는 그대로이고, 보내지 않은 표 글자와 그 밖의 「…」 글은 바꾸지 않는다.
+// - 실패 조건: 「다」가 남음, 다른 따옴표 글을 바꿈, 인용·종류가 바뀜, 바꿔 넣은 영어 표기 때문에 항목이 버려짐.
+
+const answerItem = (text, kind = 'AI_INTERPRETATION') => ({ kind, text, citations: [], jdRole: null });
+const TAG_IN_BRACKETS = new RegExp(`「(${QNA_ITEM_TAGS.join('|')})」`);
+
+test('#653 이슈 구성: 보낸 머리글의 표 글자만 itemTags에 들고, 답의 「「다」 텍스트 자료」·「가」는 화면의 종류 표시로 바뀐다', () => {
+  const pdf = pdfItem(51, 1);
+  const work = catchItem(52, 2, { workFacts: ['첫 줄', '알림 화면 고치기'] });
+  const copy = { ...catchItem(52, 3, { workFacts: ['첫 줄', '알림 화면 고치기'] }), publishedItemId: itemId(53), presetOrdinal: 2, isFirstCopy: false };
+  const text = { ...textItem(54, 4, '배포 순서를 적은 자료다.'), presetOrdinal: 2 };
+  const { sources, itemTags } = buildQnaSources([hitOf(text, 'body'), hitOf(work, 'workFacts[0]'), hitOf(pdf, 'pages[1]')],
+    snapshotOf([pdf, work, copy, text]));
+  assert.equal(sources.find((source) => source.location.fieldPath === 'body').itemContext, '이 줄이 속한 자료: 「다」 텍스트 자료');
+  assert.deepEqual([...itemTags], [['다', { form: 'TEXT_MATERIAL', ordinal: null }], ['가', { form: 'PDF_MATERIAL', ordinal: null }]],
+    '표 글자가 없는 Catch 머리글은 넣지 않고, 종류마다 하나뿐이라 순서말이 없다');
+
+  const cases = [
+    ['「「다」 텍스트 자료」에 배포 순서가 있다', '「텍스트 자료」에 배포 순서가 있다'],
+    ['「가」 올린 문서를 보면 「다」에 적힌 것과 같다', 'PDF 자료를 보면 텍스트 자료에 적힌 것과 같다'],
+    ['「다」는 배포를, 「가」는 이력을 적었다', '텍스트 자료는 배포를, PDF 자료는 이력을 적었다'],
+    ['「다」 문서와 「가」 자료에 같은 내용이 있다', '텍스트 자료와 PDF 자료에 같은 내용이 있다'],
+    ['「다」텍스트 자료에서 확인된다', '텍스트 자료에서 확인된다'],
+  ];
+
+  // PR #661 리뷰: 맨 「문서」·「자료」는 뒤 글자와 이어진 다른 단어(「문서화」·「자료구조」)면 함께 바꾸지 않는다.
+  // 머리글 낱말 「올린 문서」는 뒤를 보지 않고 늘 함께 바꾼다(49888d57에서 「PDF 자료 올린 문서에만」으로 겹친 퇴행).
+  // 실패 조건: 「「가」 문서화」가 「PDF 자료화」가 되어 뜻이 달라짐, 「「가」 올린 문서에만」이 말이 겹침. 조사·어미가 오면 함께 바꾼다.
+  const wordEnd = [
+    ['「가」 문서화 경험을 설명했다', 'PDF 자료 문서화 경험을 설명했다'],
+    ['「다」 문서상으로는 확인된다', '텍스트 자료 문서상으로는 확인된다'],
+    ['「가」 문서가이드를 썼다', 'PDF 자료 문서가이드를 썼다'],
+    ['「가」문서화', 'PDF 자료 문서화'],
+    ['「가」 올린 문서에서 보인다', 'PDF 자료에서 보인다'],
+    ['「가」 올린 문서에만 경력이 있다', 'PDF 자료에만 경력이 있다'],
+    ['「가」 올린 문서에서의 경력', 'PDF 자료에서의 경력'],
+    ['「가」 올린 문서인 이력서는', 'PDF 자료인 이력서는'],
+    ['「가」 문서에만 있다', 'PDF 자료에만 있다'],
+    ['「가」 문서와의 차이', 'PDF 자료와의 차이'],
+    ['「가」 문서인증을 했다', 'PDF 자료 문서인증을 했다'],
+    ['「가」 문서들을 보면', 'PDF 자료들을 보면'],
+    ['「가」 문서였다.', 'PDF 자료였다.'],
+    ['「가」 자료구조 경험을 설명했다', 'PDF 자료 자료구조 경험을 설명했다'],
+    ['「다」 자료실에 있다', '텍스트 자료 자료실에 있다'],
+    ['「가」 자료를 보면', 'PDF 자료를 보면'],
+    ['「다」 자료에서는 확인된다', '텍스트 자료에서는 확인된다'],
+  ];
+  for (const [before, after] of wordEnd) assert.equal(replaceItemTags(answerItem(before), itemTags).text, after, before);
+  for (const [before, after] of cases) assert.equal(replaceItemTags(answerItem(before), itemTags).text, after, before);
+});
+
+test('#653 Catch 꼴: 둘째 줄 없는 Catch의 「작업(기록 제목 없음)」은 받침 꼴 그대로 「Catch 작업」, 그 밖은 「Catch」이고, Catch가 여럿이면 순서말을 붙인다', () => {
+  const untitled = catchItem(61, 1, { workFacts: ['한 줄뿐이다'] });
+  const sameA = catchItem(62, 2, { workFacts: ['첫 줄', '같은 둘째 줄'] });
+  const sameB = catchItem(63, 3, { workFacts: ['첫 줄', '같은 둘째 줄'] });
+  const { itemTags } = buildQnaSources([hitOf(untitled, 'workFacts[0]'), hitOf(sameA, 'workFacts[0]'), hitOf(sameB, 'workFacts[0]')],
+    snapshotOf([untitled, sameA, sameB]));
+  assert.deepEqual([...itemTags], [['가', { form: 'CATCH_UNTITLED', ordinal: '첫째' }], ['나', { form: 'CATCH_SHARED_SECOND', ordinal: '둘째' }],
+    ['다', { form: 'CATCH_SHARED_SECOND', ordinal: '셋째' }]]);
+  const cases = [
+    ['「가」 작업(기록 제목 없음)을 보면 알림을 고쳤다', '첫째 Catch 작업을 보면 알림을 고쳤다'],
+    ['「가」 작업에서 고쳤다', '첫째 Catch 작업에서 고쳤다'],
+    ['「나」 같은 둘째 줄과 「다」는 이름이 같다', '둘째 Catch 같은 둘째 줄과 셋째 Catch는 이름이 같다'],
+  ];
+  for (const [before, after] of cases) assert.equal(replaceItemTags(answerItem(before), itemTags).text, after, before);
+});
+
+// 2026-11-29 팀장 결정: 같은 종류가 둘 이상이면 순서말(첫째·둘째)을 붙여 가른다. 순서는 앞선 사본의 그 종류 안 발행 순서다.
+// 실패 조건: 「「가」와 「나」는」이 「PDF 자료와 PDF 자료는」처럼 말이 안 됨, 겹친 사본을 세어 순서가 밀림, 하나뿐인 종류에 순서말이 붙음.
+test('#653 같은 종류가 둘 이상이면 순서말로 가르고(겹친 사본은 세지 않음), 하나뿐인 종류에는 붙이지 않는다', () => {
+  const resume = pdfItem(101, 1);
+  const work = catchItem(102, 2, { workFacts: ['첫 줄', '알림 화면 고치기'] });
+  const copy = { ...pdfItem(101, 3), publishedItemId: itemId(103), presetOrdinal: 2, isFirstCopy: false };
+  const portfolio = { ...pdfItem(104, 4), presetOrdinal: 2 };
+  const text = { ...textItem(105, 5), presetOrdinal: 2 };
+  const { itemTags } = buildQnaSources([hitOf(resume, 'pages[1]'), hitOf(portfolio, 'pages[1]'), hitOf(text, 'body')],
+    snapshotOf([resume, work, copy, portfolio, text]));
+  assert.deepEqual([...itemTags], [['가', { form: 'PDF_MATERIAL', ordinal: '첫째' }], ['다', { form: 'PDF_MATERIAL', ordinal: '둘째' }],
+    ['라', { form: 'TEXT_MATERIAL', ordinal: null }]]);
+  const cases = [
+    ['「가」와 「다」는 서로 다른 기간을 적었다', '첫째 PDF 자료와 둘째 PDF 자료는 서로 다른 기간을 적었다'],
+    ['「가」 올린 문서는 이력서로, 「다」 문서는 포트폴리오로 보인다', '첫째 PDF 자료는 이력서로, 둘째 PDF 자료는 포트폴리오로 보인다'],
+    ['「다」 올린 문서에만 있고 「라」 텍스트 자료에는 없다', '둘째 PDF 자료에만 있고 텍스트 자료에는 없다'],
+    ['「가」 문서화 경험', '첫째 PDF 자료 문서화 경험'],
+  ];
+  for (const [before, after] of cases) assert.equal(replaceItemTags(answerItem(before), itemTags).text, after, before);
+  assert.ok(cases.every(([, after]) => !ASCII_LETTER_OR_DIGIT.test(after.replace(/PDF/g, ''))), '순서말에 숫자를 쓰지 않는다');
+});
+
+test('#653 보내지 않은 표 글자·다른 따옴표 글·괄호 없는 글자는 바꾸지 않고, 바꿀 것이 없으면 같은 항목을 돌려준다', () => {
+  const work = catchItem(71, 1, { workFacts: ['첫 줄', '하나뿐인 둘째 줄'] });
+  const text = textItem(72, 2);
+  const pdf = pdfItem(73, 3);
+  const onlyCatch = buildQnaSources([hitOf(work, 'workFacts[0]')], snapshotOf([work, text, pdf]));
+  assert.equal(onlyCatch.itemTags.size, 0, '근거를 보내지 않은 자료의 표 글자는 넣지 않는다');
+  const untouched = answerItem('「나」 텍스트 자료와 「다」 올린 문서');
+  assert.equal(replaceItemTags(untouched, onlyCatch.itemTags), untouched, '보낸 표 글자가 없으면 그대로다');
+
+  const { itemTags } = buildQnaSources([hitOf(text, 'body')], snapshotOf([work, text, pdf]));
+  assert.deepEqual([...itemTags], [['나', { form: 'TEXT_MATERIAL', ordinal: null }]]);
+  const cases = [
+    ['작성자는 「네」라고 적었다', '작성자는 「네」라고 적었다'],
+    ['「다」 올린 문서는 보내지 않은 자료다', '「다」 올린 문서는 보내지 않은 자료다'],
+    ['나 자료에는 배포 순서가 있다', '나 자료에는 배포 순서가 있다'],
+    ['「나」 배포 순서', '텍스트 자료 배포 순서'],
+  ];
+  for (const [before, after] of cases) assert.equal(replaceItemTags(answerItem(before), itemTags).text, after, before);
+  const plain = answerItem('배포 순서를 적었다');
+  assert.equal(replaceItemTags(plain, itemTags), plain, '바꿀 것이 없으면 같은 항목이다');
+});
+
+// #653 완료 기준 (2)(3)의 근거: #559 다시 재기 발행본은 둘째 줄이 서로 다른 Catch 셋뿐이다(2026-11-19-581-remeasure.md의 workFacts[1] 위치).
+// 그 구성은 머리글에 표 글자가 없어 itemTags가 비고, 바꾸기는 어떤 답 글도 바꾸지 않는다. 그래서 그때 고친 것(Catch 섞임·첫 항목 답)은 이 변경과 관계없다.
+test('#653 #559 다시 재기 구성(둘째 줄이 서로 다른 Catch 셋)은 머리글에 표 글자가 없고, 바꾸기는 답 글을 바꾸지 않는다', () => {
+  const works = [catchItem(91, 1), catchItem(92, 2), catchItem(93, 3)];
+  const { sources, itemTags } = buildQnaSources(works.map((work) => hitOf(work, 'workFacts[0]')), snapshotOf(works));
+  assert.ok(sources.every((source) => !TAG_IN_BRACKETS.test(source.itemContext)), '머리글에 표 글자가 없다');
+  assert.equal(itemTags.size, 0);
+  const item = answerItem('「가」·「나」·「다」를 그대로 쓴 글');
+  assert.equal(replaceItemTags(item, itemTags), item, '보낸 표 글자가 없으면 같은 항목 그대로다');
+});
+
+test('#653 바꾸기는 글만 바꾸고 종류·인용·jdRole은 그대로다. 실제 게이트를 지난 항목에 적용해도 버린 항목이 없고 표 글자가 남지 않는다', async (t) => {
+  captureLogs(t);
+  const noSecond = catchItem(81, 1, { workFacts: ['알림 목록을 고쳤다'] });
+  const text = textItem(82, 2, '배포 순서를 적은 자료다.');
+  const pdf = pdfItem(83, 3);
+  const { sources, itemTags } = buildQnaSources([hitOf(noSecond, 'workFacts[0]'), hitOf(text, 'body'), hitOf(pdf, 'pages[1]')],
+    snapshotOf([noSecond, text, pdf]));
+  const request = { feature: 'QNA', instruction: QNA_INSTRUCTION, sources, userText: '무엇을 했나요?', publicationText: null, model: 'HAIKU' };
+  const { fetch } = recordingFetch([jsonResponse(messageBody([
+    fragment('- 「가」 작업(기록 제목 없음)에서 알림 목록을 고쳤다', [blockCitation(0, 0, 1)]),
+    fragment('\n- 「나」 텍스트 자료와 「다」 올린 문서는 따로 적은 자료로 보인다'),
+  ]))]);
+  const output = await createCheckedAiGenerationGate({ apiKey: FAKE_KEY, fetch }).generate(request);
+  assert.equal(output.droppedCount, 0);
+  const shown = output.items.map((item) => replaceItemTags(item, itemTags));
+  assert.deepEqual(shown.map((item) => item.text), ['Catch 작업에서 알림 목록을 고쳤다', '텍스트 자료와 PDF 자료는 따로 적은 자료로 보인다']);
+  const withoutText = (item) => ({ ...item, text: null });
+  assert.deepEqual(shown.map(withoutText), output.items.map(withoutText), '글 밖의 칸(종류·인용·jdRole)은 그대로다');
+  assert.ok(!shown.some((item) => TAG_IN_BRACKETS.test(item.text)), '받은 사람이 받는 글에 표 글자가 없다');
 });
