@@ -7,7 +7,7 @@
 ## 앱 등록 상태와 U4 순서
 
 - **기본 앱(`AppModule`)에 등록했다**(#441). U4 제출 2(PR #468)가 `PublicationsModule`과 C-10 DB 구현(`DbPublicationAccess`, 토큰 `PUBLICATION_ACCESS`)을 앱에 넣은 뒤라, `AppModule` `imports`에 `RagAnswerModule.register({ imports: [PublicationsModule], publicationAccess: { useExisting: PUBLICATION_ACCESS } })`를 둔다. `PUBLICATION_ACCESS`는 `src/publications/publications.module.ts`가 내보내는 U4 토큰이고, U5 안의 같은 이름 자리(`rag-answer-tokens.ts`)와는 다른 심볼이다.
-- 순서(#416 팀장 결정 2026-11-03): U4 제출 2가 먼저 합쳐지고 이 등록이 뒤따랐다. 그 사이에 큐가 있는 환경에서 발행한 발행본은 `BASE_SUMMARY`가 모르는 작업 종류로 실패 처리되어 10분 뒤 `FAILED`이고, 작성자가 [다시 만들기]로 복구한다. 개발 서버는 큐가 없어 이 경우가 생기지 않는다(등록 뒤에도 큐가 없으면 기본 요약은 시한으로 `FAILED`, [AiRun](ai-run.md)).
+- 당시 순서(#416 팀장 결정 2026-11-03): U4 제출 2가 먼저 합쳐지고 이 등록이 뒤따랐다. 그 사이 큐가 있는 환경에서 발행한 발행본은 `BASE_SUMMARY`가 모르는 작업 종류로 실패 처리되어 10분 뒤 `FAILED`이고, 작성자가 [다시 만들기]로 복구한다. 당시 EC2 개발 서버에는 큐가 없었다. 현행 앱은 처리기를 등록하며 EKS는 큐를 사용한다. 큐 없는 환경의 시한 실패 규칙은 [AiRun](ai-run.md)을 따른다.
 - 기동 조건은 바뀌지 않는다. 생성 키(`CATCHU_GENERATION_API_KEY`)가 없어도 api는 뜨고 다시 쓰기·게이트를 부를 때 `NOT_CONFIGURED`로 끝난다. 큐 주소(`CATCHU_QUEUE_REDIS_URL`)가 없으면 질문 횟수는 늘 통과하고, 틀리면 AiRun과 같이 기동이 멈춘다. 기동 시험은 `test/rag-answer/rag-answer-app.test.cjs`다.
 - 메모리 `PublicationAccess`(`src/publications/in-memory-publication-access.ts`)는 시험에서만 넣고 앱에는 어느 경우에도 넣지 않는다. 컨트롤러 시험(`test/rag-answer/support.cjs`)은 `AppModule`에서 U5 등록만 뺀 조립에 대역을 넣어 띄운다.
 - `base_summary` 마이그레이션(`1793348947970-CreateBaseSummaryTable`)은 등록과 관계없이 들어 있다.
@@ -37,7 +37,7 @@
 
 | 이벤트 | data |
 |---|---|
-| `item` | 게이트가 통과시킨 `GatedItem`(C-01) 하나. 받는 대로 쓴다 |
+| `item` | 게이트가 통과시킨 `GatedItem`(C-01) 하나. 글의 머리글 표 글자만 바꿔(아래 「답 글의 표 글자 — #653」) 받는 대로 쓴다 |
 | `done` | `{}` |
 | `error` | `{ "code": "ANSWER_FAILED" \| "INDEX_NOT_READY" }`. 이미 보낸 항목은 그대로 두고 닫는다 |
 
@@ -51,7 +51,7 @@
 
 요약 읽기(W4·W5): 행이 없으면 `readSnapshot().publishedAt + 10분` 전이면 PENDING, 지났으면 FAILED로 보고 행을 만들지 않는다. 행이 PENDING이고 마감이 지났으면 `persistDeadlineFailure`로 그 자리에서 FAILED를 저장한다. 받은 사람에게는 DONE일 때만 항목을 준다. 작성자는 링크 중지·만료 뒤에도 보고 `canRegenerate = status != PENDING`을 받는다.
 
-[다시 만들기](W6): `resolveForOwner` → 한 트랜잭션(`consume(memberId, 'BASE_SUMMARY', now, manager)`, `LIMIT_REACHED`면 되돌리고 429, 아니면 행을 PENDING·빈 항목·`generated_at` 비움·`deadline_at = now + 10분`으로 upsert) → 커밋 뒤 `enqueueAfterCommit('BASE_SUMMARY', 'BASE_SUMMARY-{publicationId}-{uuid}', { publicationId })` → 결과와 관계없이 202. PENDING이어도 거부하지 않고 동의는 다시 확인하지 않는다.
+다시 만들기(W6): `resolveForOwner` → 한 트랜잭션(`consume(memberId, 'BASE_SUMMARY', now, manager)`, `LIMIT_REACHED`면 되돌리고 429, 아니면 행을 PENDING·빈 항목·`generated_at` 비움·`deadline_at = now + 10분`으로 upsert) → 커밋 뒤 `enqueueAfterCommit('BASE_SUMMARY', 'BASE_SUMMARY-{publicationId}-{uuid}', { publicationId })` → 결과와 관계없이 202. PENDING이어도 거부하지 않고 동의는 다시 확인하지 않는다.
 
 ## 값
 
@@ -117,6 +117,7 @@
   - 둘째 줄은 칸 위치로만 고르고 worker 문장을 글자로 대조하지 않는다. 작성자가 쓴 글이라 줄바꿈(`\r`·`\n`·U+2028·U+2029)과 빈칸 구실 제어 문자(탭·세로 탭·쪽바꿈·U+0085)는 빈칸 하나로 바꾸고, 그 밖의 제어 문자(Cc)와 서식 문자(Cf: 글 방향 제어 문자, 폭 없는 공백·이음, U+FEFF, 태그 문자 등)는 지우고, 겹친 빈칸을 줄이고 앞뒤 빈칸을 뗀 뒤 앞 200자(UTF-16, 서로게이트 쌍은 가르지 않음)까지 쓴다. 다듬어 빈 글이면 둘째 줄이 없는 것으로 본다.
   - Catch 제목·AI 설명 초안(`aiDraft`)·저장소 이름·작업 한계·본인 커밋 표지는 넣지 않는다(12월 FR6.4). 같은 Catch의 작성자 설명 줄에도 같은 머리글이다.
   - 앞선 사본만(발행 프리셋 BR4.3·ADR-006): 같은 자료가 두 프리셋에 든 겹친 사본(`isFirstCopy: false`)은 머리글을 달지 않고, 표 글자는 앞선 사본만으로 건너뛰지 않고 매기며, 둘째 줄이 같은 작업 수에도 세지 않는다. 겹친 사본이 없으면 지금과 글자까지 같다. 프리셋 이름은 넣지 않는다. 기본 요약 근거(`buildSummarySources`)도 앞선 사본만 쓰므로 같은 근거가 두 번 가지 않는다. `isFirstCopy`가 참·거짓이 아닌 사본은 모양 오류다.
+- **답 글의 표 글자 — #653.** 표 글자는 받은 사람 화면에 없어서, 게이트를 지난 답 항목 글에서 그 요청이 보낸 표 글자만 화면의 종류 표시(텍스트 자료·PDF 자료·Catch)로 바꾼다(`replaceItemTags`, U5 BR4.5의 예외, 2026-11-28·29 팀장 결정). 같은 종류가 둘 이상이면 순서말(첫째·둘째, 앞선 사본의 그 종류 안 발행 순서)을 앞에 붙인다. 뒤에 붙은 머리글 낱말(「텍스트 자료」·「올린 문서」·「자료」·「문서」, Catch는 「작업(기록 제목 없음)」·「작업」)은 함께 한 이름으로 바꾸고(Catch는 「Catch 작업」), 맨 「문서」·「자료」는 뒤가 조사·어미일 때만 함께 바꾼다(「「가」 문서화」는 「PDF 자료 문서화」). 바꾼 말이 받침 없이 끝나 모델이 붙인 조사가 맞는다. 사실 대조 뒤에 바꾸고 종류·인용·항목 수는 그대로이며, 평가 스크립트도 같은 함수를 쓴다. 지시·머리글은 바꾸지 않았다.
 - **지시(한 번 수정, FR3).** `QNA_INSTRUCTION`의 앞 문장을 「발행본 자료만으로 질문에 답하고 근거가 되는 줄을 인용한다. 첫 항목에는 질문에 대한 답을 쓴다. 찾은 자료로 답할 수 없으면 첫 항목에 「찾은 자료에서는 확인되지 않는다」고 쓰고, 발행본에 없다고 단정하지 않는다.」로 바꿨다. 끝의 `AUTHOR_MATERIAL_VOICE_INSTRUCTION`, 기본 요약·JD 요약 지시, 항목 형식 지시, 공통 방어 문구는 그대로다. 다시 잰 뒤 못 맞춘 기준은 평가 기록에 한계로 적고 지시를 더 고치지 않는다(12월 NFR3).
 - **12월 FR6.2 「질문에 넘길 자료는 의미 검색으로만 고른다」는 이렇게 읽는다.** 의미 검색은 근거가 될 Catch와 줄을 고르는 데 쓰고, 고른 Catch의 나머지 GitHub 기록 줄은 정해진 순서와 상한으로 붙인다. 키워드 검색이나 다른 검색 방식은 더하지 않는다.
 - **평가 스크립트도 같은 함수로 요청을 만든다(FR7).** 그래서 다시 재기는 앱이 보내는 근거(붙인 줄·머리글)를 그대로 잰다. 검색 적중률(12개)은 지금처럼 따로 잰다.
@@ -184,9 +185,9 @@ npm --prefix api run rag-eval -- measure --input <파일> [--target <대상 버�
 
 - 정답 글귀마다 사본 필드에서 글자 그대로 나오는 모든 위치를 정답 위치로 삼는다. 한 곳도 없으면 질문 번호를 알리고 멈춘다(파일을 쓰지 않음).
 - 질문마다 `search(…, 12)` 한 번으로 앞 5·8·12개 적중(같은 항목·같은 fieldPath에서 범위가 겹치면 적중)을 판정하고, 앞 8개와 사본으로 앱과 같은 `buildQnaSources`(#559, 위 「질의응답 근거 — #559」)를 불러 질의응답과 같은 요청(근거·지시문·모델)을 만들어 `generate`로 부르고 통과·버린 항목 수를 모은다. 질문별 붙이지 못한 줄 수(`unattachedLineCount`, 숫자만)를 원문 결과와 기록에 남긴다. 3번·7번 같은 질문이 틀렸을 때 상한에 걸려서인지 가르는 데 쓴다. 8개 기준 비적중 질문은 앞 8개 조각 위치를 기록에 남긴다. 답이 0개(`NO_ITEMS`)인 질문은 앱처럼 「답 실패」로 그 질문 번호를 결과·기록·로그에 남기고 다음 질문으로 간다. 다른 생성 실패는 질문 번호를 로그에 알리고 멈춘다(파일을 쓰지 않음).
-- JD 비교: 빈 줄을 뺀 줄마다 검색 기반(조각 8개)과 전체 넣기(`published_chunk`를 `seq` 순으로 모두 읽기 전용으로 읽음) 두 번 `JD_SUMMARY`를 부른다. 전체 넣기가 80,000자를 넘으면 `INPUT_TOO_LARGE`로 적는다. U10은 아직 합쳐지지 않아 스크립트의 나누기·지시문을 쓰고 기록에 "스크립트"로 적는다. `published_chunk` 직접 읽기는 이 평가 스크립트의 읽기 전용 사용뿐이고 서비스 경로는 C-09만 쓴다.
+- JD 비교: 빈 줄을 뺀 줄마다 검색 기반(조각 8개)과 전체 넣기(`published_chunk`를 `seq` 순으로 모두 읽기 전용으로 읽음) 두 번 `JD_SUMMARY`를 부른다. 전체 넣기가 80,000자를 넘으면 `INPUT_TOO_LARGE`로 적는다. 줄 나누기는 스크립트의 `splitJdRequirements`를 사용하고 기록에 "스크립트"로 적으며, 지시문은 U10의 운영 상수 `JD_SUMMARY_INSTRUCTION`을 가져온다. `published_chunk` 직접 읽기는 이 평가 스크립트의 읽기 전용 사용뿐이고 서비스 경로는 C-09만 쓴다.
 - 저장소 기록에는 실행 날짜·대상 버전·모드, 적중률(5·8·12), 통과·버린 항목 수, 답 실패 질문 번호, 비적중 질문의 조각 위치, 질문별 게이트 로그 수 칸(#559 Step 4a)과 붙이지 못한 줄 수(#559), 요구사항마다 두 방식의 항목·버린 수, 빈 사람 판정 칸(남의 기여 오귀속, 근거 비뒷받침, 다른 곳의 맞는 근거 n건, 통과 여부, 조정 내용)만 있다. 질문·글귀·답 원문은 없다.
-- **`measure`의 사본 읽기는 앱과 같은 U4 DB 구현(`DbPublicationAccess.readSnapshot`)이다.** 실제 발행 경로로 만든 시연 발행본으로 한 번 잰다(BR10.1). 읽은 내용이 Claude·Voyage로 나가므로, 입력의 `memberId`(실행자 본인)가 그 발행본의 주인인지 작성자 화면과 같은 판정(`resolveForOwner`)으로 먼저 확인하고, 아니면 외부 호출 없이 멈춘다. 시연용 여부는 확인하지 않으니 `publicationId`에는 본인의 시연 발행본을 넣는다. 아직 재지 않았다(#441). 판정·조정·재측정은 BR10.6을 따른다.
+- **`measure`의 사본 읽기는 앱과 같은 U4 DB 구현(`DbPublicationAccess.readSnapshot`)이다.** 실제 발행 경로로 만든 시연 발행본으로 잰다(BR10.1). 읽은 내용이 Claude·Voyage로 나가므로, 입력의 `memberId`(실행자 본인)가 그 발행본의 주인인지 작성자 화면과 같은 판정(`resolveForOwner`)으로 먼저 확인하고, 아니면 외부 호출 없이 멈춘다. 시연용 여부는 확인하지 않으니 `publicationId`에는 본인의 시연 발행본을 넣는다. 실행한 판본·결과·한계는 [평가 기록](rag-evaluation/2026-11-19-581-remeasure.md)과 그 앞선 기록에서 구분한다. 판정·조정·재측정은 BR10.6을 따른다.
 
 ## 알려진 한계
 
@@ -203,3 +204,4 @@ npm --prefix api run rag-eval -- measure --input <파일> [--target <대상 버�
 - (#559) 큰 Catch는 GitHub 기록의 일부만 모델에 간다(Catch 하나 12줄, 전체 40줄 상한). 그래서 개수나 전체 규모를 묻는 질문에 틀릴 수 있다. 붙이지 못한 줄 수는 `qna.completed`와 평가 기록에서 본다.
 - (#559) 작성자 설명은 검색 상위 8개에 들어야만 모델에 간다. 들지 못하면 그 Catch에 작성자 설명이 있어도 답에 쓰이지 않는다(요구사항 승인 때 팀장 결정). 다시 잴 때 실제로 이 경우에 걸리면 평가 기록에도 적는다.
 - (#559) 머리글의 작업 사실 둘째 줄(PR 제목·커밋 첫 줄)에는 숫자·영문자가 있을 수 있다. 그 줄은 붙인 줄로도 가므로 인용할 수 있지만, 상한(Catch 12줄·전체 40줄) 때문에 붙지 못하면 인용할 수 없다. 인용 없는 항목에 둘째 줄의 숫자를 옮기면 AI 해석 대조에서 버려진다. 막지 않고 버린 항목 수(`dropReasons.fact`)로 본다. 인용 항목은 #581부터 대조하지 않아 섞어도 남는다.
+- (#653) 바꾼 「PDF 자료」·「Catch」가 앞 대화로 다음 질문의 다시 쓰기에 들어가면, 그 말을 옮긴 인용 없는 항목은 사실 대조에서 버려질 수 있다. 순서말은 종류마다 탭을 넘어 발행 순서로 세서, 탭마다 1번부터 매기는 화면 번호와 다르다(탭2의 1번이 「둘째 PDF 자료」일 수 있다). 괄호 없이 쓴 표 글자·지어낸 순서 말은 바꾸지 않고, 표 글자와 같은 한 글자를 「」로 감싼 작성자 글은 바뀐다. 종류 낱말을 표 글자 앞에 쓰면 같은 말이 겹친다.
