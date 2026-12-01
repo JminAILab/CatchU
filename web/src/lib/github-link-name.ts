@@ -21,9 +21,11 @@ function decoded(segment: string): string {
   try { return decodeURIComponent(segment); } catch { return segment; }
 }
 
-/** 판본 자리: 16진수 7~40자면 앞 7자를 소문자로, 그 밖은 브랜치 이름이다(BR2.3). */
-function revisionLabel(revision: string, commitWord: "판본" | "커밋"): string {
-  return COMMIT_ID.test(revision) ? `${commitWord} ${revision.slice(0, 7).toLowerCase()}` : `브랜치 ${clean(decoded(revision))}`;
+const branchLabel = (revision: string) => `브랜치 ${clean(decoded(revision))}`;
+
+/** 파일·폴더 링크의 판본 자리: 16진수 7~40자면 「판본 앞 7자(소문자)」, 그 밖은 브랜치 이름이다(BR2.3). */
+function revisionLabel(revision: string): string {
+  return COMMIT_ID.test(revision) ? `판본 ${revision.slice(0, 7).toLowerCase()}` : branchLabel(revision);
 }
 
 type Parsed = { owner: string; repository: string; kind: string; rest: string[]; hash: string };
@@ -42,30 +44,41 @@ function parse(url: string): Parsed | null {
 }
 
 /**
- * 커밋 화면 바뀐 줄 조각의 이름 꼬리(「 · 바뀐 줄 16–23」·「 · 이전 줄 16」). 조각이 없으면 "", 표 밖 꼴(L·R 섞임, 줄 번호 없는 `#diff-…`)이면 null.
+ * 커밋 화면 바뀐 줄 조각의 이름(「바뀐 줄 16–23」·「이전 줄 16」). 조각이 없으면 "", 표 밖 꼴(L·R 섞임, 줄 번호 없는 `#diff-…`)이면 null.
  * Step 15 확인 중 팀장 발견(2026-11-10): 줄 고정 주소보다 커밋 화면 주소가 얻기 쉽다. 이 주소에는 파일 이름이 없다.
  */
-function commitLinesTail(hash: string): string | null {
+function commitLines(hash: string): string | null {
   if (hash === "") return "";
   const match = DIFF_LINES.exec(hash);
   if (!match) return null;
   const [side, from, to] = match[1] ? [match[1], match[2], null] : match[3] === match[5] ? [match[3], match[4], match[6]] : [null, null, null];
   if (side === null) return null;
-  return ` · ${side === "R" ? "바뀐 줄" : "이전 줄"} ${to === null ? from : `${from}–${to}`}`;
+  return `${side === "R" ? "바뀐 줄" : "이전 줄"} ${to === null ? from : `${from}–${to}`}`;
+}
+
+/**
+ * 커밋 링크의 이름. 커밋 식별값은 사람이 읽어서 뜻을 얻는 글자가 아니라 이름에 두지 않는다(#672, 2026-12-01 팀장 결정):
+ * 커밋은 「커밋」, 커밋 화면 바뀐 줄은 「바뀐 줄 16–23」이다. 정확한 커밋은 원래 주소(`href`·`title`)에 있고 본인 커밋인지는 표지가 알린다.
+ * 파일·폴더 링크의 「판본 …」은 남긴다. 표지가 판본 이름 바로 뒤에 있어야 '이 판본이 본인 커밋'으로 읽히기 때문이다(FR10.5).
+ * 커밋 자리가 식별값 꼴이 아니면(브랜치 이름) 지금처럼 「브랜치 main」을 앞에 둔다.
+ */
+function commitName(revision: string, lines: string): string {
+  if (COMMIT_ID.test(revision)) return lines === "" ? "커밋" : lines;
+  return lines === "" ? branchLabel(revision) : `${branchLabel(revision)} · ${lines}`;
 }
 
 /** 표의 꼴과 정확히 맞는 주소의 이름 본체(BR2.2). 질의는 보지 않는다. 맞지 않으면 null. */
 function nameBody({ kind, rest, hash }: Parsed): string | null {
   if (kind === "commit") {
-    // NC2의 본인 커밋 표지는 이름을 나누지 않고 링크 요소 밖, 링크 전체 뒤에 붙는다(바뀐 줄 꼬리가 있어도 같다, NC2 기능 설계 Q3 B·BR4.4).
-    const tail = rest.length === 1 ? commitLinesTail(hash) : null;
-    return tail === null ? null : `${revisionLabel(rest[0], "커밋")}${tail}`;
+    // NC2의 본인 커밋 표지는 이름을 나누지 않고 링크 요소 밖, 링크 전체 뒤에 붙는다(바뀐 줄이 있어도 같다, NC2 기능 설계 Q3 B·BR4.4).
+    const lines = rest.length === 1 ? commitLines(hash) : null;
+    return lines === null ? null : commitName(rest[0], lines);
   }
   if (kind === "pull") return rest.length === 1 && /^\d+$/.test(rest[0]) && hash === "" ? `PR #${rest[0]}` : null;
   if ((kind !== "blob" && kind !== "tree") || rest.length < 2) return null;
   const leaf = clean(decoded(rest[rest.length - 1]));
   if (leaf.length === 0) return null;
-  const revision = revisionLabel(rest[0], "판본");
+  const revision = revisionLabel(rest[0]);
   if (hash === "") return `${leaf} · ${revision}`;
   if (kind === "tree") return null;
   const range = LINE_RANGE.exec(hash);
