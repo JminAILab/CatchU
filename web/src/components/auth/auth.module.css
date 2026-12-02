@@ -117,15 +117,18 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: 10px;
   width: 100%;
   padding: 12px 16px;
-  border: 1px solid var(--color-line);
-  border-radius: 8px;
-  background: var(--color-surface);
-  color: var(--color-ink);
+  border: 1px solid #747775;
+  border-radius: 4px;
+  background: #fff;
+  color: #1f1f1f;
   font-size: max(15px, var(--font-min));
   cursor: pointer;
 }
+
+.googleButtonReady:hover:not(:disabled) { background: #f8faff; }
 
 .googleButtonReady:disabled {
   color: var(--color-muted);
@@ -220,6 +223,3 @@ dialog:has(.reauthNotice) {
   font-size: max(14px, var(--font-min));
   cursor: pointer;
 }
-
-.googleButtonReady { gap: 10px; background: #fff; color: #1f1f1f; border-color: #747775; border-radius: 4px; }
-.googleButtonReady:hover:not(:disabled) { background: #f8faff; }

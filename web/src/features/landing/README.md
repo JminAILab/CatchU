@@ -82,9 +82,9 @@ Next의 CSS 처리기는 선택자 목록(`A, B { }`)을 `:is(A, B)`로 묶어 �
 - [Google로 시작하기] 두 곳만 다른 화면으로 가는 버튼이고 `/login`으로만 간다. 로그인·분석·동의·공개·발행·질문·복사를 이 화면에서 실행하지 않는다.
 - 시연 속 버튼·입력·탭은 그림(`span`)이다. 클릭 이벤트를 달지 않고 서버 호출·클립보드·새 탭 열기에 연결하지 않는다. 「자동 시연 · 가상 예시」「합성 시연」 같은 표시와 안내 문구를 지우지 않는다.
 - 가상 예시는 고정 문구이며 실제 사용자·저장소·커밋 주소를 쓰지 않는다.
-- 서버 조회·브라우저 저장·외부 서비스 자원을 쓰지 않는다. 글꼴과 로고는 `public/landing/`에서 같은 출처로 내려 준다(글꼴의 SIL OFL 라이선스는 `Pretendard-OFL.txt`).
+- 서버 조회·브라우저 저장·외부 서비스 자원을 쓰지 않는다. Paperlogy는 `public/fonts/paperlogy/`에서, 로고·심벌은 `public/brand/`에서 같은 출처로 내려 준다. Paperlogy의 SIL OFL 라이선스는 `public/fonts/paperlogy/Paperlogy-OFL.txt`다. 소개의 대체 글꼴 Pretendard와 라이선스는 `public/landing/PretendardVariable.woff2`·`Pretendard-OFL.txt`에 유지한다.
 - HTML 문자열을 주입하지 않는다(`dangerouslySetInnerHTML` 없음). 마크업은 JSX로 쓴다.
-- 소개 전용 색·폭·글꼴은 `landing.module.css`의 `.page` 범위에 두고, 다른 화면의 `globals.css` 공통 테마는 바꾸지 않는다.
+- 소개 전용 색·폭은 `landing.module.css`의 `.page` 범위에 둔다. Paperlogy와 PC 글자 크기 하한은 `globals.css`의 공통 정책을 따르고, 소개에서는 Pretendard를 대체 글꼴로 유지한다.
 - 첫 제목의 `id="landing-title"`은 실행 확인과 운영 이미지 검사가 이 화면을 알아보는 표식이다. 지우지 않는다.
 
 ## 검사

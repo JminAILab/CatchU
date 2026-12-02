@@ -369,7 +369,7 @@ console.log(JSON.stringify({r,e,empty:v.result({})}))});`;
       const expected = statSync(path.join(WEB_PUBLIC_DIR, file)).size;
       expect(fileRes.status === 200 && size === expected, `/${file} status=${fileRes.status} ${size}B(저장소 ${expected}B)`);
     }
-    // 탭 아이콘(src/app/favicon.ico·icon.png): 첫 화면 HTML이 가리키는 아이콘 주소가 모두 그림으로 열린다.
+    // 탭 아이콘(layout.tsx의 metadata.icons): 첫 화면 HTML이 가리키는 아이콘 주소가 모두 그림으로 열린다.
     const icons = [...html.matchAll(/<link rel="icon" href="([^"]+)"/g)].map((match) => match[1]);
     expect(icons.length > 0, "첫 화면 HTML에 탭 아이콘 링크 없음");
     for (const icon of icons) {
