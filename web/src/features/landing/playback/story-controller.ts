@@ -108,7 +108,6 @@ function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: Motion
     const root = need(feature, ".scroll-demo36");
     return { ...createScenePlayer(root, need<HTMLElement>(feature, "[data-caption]")), position: { scene: 0, local: 0, elapsed: 0 }, inView: true, drawnStep: -1 };
   });
-  const stepNotes = players.map((player) => need(player.root, ".demo-label14 span:last-child"));
   scope.add(() => {
     // 자막을 설명 옆으로 옮겨 두었으면 제자리로 돌려놓는다.
     players.forEach((player) => {
@@ -312,11 +311,9 @@ function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: Motion
   const render = (player: StoryPlayer) => renderScene(player, { ...player.position, state: "scroll", completed: 0, summary: false }, { hideCaptionWithSummary: false, pointerLeaveFade: 150 });
   const draw = (player: StoryPlayer, index: number) => {
     const step = steps[index];
-    const group = stepsOf(step.key);
     player.position = positionOf(player, step);
     render(player);
     setText(player.caption, step.result);
-    setText(stepNotes[KEYS.indexOf(step.key)], `${KEYS.indexOf(step.key) + 1} · ${group.indexOf(step) + 1}/${group.length} — 스크롤로 다음 단계`);
     Object.assign(player.root.dataset, {
       step: String(index),
       stepElapsed: String(Math.round(step.elapsed)),

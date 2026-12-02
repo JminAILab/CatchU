@@ -8,15 +8,11 @@ import { DemoPointer, WindowChrome } from "./demo-parts";
 export function RecipientDemo() {
   return (
     <section aria-label="수신자 스크롤 시연" className="demo14 recipient14 demo16 scroll-demo36 scroll-demo44" data-player="recipient">
-      <div className="demo-label14">
-        <span>스크롤 시연 · 가상 예시</span>
-        <span>스크롤로 단계 이동 · 결과 유지</span>
-      </div>
       <div className="stage14">
         <div aria-hidden="true" className="frame14" data-scene="0">
           <div className="app-window">
             <WindowChrome>
-              받은 사람 · 자료 읽기 / 가상 예시
+              받은 사람 · 자료 읽기
             </WindowChrome>
             <div className="app-content">
               <h3>요청 처리 개선 · 작업과 근거</h3>
@@ -35,7 +31,7 @@ export function RecipientDemo() {
         <div aria-hidden="true" className="frame14" data-scene="1">
           <div className="app-window">
             <WindowChrome>
-              받은 사람 · 공유된 Catch / 가상 예시
+              받은 사람 · 공유된 Catch
             </WindowChrome>
             <div className="app-content">
               <h3>request-handler.ts 코드 수정</h3>
@@ -74,7 +70,7 @@ export function RecipientDemo() {
         <div aria-hidden="true" className="frame14" data-scene="2">
           <div className="app-window">
             <WindowChrome>
-              받은 사람 · 질문 / 가상 예시
+              받은 사람 · 질문
             </WindowChrome>
             <div className="app-content">
               <h3>발행본에 질문하기</h3>
@@ -89,7 +85,6 @@ export function RecipientDemo() {
               </div>
               <div data-from="8300">
                 <p className="status16">답변을 준비하고 있습니다.</p>
-                <p className="subtle">가상 예시 · 실제 처리 속도를 뜻하지 않습니다.</p>
               </div>
               <div className="note-strip">질문과 답변은 이 발행본 자료 안에서 다룹니다.</div>
             </div>
@@ -98,13 +93,13 @@ export function RecipientDemo() {
         <div aria-hidden="true" className="frame14" data-scene="3">
           <div className="app-window">
             <WindowChrome>
-              받은 사람 · 답변 / 가상 예시
+              받은 사람 · 답변
             </WindowChrome>
             <div className="app-content">
               <h3>답변과 근거</h3>
               <div className="qa-question">이 작업에서 어떤 파일을 변경했나요?</div>
               <div className="answer">
-                <div className="answer-kicker">답변 · 가상 예시</div>
+                <div className="answer-kicker">답변</div>
                 <p>요청 처리 파일과 관련 테스트 파일을 변경했습니다.</p>
               </div>
               <blockquote className="quote16">요청 처리 파일과 테스트 파일의 변경이 기록돼 있습니다.</blockquote>
@@ -115,7 +110,7 @@ export function RecipientDemo() {
         <div aria-hidden="true" className="frame14" data-scene="4">
           <div className="app-window">
             <WindowChrome>
-              받은 사람 · 발행본 근거 위치 / 가상 예시
+              받은 사람 · 발행본 근거 위치
             </WindowChrome>
             <div className="app-content">
               <h3>답변과 해당 근거 확인</h3>
@@ -128,14 +123,14 @@ export function RecipientDemo() {
                 <div className="panel-title">request-handler.ts 코드 수정 · 선택한 근거 위치</div>
                 <mark className="evidence-mark16">요청 처리 파일과 테스트 파일의 변경이 기록돼 있습니다.</mark>
               </div>
-              <div className="note-strip keep54">근거가 있는 내용으로 이동합니다 · 화면을 간추린 예시</div>
+              <div className="note-strip keep54">근거가 있는 내용으로 이동합니다</div>
             </div>
           </div>
         </div>
         <div className="summary14" data-summary="">
           <div className="app-window">
             <WindowChrome>
-              받은 사람 · 발행본 근거 위치 / 가상 예시
+              받은 사람 · 발행본 근거 위치
             </WindowChrome>
             <div className="app-content">
               <h3>답변과 해당 근거 확인</h3>
@@ -148,7 +143,7 @@ export function RecipientDemo() {
                 <div className="panel-title">request-handler.ts 코드 수정 · 선택한 근거 위치</div>
                 <mark className="evidence-mark16">요청 처리 파일과 테스트 파일의 변경이 기록돼 있습니다.</mark>
               </div>
-              <div className="note-strip keep54">근거가 있는 내용으로 이동합니다 · 화면을 간추린 예시</div>
+              <div className="note-strip keep54">근거가 있는 내용으로 이동합니다</div>
             </div>
           </div>
         </div>

@@ -3137,12 +3137,67 @@
   box-sizing: border-box;
   flex: 0 0 310px;
   width: 310px;
-  padding: 22px;
-  border: 1px solid #d6e1f0;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 6px 20px rgba(27, 54, 101, .07);
+  --memo-bg: #d2e0fb;
+  --memo-fold: #b4caed;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 20px 20px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--memo-bg);
+  box-shadow: none;
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
   text-align: left;
+}
+/* 최종 시안의 메모지 외형. 이동·복제 묶음·모바일 카드 폭은 기존 규칙을 따른다. */
+.page :global(.catch-example34.memo-private) {
+  --memo-bg: #eef1f5;
+  --memo-fold: #d2dae5;
+}
+.page :global(.catch-example34::after) {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  background: var(--memo-fold);
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+  pointer-events: none;
+}
+.page :global(.memo-badges) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 14px;
+  min-height: 28px;
+}
+.page :global(.memo-visibility) {
+  display: inline-flex;
+  align-items: center;
+  background: #fff;
+  color: #13213a;
+  border-radius: 5px;
+  padding: 4px 9px;
+  font-size: max(12px, var(--font-min));
+  font-weight: 600;
+  line-height: 1.5;
+}
+.page :global(.memo-mismatch) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #f7b8bd;
+  color: #84232d;
+  border: 1px solid #de8790;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: max(12px, var(--font-min));
+  line-height: 1.5;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .page :global(.ending .catch-example34 .example-type34) {
   font-size: max(11px, var(--font-min));
@@ -3156,7 +3211,8 @@
   font-weight: 650;
   line-height: 1.5;
   letter-spacing: -.35px;
-  color: #244ea3;
+  color: #13213a;
+  padding-right: 6px;
   margin: 0 0 12px;
   overflow-wrap: anywhere;
 }
@@ -3168,17 +3224,18 @@
   word-break: keep-all;
 }
 .page :global(.example-evidence34) {
-  border-top: 1px solid #e1e8f2;
+  margin-top: auto;
+  border-top: 1px solid #b7c7df;
   padding-top: 13px;
   font-size: max(12px, var(--font-min));
   line-height: 1.8;
-  color: #5b6f8c;
+  color: #3c506b;
   overflow-wrap: anywhere;
 }
 .page :global(.example-evidence34 strong) {
   display: block;
   font-weight: 600;
-  color: #304866;
+  color: #233b60;
   margin-bottom: 3px;
 }
 .page :global(.catch-gallery34[data-static="true"] .catch-gallery-pause34) {
@@ -3407,8 +3464,8 @@
   opacity: 1 !important;
 }
 .page :global(.examples36) {
-  background: #244b93;
-  color: #fff;
+  background: #fff;
+  color: #13213a;
   padding: 68px 24px 46px;
   overflow: hidden;
 }
@@ -3417,25 +3474,25 @@
   max-width: 1160px;
 }
 .page :global(.examples36 .catch-gallery-heading34 h3) {
-  color: #fff;
+  color: #13213a;
   font-size: 32px;
   line-height: 1.4;
 }
 .page :global(.examples36 .catch-gallery-pause34) {
-  color: #fff;
-  border-color: #91abd2;
-  background: #ffffff12;
+  color: #244b93;
+  border-color: #aabbd2;
+  background: #fff;
 }
 .page :global(.examples36 .catch-gallery-pause34:hover) {
-  background: #ffffff24;
+  background: #eef1f5;
 }
-/* 파란 구역 위에서는 기본 초점 테두리(#244ea3)가 배경과 거의 같은 색이라 보이지 않는다. 기능 바로가기와 같은 테두리를 쓴다(#641). */
+/* 흰 메모지 구역에서는 파란 초점 테두리를 사용한다. 파란 기능 구역의 노란 테두리는 유지한다. */
 .page :global(.examples36 .catch-gallery-pause34:focus-visible) {
-  outline: 2px solid #FFD77E;
+  outline: 3px solid #244ea3;
   outline-offset: 3px;
 }
 .page :global(.examples36 .catch-gallery-static34) {
-  color: #e2ebff;
+  color: #536780;
 }
 .page :global(.examples36 .catch-gallery-viewport34) {
   margin-top: 28px;
@@ -3447,13 +3504,13 @@
   font-size: max(11px, var(--font-min));
   line-height: 1.5;
   letter-spacing: .02em;
-  color: #61738b;
+  color: #4c607c;
   margin: 0 0 12px;
 }
 .page :global(.examples36 .catch-example34 .example-description34) {
   font-size: max(14px, var(--font-min));
   line-height: 1.75;
-  color: #445874;
+  color: #344963;
   margin: 0 0 18px;
   word-break: keep-all;
 }
@@ -4514,7 +4571,7 @@
   word-break: keep-all;
 }
 .page :global(.examples36 .catch-gallery-heading34 p) {
-  color: #fff;
+  color: #536780;
   font-size: max(15px, var(--font-min));
   line-height: 1.6;
   word-break: keep-all;

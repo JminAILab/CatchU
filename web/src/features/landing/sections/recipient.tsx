@@ -6,9 +6,8 @@ export function Recipient() {
     <section className="recipient-area" id="recipient">
       <div className="shell">
         <div className="recipient-head">
-          <p className="review-note">링크를 받은 사람의 화면</p>
           <h2>
-            {"공유한 결과는 "}
+            {"공유한 자료는 "}
             <br />
             면접관에게 이렇게 보입니다.
           </h2>
