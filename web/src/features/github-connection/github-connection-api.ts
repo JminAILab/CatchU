@@ -4,7 +4,7 @@ import { readGitHubState, type GitHubState } from "../repository-management/repo
 /**
  * GitHub 연동 화면(W02-G, #253)이 부르는 회원 API(#231). 인증·기준 주소·/v1·공통 오류 해석은 #106의 api.member가 맡는다.
  * 계약: member-api.yaml의 GET /me(`github`), POST /me/github/authorization, POST /me/github/connection.
- * 연동 상태 값 목록은 저장소 연결 관리(#153)의 `readGitHubState`를 그대로 쓴다.
+ * 연동 상태 값 목록은 저장소 관리(#153)의 `readGitHubState`를 그대로 쓴다.
  * 응답 모양이 계약과 다르면 성공으로 쓰지 않는다. 토큰·code·state를 로그에 남기지 않는다.
  */
 
