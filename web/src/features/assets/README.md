@@ -17,7 +17,7 @@ B 담당의 제품 `/assets`와 개발용 미리보기를 관리한다. 제품 �
 - `/assets`에 들어가면 공통 회원 가드가 세션을 먼저 복원해 보고, 미인증이면 `/login?next=…`로 이동한다. 로그인 후 저장소 필터와 Catch 상세 주소로 돌아간다. 새로고침 뒤에도 Refresh 쿠키로 복원하고, 통합 시험 전환을 끈 빌드만 다시 로그인해야 한다([공통 인증](../auth-session/README.md)).
 - B 조회·저장은 `createCatchApi(api.member)`, D 영역은 `createRepositoryApi(api.member)`를 사용한다. 두 인스턴스와 `accessTokenStore`는 모듈 수준의 안정적인 객체다.
 - 저장소 이름은 별도로 조회한다. 로딩·실패는 필터 아래에 표시하며 Catch 목록·상세를 숨기지 않는다. 정상 0건과 실패를 구분하고, 이름을 몰라도 URL 필터와 조회된 Catch를 유지한다. GitHub 연결이 없거나 다시 연동해야 해서 `/v1/me/repositories`가 403 `GITHUB_CONNECTION_REQUIRED`이면 실패 안내를 보이지 않는다. 연동 안내는 위쪽 저장소 관리가 맡는다. 다른 403·500·통신 오류에는 지금처럼 실패 안내와 [다시 불러오기]를 보인다(#613). 이름 다시 불러오기는 Catch의 필터·페이지·저장 결과를 초기화하지 않는다.
-- D 모달 닫기는 B 목록을 갱신하고 저장소 이름도 다시 조회한다. [캐치카드 보기]는 선택한 저장소의 목록과 이름을 갱신하며 일반 닫기 콜백을 추가 호출하지 않는다.
+- D 모달 닫기는 B 목록을 갱신하고 저장소 이름도 다시 조회한다. [캐치카드 보기]는 선택한 저장소의 목록과 이름을 갱신하며 일반 닫기 콜백을 더 부르지 않는다.
 - 저장소 직접 등록·선택·동의·분석 요청은 `RepositoryManagement`의 제품 요청 영역이 맡는다([분석 요청](../analysis-request/README.md)). `connectSection`은 미리보기·시험용이다. GitHub 연동·복귀는 [회원 연동 화면](../github-connection/README.md)이 맡는다.
 
 연결 기반은 [#185 공통 인증](https://github.com/JminAILab/CatchU/pull/185)·[#187 저장소 관리](https://github.com/JminAILab/CatchU/pull/187)다. 실제 API에는 `/me`, `/me/repositories`, `/analysis-requests`와 B Catch 조회·저장 경로가 필요하다. 없는 API를 모의 성공 응답으로 바꾸지 않는다. 검증 시 실제 서버·DB와 합성 HTTP 대역을 구분한다.
