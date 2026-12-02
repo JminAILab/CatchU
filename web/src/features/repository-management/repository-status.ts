@@ -2,7 +2,7 @@ import type { AnalysisFailure, AnalysisSummary, Application, EligibleRepository,
 import type { RequestSnapshot } from "../analysis-request/analysis-request-store.ts";
 
 /**
- * 연결된 저장소의 상태 표시 규칙(#153). web 기능 설계 「내 자산 화면 구조」·「화면 상태 전이」와
+ * 저장소 관리의 상태 표시 규칙(#153·#665). web 기능 설계 「내 자산 화면 구조」·「화면 상태 전이」와
  * #153 입출력 제안의 아이콘 표를 따른다. 닫힌 반영 실패의 실패 표시·종료 사유는 #288. 재요청 가능 여부는 화면이 판단하지 않고 서버의 retry.allowed만 따른다.
  */
 
@@ -43,7 +43,7 @@ export function repositoryDisplayName(repository: EligibleRepository): string {
   return repository.ownerLogin ? `${repository.ownerLogin}/${repository.name}` : repository.name;
 }
 
-/** 분석 접수 이력이 있는 저장소 = 연결된 저장소. 최근 요청 순으로 정렬한다. 이름은 선정 목록과 식별자로 합친다. */
+/** 분석 접수 이력이 있는 저장소. 최근 요청 순으로 정렬한다. 이름은 선정 목록과 식별자로 합친다. */
 export function connectedRepositories(
   repositories: readonly EligibleRepository[],
   analyses: readonly AnalysisSummary[],
@@ -52,6 +52,82 @@ export function connectedRepositories(
   return [...latestByRepository(analyses).values()]
     .sort((a, b) => time(b.submittedAt) - time(a.submittedAt))
     .map((latest) => ({ repositoryId: latest.repositoryId, displayName: names.get(latest.repositoryId) ?? null, latest }));
+}
+
+/** 「등록된 저장소」의 한 행(#665). 이력이 없으면 `latest`가 null이며 「분석 전」으로 보인다. */
+export type RegisteredRow = { repositoryId: string; displayName: string | null; latest: AnalysisSummary | null };
+
+/** 이력이 없는 등록 저장소의 짧은 상태. */
+export const NOT_ANALYZED_LABEL = "분석 전";
+
+/**
+ * 「등록된 저장소」의 행(#665). 이력이 있는 행을 최근 요청 순으로 먼저 두고(등록 목록에 없으면 식별자로), 그 뒤에 이력이 없는
+ * 등록 저장소를 등록 목록 응답 순(저장소 ID 순)으로 둔다. 같은 저장소 ID는 한 행만 둔다.
+ */
+export function registeredRows(
+  repositories: readonly EligibleRepository[],
+  analyses: readonly AnalysisSummary[],
+): RegisteredRow[] {
+  const rows: RegisteredRow[] = connectedRepositories(repositories, analyses);
+  const seen = new Set(rows.map((row) => row.repositoryId));
+  for (const repository of repositories) {
+    if (seen.has(repository.repositoryId)) continue;
+    seen.add(repository.repositoryId);
+    rows.push({ repositoryId: repository.repositoryId, displayName: repositoryDisplayName(repository), latest: null });
+  }
+  return rows;
+}
+
+/** 행에 보이는 이름. 등록 목록에서 이름을 찾지 못한 이력 저장소는 식별자로 보인다. */
+export const rowName = (row: Pick<RegisteredRow, "repositoryId" | "displayName">): string => row.displayName ?? `저장소 ${row.repositoryId}`;
+
+/** 검색어로 받은 목록 안에서 거른다(#665). 앞뒤 공백은 빼고 대소문자를 가리지 않으며, 보이는 이름(소유자/이름)에 검색어가 들어 있는 행만 남긴다. */
+export function searchRows<T extends Pick<RegisteredRow, "repositoryId" | "displayName">>(rows: readonly T[], query: string): readonly T[] {
+  const needle = query.trim().toLowerCase();
+  if (needle === "") return rows;
+  return rows.filter((row) => rowName(row).toLowerCase().includes(needle));
+}
+
+/** 한 쪽에 보이는 행 수(#665). 쪽당 개수는 고르지 않는다. */
+export const PAGE_SIZE = 10;
+
+/** 쪽 수. 행이 없어도 1쪽이다. */
+export const pageCount = (total: number): number => Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+/** 보일 쪽(1부터). 쪽 수를 넘으면 마지막 쪽, 1보다 작으면 1쪽이다. 목록이 줄어도 빈 쪽을 보이지 않는다. */
+export const shownPage = (page: number, total: number): number => Math.min(Math.max(1, Math.trunc(page) || 1), pageCount(total));
+
+/** 그 쪽의 행. 마지막 쪽이나 검색 결과가 적으면 그 개수만이다. */
+export function pageRows<T>(rows: readonly T[], page: number): readonly T[] {
+  const start = (shownPage(page, rows.length) - 1) * PAGE_SIZE;
+  return rows.slice(start, start + PAGE_SIZE);
+}
+
+/** 그 행이 있는 쪽. 행이 없으면 null이다. */
+export function pageOf(rows: readonly Pick<RegisteredRow, "repositoryId">[], repositoryId: string): number | null {
+  const index = rows.findIndex((row) => row.repositoryId === repositoryId);
+  return index < 0 ? null : Math.floor(index / PAGE_SIZE) + 1;
+}
+
+/**
+ * 쪽 번호 줄(null은 「…」). 7쪽 이하면 모두 보이고, 넘으면 첫 쪽·마지막 쪽·지금 쪽과 그 양옆을 보이되 늘 7칸이 되게 맞춘다.
+ * 사이에 한 쪽만 빠지면 「…」 대신 그 번호를 보인다.
+ */
+export function pageItems(current: number, count: number): (number | null)[] {
+  if (count <= 7) return Array.from({ length: count }, (_, index) => index + 1);
+  const keep = new Set([1, count, current - 1, current, current + 1]);
+  if (current <= 4) for (let page = 2; page <= 5; page += 1) keep.add(page);
+  if (current >= count - 3) for (let page = count - 4; page < count; page += 1) keep.add(page);
+  const pages = [...keep].filter((page) => page >= 1 && page <= count).sort((a, b) => a - b);
+  const items: (number | null)[] = [];
+  let last = 0;
+  for (const page of pages) {
+    if (page - last === 2) items.push(last + 1);
+    else if (page - last > 2) items.push(null);
+    items.push(page);
+    last = page;
+  }
+  return items;
 }
 
 /**
@@ -82,7 +158,7 @@ const isApplicationDeadline = (failure: AnalysisFailure) =>
 const CLOSED_UNAPPLIED_TEXT = "결과를 서비스에 반영하지 못하고 요청이 종료되었습니다. 분석 실패와는 다른 상태입니다.";
 const APPLICATION_DEADLINE_TEXT = "종료 사유: 정해진 처리 시간 안에 결과를 반영하지 못했습니다.";
 
-/** [이 저장소 Catch 보기]는 서버가 본인 열람 준비를 알리고 등록된 Catch가 있을 때만 보인다(W3). */
+/** [Catch 보기]는 서버가 본인 열람 준비를 알리고 등록된 Catch가 있을 때만 보인다(W3). */
 export function canShowCatches(status: Pick<AnalysisSummary, "ownerResultsReady" | "registeredCatchIds">): boolean {
   return status.ownerResultsReady && status.registeredCatchIds.length > 0;
 }
@@ -103,7 +179,7 @@ const FAILED_APPLICATION_TEXT: Partial<Record<Application, string>> = {
 };
 
 /**
- * 아코디언을 펼쳤을 때의 설명 문장. 실행 불명·반영 실패·복구를 분석 실패나 재요청 가능 상태로 쓰지 않는다.
+ * 행을 펼쳤을 때의 설명 문장. 실행 불명·반영 실패·복구를 분석 실패나 재요청 가능 상태로 쓰지 않는다.
  * 재요청 안내는 서버의 retry.allowed만 따른다(상태 필드나 retry.reason으로 다시 계산하지 않는다).
  */
 export function statusDetails(status: AnalysisSummary): string[] {
@@ -167,7 +243,7 @@ export function statusDetails(status: AnalysisSummary): string[] {
 
 /**
  * 선정 목록의 연결 필요(403) 뒤 `/me` 재조회 결과를 화면 상태로 바꾼다(#153).
- * - 연결 해제·재인증 필요: 영역의 연동 상태를 그 값으로 바꾸고, 「연결된 저장소」에는 연동 안내를 보인다.
+ * - 연결 해제·재인증 필요: 영역의 연동 상태를 그 값으로 바꾸고, 「등록된 저장소」에는 연동 안내를 보인다.
  * - 다시 연결됨: 연동 상태는 그대로, 목록은 일반 조회 실패로 남겨 사용자가 다시 시도한다.
  * - 재조회 실패: 연동 해제나 재인증 필요로 추정하지 않는다. 연동 상태도 목록도 조회 실패다.
  */
@@ -185,19 +261,18 @@ export function connectionCheckView(github: Lookup<GitHubState>): ConnectionChec
 export type GitHubLoad = { state: "loading" } | { state: "failed" } | { state: "ready"; value: GitHubState };
 
 /**
- * 영역에 [보낸 분석 요청 확인]을 보일지(#153). 확인하지 못한 분석 요청(#154의 요청 중·응답 불명·빈도 제한)이 남았는데
- * 영역에 [연결 관리]가 없을 때만 참이다. 목록 403 뒤 재조회로 연동 상태가 연결 해제·재인증 필요·조회 실패로 바뀌어도
- * 같은 화면에 남은 키·본문·대기 기한으로 그 요청의 결과를 확인하게 하려는 것이며, 새 요청을 시작하는 수단이 아니다.
+ * 카드 머리에 [보낸 분석 요청 확인]을 보일지(#153·#665). 확인하지 못한 분석 요청(#154의 요청 중·응답 불명·빈도 제한)이 남아 있으면
+ * 연동 상태와 관계없이 참이다. 같은 화면에 남은 키·본문·대기 기한으로 그 요청의 결과를 확인하게 하려는 것이며 새 요청을 시작하는
+ * 수단이 아니라서, 입력 중이면 숨고 결과가 확인되면 사라진다.
  */
-export function showsPendingRequestEntry(github: GitHubLoad, phase: RequestSnapshot["phase"]): boolean {
-  if (phase === "editing") return false;
-  return !(github.state === "ready" && github.value === "CONNECTED");
+export function showsPendingRequestEntry(phase: RequestSnapshot["phase"]): boolean {
+  return phase !== "editing";
 }
 
 /**
  * 분석 요청 영역에 보일 연결 안내(#153). 입력 단계에서 이 값이 있으면 새 요청 조작 대신 재연동 안내를 보인다.
  * - 영역에서 연결 해제·재인증 필요가 확인됐으면 그 값.
- * - 서버가 접수를 연결 필요(403 `GITHUB_CONNECTION_REQUIRED`)로 거부한 뒤 「연결된 저장소」를 다시 불러오는 중이면 `CHECKING`.
+ * - 서버가 접수를 연결 필요(403 `GITHUB_CONNECTION_REQUIRED`)로 거부한 뒤 「등록된 저장소」를 다시 불러오는 중이면 `CHECKING`.
  * - 연동 상태 로딩·조회 실패는 미연결로 추정하지 않는다(없음).
  */
 export function requestConnectionNotice(

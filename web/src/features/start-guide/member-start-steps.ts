@@ -15,8 +15,8 @@ export type StartStep = {
 
 export const MEMBER_START_STEPS: readonly StartStep[] = [
   { id: "google-login", title: "Google 로그인 완료", link: { label: "프로필", href: routes.profile } },
-  { id: "github-consent", title: "GitHub 연결·분석 동의", link: { label: "내 자산의 저장소 연결 관리", href: routes.assets } },
-  { id: "repository-analysis", title: "저장소 등록·분석", link: { label: "내 자산의 저장소 연결 관리", href: routes.assets } },
+  { id: "github-consent", title: "GitHub 연결·분석 동의", link: { label: "내 자산의 저장소 관리", href: routes.assets } },
+  { id: "repository-analysis", title: "저장소 등록·분석", link: { label: "내 자산의 저장소 관리", href: routes.assets } },
   { id: "catch-description", title: "Catch 설명 쓰기", link: { label: "내 자산", href: routes.assets } },
   { id: "materials", title: "자료 올리기", link: { label: "텍스트 자료", href: routes.materials } },
   { id: "publish-claude", title: "발행·본인 Claude 연결", link: { label: "Claude 연결", href: routes.profileClaude } },

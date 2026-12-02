@@ -1,30 +1,44 @@
 "use client";
 
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { readApiResponse } from "../../lib/api-response";
 import { createAnalysisRequestApi } from "../analysis-request/analysis-request-api";
 import { AssetsConnected } from "../assets/assets-connected";
 import { createCatchApi } from "../assets/catch-api";
 import { previewCatches, previewRepositories } from "../assets/fixtures";
+import { withRepositoryNameRefresh } from "../assets/repository-management-bindings";
+import { createRepositoryOptionsStore } from "../assets/repository-options-store";
 import { createRepositoryApi } from "./repository-api";
 import { RepositoryManagement } from "./repository-management";
 import styles from "./repository-management.module.css";
 
 // 상태별 표시를 확인하는 개발 도구. 응답은 모두 합성이며 실제 로그인·API·분석 결과가 아니다.
-const scenario = () => new URLSearchParams(window.location.search).get("scenario") ?? "normal";
-const delay = (ms = 200) => new Promise((resolve) => setTimeout(resolve, ms));
+const query = (name: string) => new URLSearchParams(window.location.search).get(name);
+const scenario = () => query("scenario") ?? "normal";
+/** 합성 응답 지연. 주소의 delay(밀리초, 최대 10초)로 늘려 다시 읽는 중·늦은 응답을 본다. */
+function delay(fallback = 200) {
+  const raw = query("delay");
+  const value = raw === null ? fallback : Math.min(Math.max(0, Number(raw) || 0), 10_000);
+  return new Promise((resolve) => setTimeout(resolve, value));
+}
 const json = (body: unknown, status = 200) => readApiResponse(Response.json(body, { status }));
 const serverError = () => json({ code: "INTERNAL_ERROR", message: "모의 오류" }, 500);
+const connectionRequired = () => json({ code: "GITHUB_CONNECTION_REQUIRED", message: "모의 거부" }, 403);
 
+const repository = (ownerLogin: string, name: string, repositoryId = name) =>
+  ({ repositoryId, ownerLogin, name, url: `https://example.invalid/${ownerLogin}/${name}`, allowedScopeRevision: "v1" });
 const repositories = [
   ...previewRepositories.map((repo) => {
     const [ownerLogin, name] = repo.name.split("/");
-    return { repositoryId: repo.repositoryId, ownerLogin, name, url: `https://example.invalid/${repo.name}`, allowedScopeRevision: "v1" };
+    return repository(ownerLogin, name, repo.repositoryId);
   }),
   ...["queue-repo", "uncertain-repo", "apply-failed-repo", "recovering-repo", "failed-repo",
-    "closed-deadline-repo", "closed-partial-repo", "closed-rejected-repo"].map((name) => ({
-    repositoryId: name, ownerLogin: "example-org", name, url: `https://example.invalid/example-org/${name}`, allowedScopeRevision: "v1",
-  })),
+    "closed-deadline-repo", "closed-partial-repo", "closed-rejected-repo"].map((name) => repository("example-org", name)),
+  // 등록만 하고 분석을 요청하지 않은 저장소(「분석 전」).
+  ...["registered-repo", "new-repo", "data-service", "auth-service", "ui-kit"].map((name) => repository("example-org", name)),
 ];
+/** scenario=many: 쪽 번호가 줄여 보이도록 「분석 전」 저장소를 더 둔다. */
+const bulkRepositories = Array.from({ length: 200 }, (_, index) => repository("bulk-org", `bulk-${String(index + 1).padStart(3, "0")}`));
 
 let minute = 0;
 function status(repositoryId: string, processing: string, application: string, extra: Record<string, unknown> = {}) {
@@ -61,35 +75,46 @@ const analyses = [
     failures: [{ stage: "APPLICATION", code: "CANDIDATE_REJECTED", message: "결과 반영에 실패했습니다." }] }),
 ];
 
+/** list-403 계열: 등록 목록이 연결 필요(403)를 한 번 돌려준 뒤에만 /me가 바뀐 상태를 돌려준다(처음 /me는 연결됨). */
+let listRejected = false;
+function githubResponse(mode: string) {
+  if (mode === "me-failed") return serverError();
+  if (mode === "list-403-me-failed" && listRejected) return serverError();
+  const state = mode === "disconnected" ? "DISCONNECTED" : mode === "reauth" || (mode === "list-403" && listRejected) ? "REAUTH_REQUIRED" : "CONNECTED";
+  return json({ memberId: "preview-member", profile: {}, github: { state, accountLogin: state === "DISCONNECTED" ? null : "example-org" } });
+}
+
 const repositoryApi = createRepositoryApi(async (path, request) => {
   await delay();
   const mode = scenario();
   const url = new URL(path, "https://fixture.invalid");
-  if (url.pathname === "/me") {
-    if (mode === "me-failed") return serverError();
-    const state = mode === "disconnected" ? "DISCONNECTED" : mode === "reauth" ? "REAUTH_REQUIRED" : "CONNECTED";
-    return json({ memberId: "preview-member", profile: {}, github: { state, accountLogin: state === "DISCONNECTED" ? null : "example-org" } });
-  }
+  if (url.pathname === "/me") return githubResponse(mode);
   if (mode === "failed") return serverError();
   if (url.pathname === "/me/repositories" && request.method === "POST") {
     const value = (request.body as { url: string }).url;
     const match = /^https:\/\/github\.com\/([\w-]+)\/([\w.-]+)\/?$/.exec(value);
     if (!match) return json({ code: "REPOSITORY_URL_INVALID", message: "합성 주소 거부" }, 400);
-    const code = new URLSearchParams(window.location.search).get("registration");
+    const code = query("registration");
     if (code) return json({ code, message: "합성 등록 거부" }, code === "REPOSITORY_UNVERIFIED" ? 422 : 403);
     const repositoryId = "registered-" + match[1] + "-" + match[2];
     let row = repositories.find(item => item.repositoryId === repositoryId);
+    // 같은 주소를 다시 등록하면 같은 저장소를 돌려준다(목록에 겹쳐 더하지 않는다).
     if (!row) { row = { repositoryId, ownerLogin: match[1], name: match[2], url: value, allowedScopeRevision: "v1" }; repositories.push(row); }
     return json({ ...row, registrationId: "registration-" + repositoryId }, 201);
   }
-  if (url.pathname === "/me/repositories") return json({ items: repositories, page: { nextCursor: null } });
-  if (url.pathname === "/analysis-requests") return json({ items: mode === "empty" ? [] : analyses, page: { nextCursor: null } });
+  if (url.pathname === "/me/repositories") {
+    if (mode === "disconnected" || mode === "reauth") return connectionRequired();
+    if (mode === "list-403" || mode === "list-403-me-failed") { listRejected = true; return connectionRequired(); }
+    const items = mode === "empty" ? [] : mode === "many" ? [...repositories, ...bulkRepositories] : repositories;
+    return json({ items, page: { nextCursor: null } });
+  }
+  if (url.pathname === "/analysis-requests") return json({ items: mode === "empty" || mode === "no-history" ? [] : analyses, page: { nextCursor: null } });
   return json({ code: "RESOURCE_UNAVAILABLE", message: "없음" }, 404);
 });
 
 // #154 첫 분석 요청의 합성 응답. 주소의 intake 값으로 접수 결과를 바꾼다. 실제 접수·분석이 아니다.
-const intake = () => new URLSearchParams(window.location.search).get("intake") ?? "accepted";
-const NOTICE = { noticeRevision: "preview-notice-v1", text: "[미리보기 합성 안내]\n선택한 저장소의 커밋·PR·이슈를 분석합니다.\n\n이 화면의 동의는 실제 자료 처리 동의가 아닙니다." };
+const intake = () => query("intake") ?? "accepted";
+const NOTICE = { noticeRevision: "preview-notice-v1", text: "[미리보기 합성 안내]\n이 저장소의 커밋·PR·이슈를 분석합니다.\n\n이 화면의 동의는 실제 자료 처리 동의가 아닙니다." };
 const rejectWith = (code: string, status: number) => json({ code, message: "모의 거부" }, status);
 /** 받은 키별 결과. 응답 불명 시나리오에서 같은 키로 다시 보내면 앞서 받아 둔 요청을 200으로 돌려준다. */
 const acceptedKeys = new Map<string, string>();
@@ -125,6 +150,9 @@ const requestApi = createAnalysisRequestApi(async (path, request) => {
       break;
     case "github": return rejectWith("GITHUB_CONNECTION_REQUIRED", 403);
     case "not-allowed": return rejectWith("REPOSITORY_NOT_ALLOWED", 403);
+    case "private": return rejectWith("REPOSITORY_PRIVATE", 403);
+    case "unsupported": return rejectWith("REPOSITORY_UNSUPPORTED", 403);
+    case "unverified": return rejectWith("REPOSITORY_UNVERIFIED", 422);
     case "unavailable": return rejectWith("INTERNAL_ERROR", 403);
     case "deferred": return rejectWith("REANALYSIS_DEFERRED", 409);
     // 실패 재요청(retryOfRequestId 있음)만 거부한다. 첫 요청은 아래 202로 이어진다.
@@ -137,7 +165,7 @@ const requestApi = createAnalysisRequestApi(async (path, request) => {
   }
   acceptedKeys.set(key, `req-new-${body.repositoryId}`);
   const created = status(body.repositoryId, "QUEUED", "NOT_READY", { requestId: `req-new-${body.repositoryId}` });
-  // 접수 뒤 「연결된 저장소」를 다시 읽으면 이 저장소의 최신 요청이 새 대기 요청으로 보이게 합성 이력에 더한다.
+  // 접수 뒤 「등록된 저장소」를 다시 읽으면 이 저장소의 최신 요청이 새 대기 요청으로 보이게 합성 이력에 더한다.
   analyses.push(created);
   return json(created, 202);
 });
@@ -154,20 +182,32 @@ const catchApi = createCatchApi(async (path) => {
 });
 
 export function RepositoryManagementPreview() {
+  // 제품 페이지처럼 내 Catch 저장소 선택의 이름을 같은 합성 목록에서 읽고, 모달 닫기·Catch 보기·URL 등록 성공 때 다시 읽는다.
+  const options = useMemo(() => createRepositoryOptionsStore(repositoryApi), []);
+  const names = useSyncExternalStore(options.subscribe, options.getSnapshot, options.getSnapshot);
+  useEffect(() => {
+    void options.refresh();
+    return () => options.dispose();
+  }, [options]);
   return (
     <>
       <aside className={styles.previewToolbar}>
-        <strong>저장소 연결 관리 · 모의 응답</strong>
+        <strong>저장소 관리 · 모의 응답</strong>
         <p>자료와 응답은 모두 예시입니다. 실제 로그인·API·분석 결과가 아닙니다.</p>
-        <p>주소에 scenario=empty · failed · me-failed · disconnected · reauth를 붙여 상태를 바꿉니다.</p>
         <p>
-          분석 요청(#154)은 intake=accepted(기본) · existing · in-progress · consent · unknown · limited · github · not-allowed · unavailable
-          · deferred · notice-failed · notice-unavailable · retry-not-allowed · retry-missing으로 바꿉니다. limited는 3초 제한 뒤 같은 요청을 다시 보내면 접수됩니다.
-          재분석은 완료한 demo-api·demo-web과 failed-repo·closed-* 저장소를 펼쳐 [동의하고 다시 요청]으로 봅니다.
+          주소에 scenario=many(쪽 번호 많음) · no-history(모두 분석 전) · empty(등록 0건) · failed · me-failed · disconnected · reauth
+          · list-403(목록 403 뒤 재확인하면 재인증 필요) · list-403-me-failed(재확인 실패)를 붙여 상태를 바꿉니다. delay=3000처럼 응답을 늦출 수 있습니다.
+        </p>
+        <p>
+          분석 요청(#154)은 intake=accepted(기본) · existing · in-progress · consent · unknown · limited · daily-limit · github · not-allowed · private
+          · unsupported · unverified · unavailable · deferred · notice-failed · notice-unavailable · retry-not-allowed · retry-missing으로 바꿉니다.
+          limited는 3초 제한 뒤 같은 요청을 다시 보내면 접수됩니다. 등록 거부는 registration=REPOSITORY_PRIVATE처럼 붙입니다.
         </p>
       </aside>
-      <AssetsConnected api={catchApi} repositories={previewRepositories}
-        repositoryManagement={(bindings) => <RepositoryManagement api={repositoryApi} requestApi={requestApi} bindings={bindings} />} />
+      <AssetsConnected api={catchApi} repositories={names.repositories}
+        repositoryManagement={(bindings) => (
+          <RepositoryManagement api={repositoryApi} requestApi={requestApi} bindings={withRepositoryNameRefresh(bindings, () => { void options.refresh(); })} />
+        )} />
     </>
   );
 }

@@ -7,7 +7,7 @@
 | 파일 | 역할 |
 |---|---|
 | `home-readiness.ts` | 조회 결과 → 표시 상태 판정(순수 함수). 상태별 상태 이름·문구·단계·다음 행동 |
-| `home-api.ts` | `GET /v1/me`(저장소 연결 관리 #153의 `githubState()`를 그대로 씀)와, 연결됨일 때만 `GET /v1/me/analysis-summary`(#432 계약·#434 구현, [api 안내](../../../../api/docs/analysis-history.md#홈용-본인-접수-이력-유무--428))를 읽는다. 조회 한 번의 시작·중단과 늦은 응답을 버리는 규칙(`startHomeLookup`·`currentHomeLookup`)도 둔다 |
+| `home-api.ts` | `GET /v1/me`(저장소 관리 #153의 `githubState()`를 그대로 씀)와, 연결됨일 때만 `GET /v1/me/analysis-summary`(#432 계약·#434 구현, [api 안내](../../../../api/docs/analysis-history.md#홈용-본인-접수-이력-유무--428))를 읽는다. 조회 한 번의 시작·중단과 늦은 응답을 버리는 규칙(`startHomeLookup`·`currentHomeLookup`)도 둔다 |
 | `use-home-readiness.ts` | 세션·재조회 번호마다 위 조회를 시작하고, 세션 변경·재조회·화면 이탈 때 중단한다 |
 | `home-guide.tsx` | 연결 안내 표시 컴포넌트. 받은 내용만 그린다 |
 | `home-member-page.tsx` | 조회 중·조회 실패·연결 안내와 다음 행동 버튼을 조립한다 |
@@ -22,7 +22,7 @@
 | `DISCONNECTED` | GitHub 미연결 | 단계 표시(현재: GitHub 연결) + 연결 안내 | [프로필에서 GitHub 연결] → `/profile/github`. 전환 꺼짐: 비활성 + 이유 |
 | `REAUTH_REQUIRED` | GitHub 재연결 필요 | 단계 표시(현재: GitHub 연결) + 재확인 안내 | [GitHub 다시 연결] → `/profile/github`. 전환 꺼짐: 비활성 + 이유 |
 | `CONNECTED` + 이력 없음(`false`) | GitHub 연결됨 | 단계 표시(현재: 레포 연결) + 레포 연결 안내(초안 §5.4) | [내 자산에서 레포 연결] → `/assets` |
-| `CONNECTED` + 이력 있음(`true`) | GitHub 연결됨 · 레포 연결됨 | 단계 표시 없이 ‘분석 요청 내역은 내 자산의 저장소 연결 관리에서 확인해 보세요’ 한 줄(준비 완료, 문구는 제안) | [내 자산으로 가기] → `/assets` |
+| `CONNECTED` + 이력 있음(`true`) | GitHub 연결됨 · 레포 연결됨 | 단계 표시 없이 ‘분석 요청 내역은 내 자산의 저장소 관리에서 확인해 보세요’ 한 줄(준비 완료, 문구는 제안) | [내 자산으로 가기] → `/assets` |
 
 - 조회 중·조회 실패는 미연동으로 표시하지 않는다(#155 완료 기준). 접수 이력 유무 조회 실패(500 등)도 이력 없음으로 바꾸지 않는다. 실패 문구는 GitHub 연결 실패로 읽히지 않게 ‘홈 준비 상태’라고 쓴다.
 - 회원 전환·로그아웃·화면 이탈·재조회 뒤 늦게 온 응답은 반영하지 않고, 현재 세션·현재 재조회 번호의 결과만 그린다. 연결 상태를 읽는 사이 중단되면 접수 이력 조회를 보내지 않는다.
@@ -30,7 +30,7 @@
 - 준비 완료 화면은 초안 §5.5의 두 상자 구성이 [제안·미채택]이라 같은 안내 틀에 내 자산 이동 하나만 둔다. 그 상자는 채택하지 않았고, 현행 발행·링크 관리는 [발행 화면](../publications/README.md)이 맡는다.
 - 미연동·재연동 필요의 목적지는 GitHub 연동 화면(`/profile/github`, [#253](../github-connection/README.md))이다. 공통 인증 통합 시험 전환(`NEXT_PUBLIC_AUTH_SESSION_INTEGRATION`)을 끄면 GitHub에 다녀오면 로그인이 사라져 연결을 마칠 수 없으므로, 두 버튼을 비활성(`unavailable`)으로 두고 연동 화면과 같은 이유를 버튼 아래에 보인다(`aria-describedby`). 기준과 문구는 #253의 `githubStartBlockedReason`이며 `use-home-readiness.ts`가 `homeView()`에 넘긴다. 전환을 켜면 연동 화면으로 이동한다.
 - 재연동 필요의 안내 방식은 초안 §6.2에서 [미정]이다. 지금은 미연동과 상태 이름·문구·버튼 이름을 구분하고 같은 연동 화면을 가리킨다.
-- `/me` 조회는 회원 가드의 조회와 별도로 한 번 더 보낸다(`/assets`의 저장소 연결 관리와 같은 방식). 연결됨이면 이어서 `/me/analysis-summary`를 보낸다.
+- `/me` 조회는 회원 가드의 조회와 별도로 한 번 더 보낸다(`/assets`의 저장소 관리와 같은 방식). 연결됨이면 이어서 `/me/analysis-summary`를 보낸다.
 
 ## 인증 연결 기준
 

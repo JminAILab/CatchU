@@ -1,237 +1,262 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { ModalReauthNotice } from "@/components/auth/modal-reauth-notice";
+import { TabStrip } from "@/components/tab-strip/tab-strip";
 import { createAnalysisRequestApi, type AnalysisRequestApi } from "@/features/analysis-request/analysis-request-api";
-import { AnalysisRequestSection, RetryRequest } from "@/features/analysis-request/analysis-request-section";
-import { createAnalysisRequestStore } from "@/features/analysis-request/analysis-request-store";
+import { AnalysisRequestDialogBody } from "@/features/analysis-request/analysis-request-section";
+import { createAnalysisRequestStore, type RequestSnapshot } from "@/features/analysis-request/analysis-request-store";
 import type { RepositoryManagementBindings } from "@/features/assets/assets-connected";
 import { api as client } from "@/lib/api";
 import { routes } from "@/lib/routes";
 import { unsavedChanges } from "@/lib/unsaved-changes";
-import { loadConnectedRepositories, type GitHubState, type RepositoryApi } from "./repository-api";
+import type { RepositoryApi } from "./repository-api";
+import { createRepositoryAreaStore, shownRows } from "./repository-area-store";
+import { dialogTarget, dialogView, focusAfterClose, shouldSelectTarget, type DialogOpener, type DialogTarget, type FocusTarget } from "./repository-dialog";
+import { AddRepositoryPanel, RegisteredRepositoriesPanel } from "./repository-panels";
 import { createRepositoryRegistrationStore } from "./repository-registration-store";
 import {
-  canShowCatches, connectedRepositories, connectionCheckView, requestConnectionNotice, showsPendingRequestEntry, STATUS_LABEL, statusDetails, statusIcon,
-  type ConnectedRepository, type ConnectionCheckView, type StatusIcon,
+  repositoryDisplayName, requestConnectionNotice, rowName, searchRows, shownPage, showsPendingRequestEntry, type GitHubLoad,
 } from "./repository-status";
 import styles from "./repository-management.module.css";
 
 type Props = {
   api: RepositoryApi;
-  /** B(#172)가 주는 콜백. 모달 열기 직전 onOpen, 일반 닫기 onClosed, [이 저장소 Catch 보기]는 onShowRepository만 부른다. */
+  /** B(#172)가 주는 콜백. 동의 모달을 열 때 onOpen, 실제로 닫을 때 onClosed, 「Catch 보기」는 onShowRepository, URL 등록 성공은 onRepositoryRegistered. */
   bindings: RepositoryManagementBindings;
   /**
    * 분석 고지 조회·첫 분석 요청 API(#154). 생략하면 #106의 api.member로 만든 제품 호출을 쓴다.
    * 미리보기·시험은 합성 호출을 넘긴다. 처음 렌더에서 받은 값을 계속 쓴다.
    */
   requestApi?: AnalysisRequestApi;
-  /** 「연결할 수 있는 저장소」 자리를 직접 채울 때. 주면 #154 요청 영역 대신 이것을 그린다. */
-  connectSection?: ReactNode;
 };
 
-type Load<T> = { state: "loading" } | { state: "failed" } | { state: "ready"; value: T };
-/**
- * 「연결된 저장소」 상태. `checking`은 선정 목록의 연결 필요(403) 뒤 연동 상태를 다시 읽는 중이다.
- * 실패에 `github`가 있으면 재조회로 확인한 연결 해제·재인증 필요라서 연동 안내를 보인다(#153).
- */
-type ConnectedState = { state: "loading" } | { state: "checking" } | { state: "ready"; value: ConnectedRepository[] }
-  | ConnectionCheckView["connected"];
+type TabId = "registered" | "add";
+const TABS = [{ id: "registered", label: "등록된 저장소" }, { id: "add", label: "URL로 추가" }] as const;
+const DIALOG_TITLE: Record<DialogTarget["kind"], string> = { request: "분석 요청", retry: "다시 분석 요청", confirm: "보낸 분석 요청 확인" };
+/** B의 내 Catch 목록 제목(assets-view.tsx). 「Catch 보기」 뒤 그 목록으로 초점을 옮긴다. */
+const CATCH_LIST_TITLE_ID = "catch-list-title";
+
+/** 모달을 닫거나 쪽을 옮긴 뒤 초점을 둘 곳. */
+type AreaFocus = FocusTarget | { kind: "current-page" };
 
 /** 제품 화면의 분석 고지·요청 호출. 모듈 단위로 한 번 만든다(회원 토큰·기준 주소는 api.member가 맡는다). */
 const memberRequestApi = createAnalysisRequestApi(client.member);
 
-/** 요청 영역을 쓰지 않는 조립(connectSection)에서 구독할 대상이 없을 때. */
-const noSubscription = () => () => {};
+/** 분석 가능 목록에서 찾은 이름. 등록된 저장소 목록에 없을 때만 쓴다. */
+function requestName(repositories: RequestSnapshot["repositories"], repositoryId: string): string {
+  const found = repositories.state === "ready" ? repositories.value.find((item) => item.repositoryId === repositoryId) : undefined;
+  return found ? repositoryDisplayName(found) : `저장소 ${repositoryId}`;
+}
 
-const GLYPH: Record<StatusIcon, string> = { analyzing: "…", success: "✓", partial: "!", failed: "×" };
-const timeFormat = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" });
-
-function formatTime(value: string): string {
-  return timeFormat.format(new Date(value));
+/** 초점을 둘 요소. 행의 버튼은 `data-repository-id`·`data-control`로 찾는다(저장소 ID를 선택자에 넣지 않는다). */
+function focusElement(root: HTMLElement | null, target: AreaFocus, listTitleId: string, headerEntry: HTMLElement | null): HTMLElement | null {
+  if (!root) return null;
+  switch (target.kind) {
+    case "row": {
+      const row = [...root.querySelectorAll<HTMLElement>("[data-repository-id]")].find((item) => item.dataset.repositoryId === target.repositoryId);
+      return row?.querySelector<HTMLElement>(`[data-control="${target.control}"]`) ?? null;
+    }
+    case "list-title": return root.querySelector<HTMLElement>(`[id="${listTitleId}"]`);
+    case "header-entry": return headerEntry;
+    case "active-tab": return root.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    case "current-page": return root.querySelector<HTMLElement>('[data-page][aria-current="page"]');
+  }
 }
 
 /**
- * 내 자산의 Catch 목록 위쪽에 두는 GitHub 저장소 연결 관리 영역과 모달(D, #153).
- * 조회 실패를 0건으로, 실행 불명·반영 실패·복구를 분석 실패로 바꿔 보이지 않는다. 새 분석·재요청은 자동으로 부르지 않는다.
- * 서버가 retry.allowed를 참으로 준 최신 요청에는 아코디언 안에 #154의 [동의하고 다시 요청]을 그린다(같은 요청 상태 객체).
+ * 내 자산의 Catch 목록 위쪽에 두는 「저장소 관리」(D, #153·#665). 페이지 안 두 탭에서 등록 목록 조회와 주소 등록을 하고,
+ * 분석 고지·동의·요청은 행에서 여는 동의 모달에서 한다. 조회 실패를 0건으로, 실행 불명·반영 실패·복구를 분석 실패로 바꿔 보이지 않는다.
+ * 새 분석·재요청은 자동으로 보내지 않고, 상태는 시간에 따라 자동으로 다시 읽지 않는다.
  */
-export function RepositoryManagement({ api, bindings, requestApi, connectSection }: Props) {
-  const [github, setGithub] = useState<Load<GitHubState>>({ state: "loading" });
-  const [open, setOpen] = useState(false);
-  const [connected, setConnected] = useState<ConnectedState>({ state: "loading" });
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const openButtonRef = useRef<HTMLButtonElement>(null);
-  const areaActionRef = useRef<HTMLDivElement>(null);
-  const pressStartedOnBackdrop = useRef(false);
-  const loadVersion = useRef(0);
-  /** 연동 상태 조회의 차례. 나중에 시작한 조회(다시 불러오기·목록 뒤 재조회)의 결과만 영역 표시에 반영한다. */
-  const githubVersion = useRef(0);
-  const loadAbort = useRef<AbortController | null>(null);
-  /** 화면에 보이는 연동 상태. 목록 조회가 끝났을 때 그사이 연동이 돌아왔는지 판단하는 데만 쓴다. */
-  const githubShown = useRef<Load<GitHubState>>(github);
-  useEffect(() => { githubShown.current = github; }, [github]);
+export function RepositoryManagement({ api, bindings, requestApi }: Props) {
   const titleId = useId();
+  const [area] = useState(() => createRepositoryAreaStore(api));
+  const { github, registered } = useSyncExternalStore(area.subscribe, area.getSnapshot, area.getSnapshot);
+  const [tab, setTab] = useState<TabId>("registered");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [dialog, setDialog] = useState<DialogTarget | null>(null);
+  const [focusRequest, setFocusRequest] = useState<{ target: AreaFocus; seq: number } | null>(null);
+  const rootRef = useRef<HTMLElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const headerEntryRef = useRef<HTMLButtonElement>(null);
+  const pressStartedOnBackdrop = useRef(false);
+  const focusSeq = useRef(0);
+  /** 모달을 닫으며 초점을 돌려준 요소. 목록을 다 읽은 뒤 다시 맞출 때 사용자가 초점을 옮기지 않았는지 본다. */
+  const returnedTo = useRef<Element | null>(null);
+  /** 모달을 닫을 때 목록을 다시 읽는 중이었으면, 다 읽은 뒤 초점을 다시 맞추는 구독. */
+  const followReload = useRef<(() => void) | null>(null);
+  const listTitleId = `${titleId}-list`;
 
-  /** 응답을 받은 뒤에만 상태를 바꾼다. 처음 조회는 로딩 상태로 시작하고, 다시 불러오기는 버튼에서 로딩으로 바꾼다. */
-  const fetchGithub = useCallback((signal?: AbortSignal) => {
-    const version = ++githubVersion.current;
-    void api.githubState(signal).then((result) => {
-      if (signal?.aborted || version !== githubVersion.current) return;
-      setGithub(result.kind === "success" ? { state: "ready", value: result.data } : { state: "failed" });
-    });
-  }, [api]);
-
-  useEffect(() => {
-    const abort = new AbortController();
-    fetchGithub(abort.signal);
-    return () => abort.abort();
-  }, [fetchGithub]);
-
-  function retryGithub() {
-    setGithub({ state: "loading" });
-    fetchGithub();
-  }
-
-  const loadConnected = useCallback(() => {
-    const version = ++loadVersion.current;
-    loadAbort.current?.abort();
-    const abort = new AbortController();
-    loadAbort.current = abort;
-    setConnected({ state: "loading" });
-    const current = () => version === loadVersion.current;
-    let githubRun = -1;
-    // 선정 목록이 연결 필요(403)를 알리면 /me를 한 번 다시 읽는다(목록 재전송·자동 반복 없음). 닫기·새 조회·화면 해제는 이 조회를 취소한다.
-    void loadConnectedRepositories(api, abort.signal, () => {
-      if (!current()) return;
-      githubRun = ++githubVersion.current;
-      setConnected({ state: "checking" });
-    }).then((result) => {
-      if (!current()) return;
-      // 이름을 합칠 선정 목록이나 상태 이력 중 하나라도 실패하면 부분 목록을 보여 주지 않는다.
-      if (result.kind !== "connection") {
-        setConnected(result.kind === "ready"
-          ? { state: "ready", value: connectedRepositories(result.repositories, result.analyses) } : { state: "failed" });
-        // 영역이 연결 해제·재인증 필요인데 선정 목록을 받았으면(이력 실패와 무관) 연동이 그사이 돌아왔을 수 있다.
-        // 목록 403 뒤 재조회와 같은 규칙으로 /me를 한 번 다시 읽어 확인된 값만 반영한다(실패는 조회 실패, 추정하지 않음).
-        const shown = githubShown.current;
-        if ((result.kind === "ready" || result.listed) && shown.state === "ready" && shown.value !== "CONNECTED") {
-          const run = ++githubVersion.current;
-          void api.githubState(abort.signal).then((github) => {
-            if (current() && run === githubVersion.current) setGithub(connectionCheckView(github).github);
-          });
-        }
-        return;
-      }
-      const view = connectionCheckView(result.github);
-      // 이 재조회 뒤에 시작한 연동 상태 조회([다시 불러오기])가 있으면 그 결과를 덮지 않는다.
-      if (githubRun === githubVersion.current) setGithub(view.github);
-      setConnected(view.connected);
-    });
-  }, [api]);
-
-  useEffect(() => () => { ++loadVersion.current; loadAbort.current?.abort(); }, []);
-
-  // #154 요청 상태. 모달을 닫아도 버리지 않아, 응답 불명으로 붙잡은 키·본문이 다시 열었을 때도 남는다.
+  // #154 요청 상태. 모달을 닫아도, 탭을 바꿔도 버리지 않아 응답 불명으로 붙잡은 키·본문이 다시 열었을 때도 남는다.
   // 이 컴포넌트가 내려가면(회원 변경·화면 이동) 버린다.
-  const [requestStore] = useState(() => connectSection === undefined ? createAnalysisRequestStore({
+  const [requestStore] = useState(() => createAnalysisRequestStore({
     repositories: (signal) => api.analyzableRepositories(signal),
     requests: requestApi ?? memberRequestApi,
-  }) : null);
-  useEffect(() => () => requestStore?.dispose(), [requestStore]);
-  const [registrationStore] = useState(() => requestStore ? createRepositoryRegistrationStore(api.register, async (repositoryId, signal) => {
-    await requestStore.load(); if (!signal.aborted) requestStore.select(repositoryId);
-  }, () => requestStore.select(null)) : null);
-  useEffect(() => () => registrationStore?.dispose(), [registrationStore]);
+  }));
+  // 주소 등록 상태. 등록 성공 알림은 아래 효과가 그때의 B 콜백으로 받는다(처음 렌더의 콜백을 붙잡아 두지 않는다).
+  const [registration] = useState(() => {
+    const listeners = new Set<(repositoryId: string) => void>();
+    const store = createRepositoryRegistrationStore(api.register, (repositoryId) => { listeners.forEach((listener) => listener(repositoryId)); });
+    return {
+      store,
+      onRegistered(listener: (repositoryId: string) => void) {
+        listeners.add(listener);
+        return () => { listeners.delete(listener); };
+      },
+    };
+  });
+  const registrationStore = registration.store;
+  const request = useSyncExternalStore(requestStore.subscribe, requestStore.getSnapshot, requestStore.getSnapshot);
+
+  // 등록에 성공하면 「등록된 저장소」와 내 Catch 저장소 선택의 목록·이름만 다시 읽는다. onClosed는 부르지 않아
+  // 내 Catch의 걸러 보기·더 보기 목록·열린 상세가 그대로다. 분석 요청·고지 읽기는 하지 않는다(#665).
+  useEffect(() => registration.onRegistered((repositoryId) => {
+    void area.loadList();
+    bindings.onRepositoryRegistered?.(repositoryId);
+  }), [registration, area, bindings]);
+
+  useEffect(() => {
+    void area.loadGithub();
+    void area.loadList();
+    return () => area.dispose();
+  }, [area]);
+  useEffect(() => () => requestStore.dispose(), [requestStore]);
+  useEffect(() => () => registrationStore.dispose(), [registrationStore]);
+  useEffect(() => () => { followReload.current?.(); followReload.current = null; }, []);
   // 미확정 요청이 남아 있으면 로그아웃·다시 로그인 확인(#287)에 알린다(O-3). 모달 열림과 상관없이 요청 상태가 살아 있는 동안 등록하고,
   // 판정은 확인하는 순간 상태 객체를 읽는다. 이 컴포넌트가 내려가면 풀린다. 문구·확인 창은 #287 확인 흐름이 정한다.
-  useEffect(() => (requestStore
-    ? unsavedChanges.register(() => requestStore.holdsUnconfirmedRequest(), "unconfirmed-analysis-request")
-    : undefined), [requestStore]);
-  // 확인하지 못한 요청이 남았는지는 #154 상태 객체의 phase만 읽는다(상태 복제·영속 보관 없음).
-  // 연동 상태가 연결 해제 등으로 바뀌어 [연결 관리]가 사라져도 그 요청의 결과를 확인하러 모달을 다시 열 수 있게 한다.
-  const requestPhase = useSyncExternalStore(requestStore?.subscribe ?? noSubscription,
-    () => requestStore?.getSnapshot().phase ?? "editing", () => "editing" as const);
-  const pendingEntry = showsPendingRequestEntry(github, requestPhase);
-  // 서버가 접수를 연결 필요로 거부했는지(#154 안내의 연동 링크). 거부 판정·키 처리는 #154 상태 객체가 그대로 한다.
-  const rejectedForConnection = useSyncExternalStore(requestStore?.subscribe ?? noSubscription,
-    () => requestStore?.getSnapshot().message?.action === "github", () => false);
-  const connectionNotice = requestConnectionNotice(github, rejectedForConnection, connected.state);
-  // 서버가 연결 필요로 거부하면 열려 있는 모달의 「연결된 저장소」를 다시 불러와 연동 상태를 다시 확인한다
-  // (목록 403 → /me 재조회). 거부 안내와 같은 갱신에서 조회 중으로 바뀌어, 확인 전에는 새 요청을 받지 않는다.
+  useEffect(() => unsavedChanges.register(() => requestStore.holdsUnconfirmedRequest(), "unconfirmed-analysis-request"), [requestStore]);
+  // 접수·거부 결과가 진행 상태를 바꿨을 수 있으면 「등록된 저장소」를 한 번 다시 읽는다. 목록은 늘 페이지에 있으므로 모달 열림과
+  // 관계없다. 그 조회가 실패해도 접수 결과 안내는 바꾸지 않는다(각자 따로 표시).
+  useEffect(() => requestStore.watchStatusChanges(() => { void area.loadList(); }), [requestStore, area]);
+  // 서버가 접수를 연결 필요로 거부하면 「등록된 저장소」를 다시 읽어 연동 상태를 다시 확인한다(목록 403 → /me 재조회).
+  // 거부 안내와 같은 갱신에서 조회 중으로 바뀌어, 확인 전에는 새 요청을 받지 않는다.
   useEffect(() => {
-    if (!open || !requestStore) return;
     let rejected = requestStore.getSnapshot().message?.action === "github";
     return requestStore.subscribe(() => {
       const now = requestStore.getSnapshot().message?.action === "github";
-      if (now && !rejected) loadConnected();
+      if (now && !rejected) void area.loadList();
       rejected = now;
     });
-  }, [open, requestStore, loadConnected]);
-  // 확인된 연동 상태가 바뀌면 입력 단계의 #154 목록·고지를 기존 load()로 다시 읽는다. 연결 해제면 서버가 목록을 거부해
-  // 상태 객체도 새 요청 본문을 만들 수 없고, 다시 연결되면 오래된 목록 대신 새 목록·고지에서 사용자가 고르고 동의한다.
-  // 요청 중·응답 불명·빈도 제한이면 읽지 않고(#154 규칙), 입력 단계로 돌아온 뒤 읽는다.
-  const requestLoadedFor = useRef<GitHubState | null>(null);
+  }, [requestStore, area]);
+
+  // 확인하지 못한 요청이 남았는지는 #154 상태 객체의 phase만 읽는다(상태 복제·영속 보관 없음). 연동 상태와 관계없이 카드 머리에 보인다.
+  const pendingEntry = showsPendingRequestEntry(request.phase);
+  // 서버가 접수를 연결 필요로 거부했는지(#154 안내의 연동 링크). 거부 판정·키 처리는 #154 상태 객체가 그대로 한다.
+  const connectionNotice = requestConnectionNotice(github, request.message?.action === "github", registered.state);
   const connection = github.state === "ready" ? github.value : null;
-  useEffect(() => { if (connection !== "CONNECTED") registrationStore?.cancel(); }, [connection, registrationStore]);
+  const disconnected = connection !== null && connection !== "CONNECTED" ? connection : undefined;
+  const dialogOpen = dialog !== null;
+
+  // 연동이 끊기면 진행 중인 주소 등록을 취소한다(주소 초안은 남는다).
+  useEffect(() => { if (connection !== "CONNECTED") registrationStore.cancel(); }, [connection, registrationStore]);
+  // 확인된 연동 상태가 바뀌면, 모달이 열린 입력 단계의 #154 목록·고지를 기존 load()로 다시 읽는다. 연결 해제면 서버가 목록을 거부해
+  // 상태 객체도 새 요청 본문을 만들 수 없고, 다시 연결되면 새 목록·고지에서 그 행의 저장소를 다시 확인한다.
+  // 요청 중·응답 불명·빈도 제한이면 읽지 않고(#154 규칙), 입력 단계로 돌아온 뒤 읽는다.
+  const requestLoadedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!requestStore || connection === null || requestLoadedFor.current === connection) return;
-    if (open && requestPhase === "editing") {
+    if (connection === null || requestLoadedFor.current === connection) return;
+    if (dialogOpen && request.phase === "editing") {
       requestLoadedFor.current = connection;
       void requestStore.load();
     } else {
       requestLoadedFor.current = null;
     }
-  }, [requestStore, connection, open, requestPhase]);
-  // 접수·거부 결과가 진행 상태를 바꿨을 수 있으면 열려 있는 모달의 「연결된 저장소」를 다시 불러온다.
-  // 그 조회가 실패해도 접수 결과 안내는 바꾸지 않는다(각자 따로 표시). 닫혀 있으면 부르지 않는다.
-  useEffect(() => (open && requestStore ? requestStore.watchStatusChanges(loadConnected) : undefined),
-    [open, requestStore, loadConnected]);
-
-  // 열림 상태와 dialog를 맞춘다. 닫을 때는 연 버튼으로 초점을 돌린다.
-  // 연 버튼이 그사이 사라졌으면(재조회로 연결 해제·재인증 필요·연동 상태 조회 실패가 된 경우) 영역에 남은 연동 링크·버튼으로 돌린다.
+  }, [requestStore, connection, dialogOpen, request.phase]);
+  // 새 요청 입력: 분석 가능 목록과 고지를 읽은 뒤 그 행의 저장소가 목록에 있으면 대상으로 정한다(선택 단계 없음).
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) {
-      dialog.close();
-      (openButtonRef.current ?? areaActionRef.current?.querySelector<HTMLElement>("a[href], button:not([disabled])"))?.focus();
-    }
-  }, [open]);
+    if (dialog && shouldSelectTarget(dialog, request)) requestStore.select(dialog.repositoryId);
+  }, [dialog, request, requestStore]);
 
-  function openModal() {
+  // 열림 상태와 dialog를 맞춘다. 닫을 때의 초점은 아래 효과가 정한다(브라우저가 돌려준 초점을 덮는다).
+  useEffect(() => {
+    const element = dialogRef.current;
+    if (!element) return;
+    if (dialogOpen && !element.open) element.showModal();
+    if (!dialogOpen && element.open) element.close();
+  }, [dialogOpen]);
+  useEffect(() => {
+    if (!focusRequest) return;
+    const element = focusElement(rootRef.current, focusRequest.target, listTitleId, headerEntryRef.current);
+    if (!element) return;
+    element.focus();
+    returnedTo.current = element;
+  }, [focusRequest, listTitleId]);
+
+  const rows = shownRows(registered);
+  const searched = rows ? searchRows(rows, search) : null;
+  const currentPage = searched ? shownPage(page, searched.length) : 1;
+  const targetRow = dialog && rows ? rows.find((row) => row.repositoryId === dialog.repositoryId) ?? null : null;
+  const view = dialog ? dialogView(dialog, request, targetRow?.latest ?? null, connectionNotice !== undefined) : null;
+  const targetName = dialog ? (targetRow ? rowName(targetRow) : requestName(request.repositories, dialog.repositoryId)) : "";
+
+  function requestFocus(target: AreaFocus) {
+    focusSeq.current += 1;
+    setFocusRequest({ target, seq: focusSeq.current });
+  }
+
+  function openDialog(opener: DialogOpener) {
+    const target = dialogTarget(opener, requestStore.getSnapshot());
+    if (!target) return;
     bindings.onOpen();
-    setExpanded(new Set());
-    setOpen(true);
-    loadConnected();
-    // 입력 단계면 open()이 목록·고지를 읽으므로 같은 연동 상태로 다시 읽지 않게 표시한다.
-    if (requestStore?.getSnapshot().phase === "editing" && github.state === "ready") requestLoadedFor.current = github.value;
-    void requestStore?.open();
+    if (target.kind !== "confirm") {
+      // 선택 단계가 없으므로 앞서 연 모달의 대상을 남기지 않는다. open()이 목록·고지를 읽으므로 같은 연동 상태로 다시 읽지 않게 표시한다.
+      requestStore.select(null);
+      if (github.state === "ready") requestLoadedFor.current = github.value;
+    }
+    setDialog(target);
+    // 입력 단계면 이전 안내를 지우고 목록·고지를 읽는다. 확인하지 못한 요청이 남았으면 아무것도 읽거나 바꾸지 않는다.
+    void requestStore.open();
   }
 
-  function stopLoading() {
-    ++loadVersion.current;
-    loadAbort.current?.abort();
+  /** 닫은 뒤 초점(#665). 지금 목록으로 정하고, 다시 읽는 중이었으면 다 읽은 뒤 그 목록으로 한 번 더 맞춘다. */
+  function returnFocus(opener: DialogOpener) {
+    const decide = () => {
+      const now = shownRows(area.getSnapshot().registered);
+      return focusAfterClose(opener, now ? searchRows(now, search) : null, showsPendingRequestEntry(requestStore.getSnapshot().phase));
+    };
+    const apply = (target: FocusTarget) => {
+      if (target.kind === "row") setPage(target.page);
+      requestFocus(target);
+    };
+    followReload.current?.();
+    followReload.current = null;
+    apply(decide());
+    const state = area.getSnapshot().registered.state;
+    if (state !== "loading" && state !== "checking") return;
+    const unsubscribe = area.subscribe(() => {
+      const next = area.getSnapshot().registered.state;
+      if (next === "loading" || next === "checking") return;
+      unsubscribe();
+      followReload.current = null;
+      // 그사이 사용자가 초점을 옮겼으면 따라가지 않는다. 돌려준 버튼이 목록에서 빠졌으면(문서로 빠짐) 다시 정한다.
+      const active = document.activeElement;
+      if (active !== null && active !== document.body && active !== returnedTo.current) return;
+      apply(decide());
+    });
+    followReload.current = unsubscribe;
   }
 
-  /** 일반 닫기(닫기 버튼·X·Esc·바깥 클릭). B가 현재 필터로 목록을 다시 불러온다. */
-  function closeModal() {
-    if (!open) return;
-    registrationStore?.cancel();
-    stopLoading();
-    setOpen(false);
+  /** 일반 닫기(닫기 버튼·X·Esc·바깥 클릭). B가 현재 필터로 목록과 저장소 이름을 다시 불러온다. */
+  function closeDialog() {
+    if (!dialog) return;
+    const { opener } = dialog;
+    setDialog(null);
     bindings.onClosed();
+    returnFocus(opener);
   }
 
-  /** [이 저장소 Catch 보기]. 모달을 닫고 onShowRepository만 부른다(onClosed 중복 호출 없음). */
-  function showRepository(repositoryId: string) {
-    registrationStore?.cancel();
-    stopLoading();
-    setOpen(false);
+  /** 「Catch 보기」: 같은 페이지 내 Catch 목록에 그 저장소 필터를 적용하고(onShowRepository) 그 목록으로 초점을 옮긴다. */
+  function showCatches(repositoryId: string) {
     bindings.onShowRepository(repositoryId);
+    const heading = document.getElementById(CATCH_LIST_TITLE_ID);
+    if (!heading) return;
+    if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+    heading.focus();
   }
 
   function toggle(repositoryId: string) {
@@ -243,77 +268,62 @@ export function RepositoryManagement({ api, bindings, requestApi, connectSection
   }
 
   return (
-    <section className={styles.area} aria-labelledby={`${titleId}-area`}>
-      <div className={styles.areaText}>
-        <h2 id={`${titleId}-area`} className={styles.areaTitle}>GitHub 저장소 연결 관리</h2>
-        <AreaMessage github={github} />
+    <section ref={rootRef} className={styles.area} aria-labelledby={`${titleId}-area`}>
+      <header className={styles.cardHeader}>
+        <h2 id={`${titleId}-area`} className={styles.areaTitle}>저장소 관리</h2>
+        <div className={styles.headerSide}>
+          <ConnectionStatus github={github} onRetry={() => { void area.loadGithub(true); }} />
+          {pendingEntry && (
+            // 새 요청이 아니라 남아 있는 요청의 확인용이다. 여는 것만으로 요청을 보내지 않는다.
+            <button ref={headerEntryRef} type="button" className={styles.secondaryButton} onClick={() => openDialog({ place: "header" })}>보낸 분석 요청 확인</button>
+          )}
+        </div>
         {pendingEntry && (
-          <p className={styles.muted}>결과를 확인하지 못한 분석 요청이 있습니다. [보낸 분석 요청 확인]에서 같은 요청으로 결과를 확인할 수 있습니다.</p>
+          <p className={`${styles.muted} ${styles.headerNote}`}>결과를 확인하지 못한 분석 요청이 있습니다. [보낸 분석 요청 확인]에서 같은 요청으로 결과를 확인할 수 있습니다.</p>
         )}
-      </div>
-      <div ref={areaActionRef} className={styles.areaAction}>
-        {github.state === "failed" && (
-          <button type="button" className={styles.secondaryButton} onClick={retryGithub}>다시 불러오기</button>
-        )}
-        {github.state === "ready" && github.value === "CONNECTED" && (
-          <button ref={openButtonRef} type="button" className={styles.primaryButton} onClick={openModal}>연결 관리</button>
-        )}
-        {github.state === "ready" && github.value !== "CONNECTED" && (
-          <Link href={routes.profileGithub} className={styles.primaryButton}>
-            {github.value === "REAUTH_REQUIRED" ? "GitHub 다시 연동하기" : "GitHub 연동하기"}
-          </Link>
-        )}
-        {pendingEntry && (
-          // 새 요청이 아니라 남아 있는 요청의 확인용이다. 여는 것만으로 요청을 보내지 않는다.
-          <button ref={openButtonRef} type="button" className={styles.secondaryButton} onClick={openModal}>보낸 분석 요청 확인</button>
-        )}
-      </div>
+      </header>
+
+      <TabStrip tabs={TABS} active={tab} onChange={(id) => setTab(id === "add" ? "add" : "registered")} label="저장소 관리"
+        idPrefix={`${titleId}-tabs`} tabTestId="repository-tab"
+        panels={{
+          registered: (
+            <RegisteredRepositoriesPanel registered={registered} rows={searched} total={rows ? rows.length : null}
+              search={search} onSearch={(value) => { setSearch(value); setPage(1); }}
+              page={currentPage} onPage={(next) => { setPage(next); requestFocus({ kind: "current-page" }); }}
+              expanded={expanded} onToggle={toggle}
+              onRequest={(repositoryId) => openDialog({ place: "row", repositoryId, action: "request" })}
+              onRetry={(repositoryId) => openDialog({ place: "row", repositoryId, action: "retry" })}
+              onShowCatches={showCatches} onRefresh={() => { void area.loadList(); }}
+              connection={disconnected} listTitleId={listTitleId} idBase={titleId} />
+          ),
+          add: <AddRepositoryPanel registration={registrationStore} disabled={connection !== "CONNECTED"} connection={disconnected} />,
+        }} />
 
       <dialog
         ref={dialogRef}
         className={styles.dialog}
         aria-labelledby={`${titleId}-dialog`}
         // Esc: 브라우저 기본 닫기 대신 같은 닫기 경로를 써서 B 목록 갱신과 초점 복귀를 맞춘다.
-        onCancel={(event) => { event.preventDefault(); closeModal(); }}
+        onCancel={(event) => { event.preventDefault(); closeDialog(); }}
         // 내용은 안쪽 패널에 있으므로 dialog 자체를 누르고 뗐다면 배경을 누른 것이다(창 안에서 시작한 끌기는 제외).
         onPointerDown={(event) => { pressStartedOnBackdrop.current = event.target === event.currentTarget; }}
         onClick={(event) => {
           const onBackdrop = event.target === event.currentTarget && pressStartedOnBackdrop.current;
           pressStartedOnBackdrop.current = false;
-          if (onBackdrop) closeModal();
+          if (onBackdrop) closeDialog();
         }}
       >
-        {open && (
-          <div className={styles.panel}>
+        {dialog && view && (
+          <div className={styles.dialogPanel}>
             <header className={styles.panelHeader}>
-              <h2 id={`${titleId}-dialog`}>GitHub 저장소 연결 관리</h2>
-              <button type="button" className={styles.closeIcon} aria-label="닫기" onClick={closeModal}>×</button>
+              <h2 id={`${titleId}-dialog`}>{DIALOG_TITLE[dialog.kind]}</h2>
+              <button type="button" className={styles.closeIcon} aria-label="닫기" onClick={closeDialog}>×</button>
             </header>
             <ModalReauthNotice />
-
-            <section className={styles.block} aria-labelledby={`${titleId}-connected`}>
-              <div className={styles.blockHeading}>
-                <div>
-                  <h3 id={`${titleId}-connected`}>연결된 저장소</h3>
-                  <p className={styles.muted}>분석을 요청한 저장소입니다. 상태를 누르면 자세한 내용이 보입니다.</p>
-                </div>
-                <button type="button" className={styles.secondaryButton} onClick={loadConnected}
-                  disabled={connected.state === "loading" || connected.state === "checking"}>상태 새로고침</button>
-              </div>
-              <ConnectedList connected={connected} expanded={expanded} titleId={titleId}
-                onToggle={toggle} onShowRepository={showRepository} onRetry={loadConnected}
-                renderRetry={requestStore ? (latest) => (
-                  <RetryRequest store={requestStore} target={latest} connectionNotice={connectionNotice} />
-                ) : undefined} />
-            </section>
-
-            <section className={styles.block} aria-labelledby={`${titleId}-connect`}>
-              <h3 id={`${titleId}-connect`}>저장소 등록과 분석 요청</h3>
-              {requestStore ? <AnalysisRequestSection store={requestStore} connectionNotice={connectionNotice} registration={registrationStore ?? undefined} /> : connectSection}
-            </section>
-
+            <AnalysisRequestDialogBody store={requestStore} view={view} kind={dialog.kind} repositoryName={targetName}
+              connectionNotice={connectionNotice} />
             <footer className={styles.panelFooter}>
-              <button type="button" className={styles.secondaryButton} onClick={closeModal}>닫기</button>
+              <button type="button" className={styles.secondaryButton} onClick={closeDialog}>닫기</button>
             </footer>
           </div>
         )}
@@ -322,77 +332,23 @@ export function RepositoryManagement({ api, bindings, requestApi, connectSection
   );
 }
 
-function AreaMessage({ github }: { github: Load<GitHubState> }) {
+/** 카드 머리의 연동 상태. 연결됨이면 [연결 관리]를 두지 않고, 미연동·재인증 필요면 연동 화면 링크를 둔다. */
+function ConnectionStatus({ github, onRetry }: { github: GitHubLoad; onRetry: () => void }) {
   if (github.state === "loading") return <p className={styles.muted} role="status">연동 상태를 확인하고 있습니다.</p>;
-  if (github.state === "failed") return <p className={styles.error} role="alert">연동 상태를 불러오지 못했습니다.</p>;
-  if (github.value === "CONNECTED") return <p className={styles.muted}>연결한 저장소의 분석 상태를 확인하고, 새 저장소를 연결합니다.</p>;
-  if (github.value === "REAUTH_REQUIRED") return <p className={styles.muted}>GitHub 연동을 다시 확인해야 저장소를 연결할 수 있습니다.</p>;
-  return <p className={styles.muted}>GitHub 계정을 연동하면 공개 저장소를 골라 분석을 요청할 수 있습니다.</p>;
-}
-
-function ConnectedList({ connected, expanded, titleId, onToggle, onShowRepository, onRetry, renderRetry }: {
-  connected: ConnectedState;
-  expanded: ReadonlySet<string>;
-  titleId: string;
-  onToggle: (repositoryId: string) => void;
-  onShowRepository: (repositoryId: string) => void;
-  onRetry: () => void;
-  /** 서버가 재요청을 허용한 최신 요청에 그릴 재요청 영역(#154). 허용 여부는 그 영역이 서버 값으로 다시 확인한다. */
-  renderRetry?: (latest: ConnectedRepository["latest"]) => ReactNode;
-}) {
-  if (connected.state === "loading") return <p className={styles.muted} role="status">저장소 상태를 불러오고 있습니다.</p>;
-  if (connected.state === "checking") return <p className={styles.muted} role="status">GitHub 연동 상태를 다시 확인하고 있습니다.</p>;
-  if (connected.state === "failed" && connected.github) {
-    const reauth = connected.github === "REAUTH_REQUIRED";
+  if (github.state === "failed") {
     return (
-      <div className={styles.lookupFailed} role="alert">
-        <p>{reauth ? "GitHub 연동을 다시 확인해야 저장소 상태를 불러올 수 있습니다." : "GitHub가 연동되어 있지 않아 저장소 상태를 불러올 수 없습니다."} 분석이 실패한 것은 아닙니다.</p>
-        <Link href={routes.profileGithub} className={styles.secondaryButton}>{reauth ? "GitHub 다시 연동하기" : "GitHub 연동하기"}</Link>
-      </div>
-    );
-  }
-  if (connected.state === "failed") {
-    return (
-      <div className={styles.lookupFailed} role="alert">
-        <p>저장소 상태를 불러오지 못했습니다. 분석이 실패한 것은 아닙니다.</p>
+      <>
+        <p className={styles.error} role="alert">연동 상태를 불러오지 못했습니다.</p>
         <button type="button" className={styles.secondaryButton} onClick={onRetry}>다시 불러오기</button>
-      </div>
+      </>
     );
   }
-  if (connected.value.length === 0) return <p className={styles.muted}>아직 분석을 요청한 저장소가 없습니다.</p>;
+  if (github.value === "CONNECTED") return <span className={styles.connectionBadge}><span aria-hidden="true">✓</span> GitHub 연결됨</span>;
+  const reauth = github.value === "REAUTH_REQUIRED";
   return (
-    <ul className={styles.list}>
-      {connected.value.map((item) => {
-        const icon = statusIcon(item.latest);
-        const isOpen = expanded.has(item.repositoryId);
-        const detailId = `${titleId}-${item.repositoryId}`;
-        return (
-          <li key={item.repositoryId} className={styles.item}>
-            <button type="button" className={styles.row} aria-expanded={isOpen} aria-controls={detailId}
-              onClick={() => onToggle(item.repositoryId)}>
-              <span className={styles.name}>{item.displayName ?? `저장소 ${item.repositoryId}`}</span>
-              <span className={`${styles.badge} ${styles[icon]}`}>
-                <span aria-hidden="true">{GLYPH[icon]}</span> {STATUS_LABEL[icon]}
-              </span>
-            </button>
-            {isOpen && (
-              <div id={detailId} className={styles.detail}>
-                {statusDetails(item.latest).map((line) => <p key={line}>{line}</p>)}
-                <p className={styles.muted}>마지막 갱신 {formatTime(item.latest.updatedAt)}</p>
-                {item.displayName === null && (
-                  <p className={styles.muted}>등록 목록에서 이 저장소의 이름을 찾지 못해 식별자로 표시합니다.</p>
-                )}
-                {item.latest.retryAllowed && renderRetry?.(item.latest)}
-                {canShowCatches(item.latest) && (
-                  <button type="button" className={styles.primaryButton} onClick={() => onShowRepository(item.repositoryId)}>
-                    이 저장소 Catch 보기
-                  </button>
-                )}
-              </div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <span className={styles.connectionBadge}>{reauth ? "GitHub 다시 연동 필요" : "GitHub 연동 안 됨"}</span>
+      <Link href={routes.profileGithub} className={styles.primaryButton}>{reauth ? "GitHub 다시 연동하기" : "GitHub 연동하기"}</Link>
+    </>
   );
 }
