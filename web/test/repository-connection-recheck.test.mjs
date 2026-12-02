@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import * as repositoryApi from '../src/features/repository-management/repository-api.ts';
 import * as repositoryStatus from '../src/features/repository-management/repository-status.ts';
 
-// #153 후속: 「연결된 저장소」 조회에서 선정 목록이 403 GITHUB_CONNECTION_REQUIRED를 돌려주면 /me를 한 번 다시 읽는다.
+// #153 후속: 「등록된 저장소」 조회에서 선정 목록이 403 GITHUB_CONNECTION_REQUIRED를 돌려주면 /me를 한 번 다시 읽는다.
 // 합성 응답 시험이다. 실제 API·DB와 화면 전이(취소·늦은 응답)는 브라우저 검사에서 따로 확인한다.
 
 const { createRepositoryApi } = repositoryApi;
@@ -106,20 +106,13 @@ test('재조회 결과의 화면 표시: 연결 해제·재인증 필요는 연�
     { github: { state: 'failed' }, connected: { state: 'failed' } });
 });
 
-// 미확정 요청 재진입: 재조회로 [연결 관리]가 사라져도 #154 상태 객체에 남은 요청을 확인하러 모달을 다시 열 수 있어야 한다.
+// 미확정 요청 재진입: 연동 상태가 바뀌어도 #154 상태 객체에 남은 요청을 확인하러 동의 모달을 다시 열 수 있어야 한다.
+// #665부터 [연결 관리]가 없으므로 연결됨이어도 카드 머리의 [보낸 분석 요청 확인]으로 연다(판정은 phase만 본다).
 // 실제 상태 객체(#154)를 합성 HTTP 응답으로 응답 불명까지 진행해 phase를 얻는다. 화면 전이는 브라우저 검사에서 확인한다.
-test('보낸 요청 확인 버튼은 확인하지 못한 요청이 남고 [연결 관리]가 없을 때만 보인다', () => {
+test('보낸 요청 확인 버튼은 확인하지 못한 요청이 남아 있으면 연동 상태와 관계없이 보인다', () => {
   const show = repositoryStatus.showsPendingRequestEntry;
-  const ready = (value) => ({ state: 'ready', value });
-  for (const phase of ['submitting', 'unknown', 'limited']) {
-    for (const github of [ready('DISCONNECTED'), ready('REAUTH_REQUIRED'), { state: 'failed' }, { state: 'loading' }]) {
-      assert.equal(show(github, phase), true, `${phase}·${JSON.stringify(github)}`);
-    }
-    assert.equal(show(ready('CONNECTED'), phase), false, '[연결 관리]가 있으면 그 버튼으로 연다');
-  }
-  for (const github of [ready('DISCONNECTED'), ready('REAUTH_REQUIRED'), { state: 'failed' }, ready('CONNECTED')]) {
-    assert.equal(show(github, 'editing'), false, '확인할 요청이 없으면 새 요청 입구를 만들지 않는다');
-  }
+  for (const phase of ['submitting', 'unknown', 'limited']) assert.equal(show(phase), true, phase);
+  assert.equal(show('editing'), false, '확인할 요청이 없으면 새 요청 입구를 만들지 않는다');
 });
 
 test('응답 불명 요청: 연결 해제 화면에서 다시 열어도 POST·키·본문·안내가 그대로이고, 확인되면 버튼이 사라진다', async () => {
@@ -150,15 +143,14 @@ test('응답 불명 요청: 연결 해제 화면에서 다시 열어도 POST·�
     repositories: async () => ({ kind: 'success', data: [{ repositoryId: 'r1', name: 'r1', ownerLogin: 'octo', url: 'https://github.com/octo/r1', allowedScopeRevision: 'scope-r1' }] }),
     keys: createIdempotencyKeyHolder(() => `key-${generated += 1}`),
   });
-  const show = (github) => repositoryStatus.showsPendingRequestEntry(github, store.getSnapshot().phase);
-  const disconnected = { state: 'ready', value: 'DISCONNECTED' };
+  const show = () => repositoryStatus.showsPendingRequestEntry(store.getSnapshot().phase);
   try {
     await store.open();
     store.select('r1');
     await store.submit();
     assert.equal(store.getSnapshot().phase, 'unknown');
     const held = store.getSnapshot();
-    assert.equal(show(disconnected), true);
+    assert.equal(show(), true);
 
     await store.open(); // [보낸 분석 요청 확인]이 부르는 것과 같은 다시 열기
     assert.equal(posts.length, 1, '다시 여는 것만으로 보내지 않는다');
@@ -168,7 +160,7 @@ test('응답 불명 요청: 연결 해제 화면에서 다시 열어도 POST·�
     await store.resend();
     assert.deepEqual(posts[1], posts[0], '같은 키·같은 본문');
     assert.equal(store.getSnapshot().phase, 'editing');
-    assert.equal(show(disconnected), false, '확인이 끝나면 다시 열 버튼을 보이지 않는다');
+    assert.equal(show(), false, '확인이 끝나면 다시 열 버튼을 보이지 않는다');
   } finally {
     store.dispose();
   }
