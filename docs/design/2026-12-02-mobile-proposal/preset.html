@@ -1,0 +1,1914 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프리셋 화면 검토안 (#632 기준 · 메뉴 연결용 사본)</title><link rel="icon" type="image/png" sizes="32x32" href="assets/catchu-icon-blue-32.png"><link rel="icon" type="image/png" sizes="16x16" href="assets/catchu-icon-blue-16.png"><link rel="shortcut icon" type="image/png" href="assets/catchu-icon-blue-32.png">
+<style>
+/* ══════════ Paperlogy v1.000(2026-12-02). 폰트 파일과 라이선스는 assets/fonts/. SIL Open Font License 1.1 ══════════ */
+@font-face { font-family: "Paperlogy"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/fonts/Paperlogy-4Regular.ttf) format("truetype"); }
+@font-face { font-family: "Paperlogy"; font-style: normal; font-weight: 500; font-display: swap; src: url(assets/fonts/Paperlogy-5Medium.ttf) format("truetype"); }
+@font-face { font-family: "Paperlogy"; font-style: normal; font-weight: 600; font-display: swap; src: url(assets/fonts/Paperlogy-6SemiBold.ttf) format("truetype"); }
+@font-face { font-family: "Paperlogy"; font-style: normal; font-weight: 700; font-display: swap; src: url(assets/fonts/Paperlogy-7Bold.ttf) format("truetype"); }
+@font-face { font-family: "Paperlogy"; font-style: normal; font-weight: 800; font-display: swap; src: url(assets/fonts/Paperlogy-8ExtraBold.ttf) format("truetype"); }
+
+@font-face {
+  font-family: "CatchU UI";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(assets/PretendardVariable.woff2) format("woff2"), url(../../../web/public/landing/PretendardVariable.woff2) format("woff2");
+}
+:root {
+  --blue: #244ea3;
+  --blue-deep: #183a7b;
+  --blue-wash: #edf3fc;
+  --blue-line: #dce8fa;
+  --accent: #1b2a48;
+  --ink: #142238;
+  --body: #34445b;
+  --muted: #5a687b;
+  --line: #dee4ea;
+  --line-strong: #c8d3e2;
+  --soft: #f5f7fa;
+  --review: #746133;
+  --review-wash: #fbf5e4;
+  --review-dot: #d2a447;
+  --danger: #a33b32;
+  --danger-wash: #fbefed;
+  --focus: #527aaf;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font-family: "Paperlogy", "CatchU UI", Pretendard, "Malgun Gothic", sans-serif;
+  font-size: var(--f17-15, 15px);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ico-grip { fill: currentColor; stroke: none; }
+
+/* 문서 틀 */
+.shell { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+.doc-head { padding: 56px 0 36px; border-bottom: 1px solid #f1f3f6; }
+.doc-head h1 { font-size: max(var(--f17-min, 0px), clamp(30px, 3.6vw, 44px)); line-height: 1.24; font-weight: 700; letter-spacing: -1.6px; }
+.doc-head p { max-width: 640px; margin-top: 16px; font-size: var(--f17-16, 16px); color: var(--body); }
+.doc-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+.doc-nav a { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--body); font-size: var(--f17-14, 14px); font-weight: 600; text-decoration: none; }
+.doc-nav a:hover { border-color: var(--blue); color: var(--blue); }
+.part { padding: 72px 0; border-bottom: 1px solid #f1f3f6; }
+.part-head { max-width: 640px; margin-bottom: 32px; }
+.part-head h2 { font-size: max(var(--f17-min, 0px), clamp(24px, 2.6vw, 32px)); line-height: 1.32; font-weight: 700; letter-spacing: -1px; }
+.part-head p { margin-top: 10px; color: var(--body); }
+
+/* 고르기 줄 */
+.chooser { display: flex; flex-wrap: wrap; gap: 20px 32px; margin-bottom: 24px; padding: 18px 20px; border: 1px solid var(--blue-line); border-radius: 9px; background: var(--blue-wash); }
+.chooser fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.chooser legend { padding: 0; margin-bottom: 8px; font-size: var(--f17-13, 13px); font-weight: 600; color: var(--accent); }
+.seg { display: inline-flex; flex-wrap: wrap; }
+.seg label { position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: block; padding: 7px 13px; font-size: var(--f17-13, 13px); font-weight: 600; color: var(--body); border-left: 1px solid var(--line); }
+.seg label:first-child span { border-left: 0; }
+.seg input:checked + span { background: var(--blue); color: #fff; }
+.seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: -3px; }
+.mark { display: inline-block; margin-left: 6px; padding: 3px 9px; border-radius: 999px; background: #fff; color: var(--review); font-size: var(--f17-11, 11px); font-weight: 600; vertical-align: 1px; }
+
+/* 화면 틀 */
+.screen { border: 1px solid #d9e1ed; border-radius: 9px; background: var(--soft); overflow: hidden; box-shadow: 0 4px 10px #36557812; }
+.screen-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 52px; padding: 0 24px; background: #fff; border-bottom: 1px solid var(--line); font-size: var(--f17-14, 14px); }
+.screen-bar b { font-weight: 700; letter-spacing: -.4px; color: var(--accent); }
+.screen-bar nav { display: flex; gap: 20px; color: var(--muted); }
+.screen-bar nav .here { color: var(--blue); font-weight: 600; }
+.screen-body { padding: 32px 28px 36px; max-width: 1160px; margin: 0 auto; }
+.screen-body h3.title { font-size: 26px; line-height: 1.3; font-weight: 700; letter-spacing: -.8px; }
+.lead { margin-top: 6px; color: var(--muted); }
+
+/* 단추 */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 8px 16px; border-radius: 9px; border: 1px solid transparent; font-size: var(--f17-14, 14px); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.btn-primary { background: var(--blue); color: #fff; box-shadow: 0 4px 10px #36557812; }
+.btn-primary:hover { background: var(--blue-deep); }
+.btn-line { background: #fff; border-color: var(--line-strong); color: var(--accent); }
+.btn-line:hover { border-color: var(--blue); color: var(--blue); }
+.btn-small { min-height: 34px; padding: 5px 12px; border-radius: 7px; font-size: var(--f17-13, 13px); }
+.btn-danger { background: #fff; border-color: #e3c1bd; color: var(--danger); }
+.btn-link { padding: 0; border: 0; background: none; color: var(--blue); font-weight: 600; font-size: var(--f17-14, 14px); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; gap: 6px; }
+.btn-icon { width: 34px; min-height: 34px; padding: 0; border-radius: 7px; background: #fff; border: 1px solid var(--line); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+.btn-icon:hover { border-color: var(--line-strong); color: var(--accent); }
+
+/* 목록 화면 */
+.list-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.panel { margin-top: 22px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.panel h4 { font-size: var(--f17-16, 16px); font-weight: 700; }
+.preset-rows { margin-top: 10px; }
+.preset-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.preset-row:first-child { border-top: 0; }
+.preset-name { font-weight: 600; font-size: var(--f17-15, 15px); }
+.preset-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 3px; font-size: var(--f17-13, 13px); color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 999px; background: var(--review-wash); color: var(--review); font-size: var(--f17-12, 12px); font-weight: 600; }
+.chip .ico { width: 14px; height: 14px; }
+.state { display: none; }
+[data-list="ready"] .state-ready, [data-list="empty"] .state-empty, [data-list="loading"] .state-loading, [data-list="error"] .state-error { display: block; }
+.blank { padding: 40px 16px 34px; text-align: center; }
+.blank-ico { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 9px; background: var(--blue-wash); color: var(--blue); }
+.blank-ico .ico { width: 22px; height: 22px; }
+.blank-ico.warn { background: var(--danger-wash); color: var(--danger); }
+.blank p.big { margin-top: 14px; font-weight: 700; font-size: var(--f17-16, 16px); }
+.blank p.small { margin-top: 4px; color: var(--muted); font-size: var(--f17-14, 14px); }
+.blank .btn { margin-top: 18px; }
+.skel { padding: 16px 0; border-top: 1px solid var(--line); }
+.skel:first-of-type { border-top: 0; }
+.skel i { display: block; height: 12px; border-radius: 4px; background: linear-gradient(90deg, #edf0f4 25%, #f6f8fa 50%, #edf0f4 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+.skel i + i { margin-top: 9px; width: 34%; height: 10px; }
+.skel i:first-child { width: 46%; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* 편집 화면 */
+.back { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); font-weight: 600; font-size: var(--f17-14, 14px); text-decoration: none; margin-bottom: 14px; }
+.back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.field { margin-top: 22px; }
+.field label { display: block; font-weight: 700; font-size: var(--f17-15, 15px); }
+.field-box { position: relative; margin-top: 8px; max-width: 520px; }
+.field-box input { width: 100%; height: 44px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 7px; background: #fff; }
+[data-count="on"] .field-box input { padding-right: 68px; }
+.field-box input:focus { border-color: var(--blue); outline: 3px solid var(--blue-line); outline-offset: 0; }
+.field-box .count { display: none; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: var(--f17-13, 13px); color: var(--muted); font-variant-numeric: tabular-nums; }
+[data-count="on"] .field-box .count { display: block; }
+.help { margin-top: 6px; font-size: var(--f17-13, 13px); color: var(--muted); }
+.field.bad input { border-color: var(--danger); }
+.field .err { display: none; margin-top: 6px; font-size: var(--f17-13, 13px); color: var(--danger); font-weight: 600; }
+.field.bad .err { display: flex; align-items: center; gap: 5px; }
+.field.bad .err .ico { width: 15px; height: 15px; }
+.cols { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 20px; margin-top: 4px; align-items: start; }
+.cols .panel { margin-top: 22px; }
+.group { margin-top: 18px; }
+.group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.group-head h5 { margin: 0; font-size: var(--f17-14, 14px); font-weight: 700; color: var(--accent); }
+.filter { display: inline-flex; align-items: center; gap: 7px; font-size: var(--f17-13, 13px); color: var(--body); }
+.box { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); flex: none; }
+.picks { margin-top: 8px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.pick { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--line); cursor: pointer; }
+.pick:first-child { border-top: 0; }
+.pick .box { margin-top: 3px; }
+.pick:hover { background: #fafbfd; }
+.pick:has(input:checked) { background: var(--blue-wash); }
+.pick-title { display: block; font-size: var(--f17-14, 14px); font-weight: 600; line-height: 1.45; }
+.pick-sub { display: block; font-size: var(--f17-12_5, 12.5px); color: var(--muted); }
+.pick.off { cursor: default; background: var(--soft); }
+.pick.off .pick-title { color: var(--muted); font-weight: 600; }
+.pick-why { display: flex; align-items: flex-start; gap: 5px; margin-top: 3px; font-size: var(--f17-12_5, 12.5px); font-weight: 600; color: var(--review); }
+.pick-why .ico { width: 14px; height: 14px; margin-top: 3px; }
+.more { margin-top: 10px; text-align: center; }
+
+/* 순서 목록 */
+.order { margin-top: 12px; }
+.row { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 4px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+.row + .row { margin-top: 6px; }
+.grip { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 36px; border: 0; background: none; color: #a9b6c7; cursor: grab; border-radius: 4px; touch-action: none; }
+.grip:hover { color: var(--muted); background: var(--soft); }
+.grip .ico { width: 14px; height: 20px; }
+.num { width: 26px; text-align: center; font-size: var(--f17-14, 14px); font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+.num-in { display: none; width: 46px; height: 34px; padding: 0; text-align: center; border: 1px solid var(--line-strong); border-radius: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.num-in:focus { border-color: var(--blue); outline: 3px solid var(--blue-line); outline-offset: 0; }
+.direct .num { display: none; }
+.direct .num-in { display: block; }
+.row-body { flex: 1; min-width: 0; }
+.row-title { font-size: var(--f17-14, 14px); font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.row-sub { font-size: var(--f17-12_5, 12.5px); color: var(--muted); }
+.row-why { display: flex; align-items: flex-start; gap: 5px; font-size: var(--f17-12_5, 12.5px); font-weight: 600; color: var(--review); }
+.row-why .ico { width: 14px; height: 14px; margin-top: 3px; }
+.kind { padding: 3px 9px; border-radius: 4px; background: var(--soft); border: 1px solid var(--line); font-size: var(--f17-11_5, 11.5px); font-weight: 600; color: var(--body); white-space: nowrap; }
+.len { font-size: var(--f17-12_5, 12.5px); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.apply { display: none; }
+[data-confirm="apply"] .direct .apply { display: inline-flex; }
+.rm .rm-minus, .rm .rm-trash { display: none; }
+[data-remove="minus"] .rm, [data-remove="trash"] .rm { width: 34px; padding: 0; color: var(--muted); }
+[data-remove="minus"] .rm .rm-text, [data-remove="trash"] .rm .rm-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+[data-remove="minus"] .rm .rm-minus, [data-remove="trash"] .rm .rm-trash { display: block; }
+.rm { position: relative; }
+.rm[data-tip]:hover::after, .rm[data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; right: 0; bottom: calc(100% + 6px); padding: 4px 9px; border-radius: 6px; background: var(--accent); color: #fff; font-size: var(--f17-12, 12px); font-weight: 600; white-space: nowrap; z-index: 2; }
+[data-remove="text"] .rm[data-tip]::after { display: none; }
+.order-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.hint { margin-top: 8px; font-size: var(--f17-13, 13px); color: var(--body); }
+.status { min-height: 22px; margin-top: 6px; font-size: var(--f17-13, 13px); font-weight: 600; color: var(--blue-deep); }
+.caps { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.caps-line { font-size: var(--f17-14, 14px); font-weight: 600; font-variant-numeric: tabular-nums; }
+.bars { display: none; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.bar { height: 5px; border-radius: 999px; background: #e3e8ef; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 999px; background: var(--blue); }
+.bar-label { margin-top: 4px; font-size: var(--f17-12, 12px); color: var(--muted); }
+.notes { margin-top: 14px; font-size: var(--f17-13, 13px); color: var(--muted); }
+.notes p + p { margin-top: 2px; }
+.actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.actions .saved { flex: 1; min-width: 120px; font-size: var(--f17-14, 14px); font-weight: 600; color: var(--blue-deep); display: flex; align-items: center; gap: 6px; }
+.spin { width: 15px; height: 15px; border: 2px solid #ffffff66; border-top-color: #fff; border-radius: 50%; animation: turn .8s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+/* 끄는 중 그림 */
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.card { padding: 20px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.card h3 { font-size: var(--f17-15, 15px); font-weight: 700; }
+.card > p { margin-top: 4px; font-size: var(--f17-13_5, 13.5px); color: var(--body); }
+.card .order { margin-top: 14px; }
+.lifted { box-shadow: 0 10px 24px #1b2a4826; border-color: var(--blue); transform: translate(10px, -4px) rotate(-.6deg); z-index: 1; }
+.lifted .grip { color: var(--blue); cursor: grabbing; }
+.drop-line { height: 3px; margin: 5px 0; border-radius: 999px; background: var(--blue); }
+.drop-slot { height: 54px; margin: 6px 0; border: 2px dashed #698dc8; border-radius: 7px; background: var(--blue-wash); }
+.ghost { opacity: .38; }
+
+/* 표 */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+table { width: 100%; border-collapse: collapse; font-size: var(--f17-14, 14px); min-width: 620px; }
+th, td { padding: 12px 16px; text-align: left; vertical-align: middle; border-top: 1px solid var(--line); }
+thead th { border-top: 0; background: var(--soft); font-size: var(--f17-13, 13px); font-weight: 600; color: var(--accent); }
+td .ico { width: 22px; height: 22px; color: var(--accent); }
+td code { font-family: Consolas, "Malgun Gothic", monospace; font-size: var(--f17-13, 13px); color: var(--blue-deep); }
+.todo li { display: flex; gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); }
+.todo li:first-child { border-top: 0; }
+.todo .dot { flex: none; width: 7px; height: 7px; margin-top: 9px; border-radius: 50%; background: var(--review-dot); }
+.todo b { font-weight: 700; }
+.todo p { color: var(--body); }
+.foot { padding: 32px 0 64px; font-size: var(--f17-13, 13px); color: var(--muted); }
+
+@media (max-width: 860px) {
+  .shell { padding: 0 18px; }
+  .part { padding: 52px 0; }
+  .duo { grid-template-columns: 1fr; }
+  .screen-body { padding: 24px 16px 28px; }
+  .screen-bar nav { display: none; }
+  .panel { padding: 18px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .skel i, .spin { animation: none; }
+}
+
+/* ── 보완(검토안) ── */
+.tag { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--review-wash); color: var(--review); font-size: var(--f17-11_5, 11.5px); font-weight: 600; white-space: nowrap; }
+.seg .tag { margin-left: 6px; background: #fff; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.scope { padding: 22px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.scope h3 { font-size: var(--f17-16, 16px); font-weight: 700; }
+.scope > p { margin-top: 4px; font-size: var(--f17-13_5, 13.5px); color: var(--muted); }
+.scope ul { margin-top: 12px; }
+.scope li { position: relative; padding: 5px 0 5px 14px; font-size: var(--f17-14, 14px); color: var(--body); }
+.scope li::before { content: ""; position: absolute; left: 0; top: 15px; width: 5px; height: 5px; border-radius: 50%; background: var(--line-strong); }
+.scope.new { border-color: #ead9a8; background: #fffdf6; }
+.scope.new li::before { background: var(--review-dot); }
+
+[data-mode="create"] .only-edit { display: none; }
+.empty-items { margin-top: 12px; padding: 22px 16px; border: 1px dashed var(--line-strong); border-radius: 7px; color: var(--muted); font-size: var(--f17-14, 14px); text-align: center; }
+.hint { display: block; }
+.pick-why[hidden], .hint[hidden], .order-tools[hidden], .empty-items[hidden], .order[hidden], .over[hidden] { display: none; }
+.order-error { min-height: 0; margin-top: 6px; font-size: var(--f17-13, 13px); font-weight: 600; color: var(--danger); }
+.order-error:empty { margin-top: 0; }
+.num-in[aria-invalid="true"] { border-color: var(--danger); }
+.over { margin-top: 8px; font-size: var(--f17-13, 13px); font-weight: 600; color: var(--review); }
+.demo-note { margin-top: 4px; font-size: var(--f17-12_5, 12.5px); color: var(--muted); }
+
+/* 순서 줄: 번호 칸 → 빼기 → 적용 순서가 화면과 문서에서 같다 */
+.row-meta { display: inline-flex; align-items: center; gap: 10px; }
+.direct .row-meta { display: none; }
+[data-extras="off"] .row-meta, [data-extras="off"] .bars { display: none; }
+[data-extras="on"] .bars { display: grid; }
+.row .rm, .row .apply { flex: none; }
+[data-remove="minus"] .rm, [data-remove="trash"] .rm { width: 36px; min-height: 36px; }
+.apply { min-height: 36px; }
+
+/* 터치: 그림은 그대로 두고 눌리는 영역만 44px 이상 */
+@media (pointer: coarse) {
+  .grip { width: 44px; height: 44px; }
+  .num-in { width: 52px; height: 44px; }
+  .row .rm { min-width: 44px; min-height: 44px; }
+  [data-remove="minus"] .rm, [data-remove="trash"] .rm { width: 44px; }
+  .row .apply { min-height: 44px; }
+  .box { width: 22px; height: 22px; }
+}
+@media (max-width: 860px) {
+  .trio { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .screen-body { padding: 20px 12px 24px; }
+  .panel { padding: 16px 12px; }
+  .actions .btn { flex: 1; }
+}
+
+/* ── 2차 보완 ── */
+/* 아이콘: 그림 크기는 18px(작은 글 옆은 16px, 큰 표시는 22px)이고 선은 화면에서 1.5px로 같다 */
+.ico-s, .chip .ico, .field.bad .err .ico, .pick-why .ico, .row-why .ico { width: 16px; height: 16px; stroke-width: 2.25; }
+.pick-why .ico, .row-why .ico { margin-top: 2px; }
+.blank-ico .ico, td .ico { stroke-width: 1.64; }
+.pick-text { flex: 1; min-width: 0; }
+.pick-title, .pick-sub, .row-sub, .row-why { overflow-wrap: anywhere; }
+
+/* 검토용 설정: 실제 화면에는 없는 초안 전용 조작 */
+details.review { margin-bottom: 24px; border: 1px dashed #b9c7dc; border-radius: 9px; background: #fbfcfe; }
+details.review > summary { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; padding: 12px 18px; cursor: pointer; list-style: none; font-size: var(--f17-14, 14px); font-weight: 700; color: var(--accent); border-radius: 9px; }
+details.review > summary::-webkit-details-marker { display: none; }
+details.review > summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); margin-right: 2px; }
+details.review[open] > summary::before { transform: rotate(45deg); }
+details.review > summary small { font-size: var(--f17-13, 13px); font-weight: 500; color: var(--muted); }
+details.review .chooser { margin: 0; border: 0; border-top: 1px dashed #b9c7dc; border-radius: 0 0 9px 9px; background: transparent; }
+
+/* 자료가 많을 때: 고르기 목록과 순서 목록이 각자 칸 안에서 스크롤. 높이는 초안용 값(제품은 창 높이로 계산) */
+#picker { max-height: 680px; overflow-y: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px 6px; }
+.order-scroll { max-height: 470px; overflow-y: auto; overscroll-behavior: contain; margin: 6px -6px 0; padding: 6px; }
+.order-scroll .order { margin-top: 0; }
+.order-scroll:has(.order[hidden]) { display: none; }
+@media (max-height: 640px), (max-width: 700px) {
+  #picker, .order-scroll { max-height: none; overflow: visible; }
+}
+
+/* 좁은 칸의 순서 줄: 제목 묶음 다음에 조작 묶음. 문서 순서도 같다 */
+.order.stack .row { display: block; padding: 12px 10px 8px 12px; }
+.stack .row-ctl { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.stack .grip { width: 44px; height: 44px; margin-left: -8px; }
+.stack .num { width: 30px; }
+.stack .num-in { width: 52px; height: 44px; }
+.stack .row-meta { flex-wrap: wrap; gap: 4px 8px; }
+.stack .row .rm { margin-left: auto; min-width: 44px; min-height: 44px; }
+[data-remove="minus"] .stack .rm, [data-remove="trash"] .stack .rm { width: 44px; }
+.stack .row .apply { min-height: 44px; }
+
+/* 휴지통 도움말은 단추 왼쪽에 띄워 스크롤 칸에 잘리지 않게 한다 */
+.rm[data-tip]:hover::after, .rm[data-tip]:focus-visible::after { right: calc(100% + 8px); bottom: auto; top: 50%; transform: translateY(-50%); }
+/* 두 단 배치에서는 번호 칸을 가리지 않게 단추 위(같은 줄의 제목 쪽)에 띄운다 */
+.stack .rm[data-tip]:hover::after, .stack .rm[data-tip]:focus-visible::after { right: 0; top: auto; bottom: calc(100% + 6px); transform: none; }
+.bar i.full { background: var(--review-dot); }
+.actions .saved { color: var(--muted); }
+.save-note { margin-top: 10px; font-size: var(--f17-13, 13px); color: var(--muted); }
+
+/* ── #632 기준 검토안: 서비스 화면 틀 ── */
+body { background: var(--soft); }
+details.review { max-width: 1240px; margin: 16px auto; background: #fff; }
+@media (max-width: 1300px) { details.review { margin: 16px; } }
+.seg .tag { font-style: normal; }
+/* 고르기 단추 묶음: 테두리를 묶음이 아니라 단추 하나하나에 둔다 */
+.seg { border: 0; border-radius: 0; background: transparent; overflow: visible; row-gap: 6px; }
+.seg span { margin-left: -1px; padding: 8px 14px; border: 1px solid var(--line-strong); background: #fff; }
+.seg label:first-child span { margin-left: 0; border-left: 1px solid var(--line-strong); border-radius: 7px 0 0 7px; }
+.seg label:last-child span { border-radius: 0 7px 7px 0; }
+.seg label:only-child span { border-radius: 7px; }
+.seg input:checked + span { position: relative; border-color: var(--blue); }
+[data-screen="list"] #screen-editor, [data-screen="editor"] #screen-list { display: none; }
+[data-screen="list"] .for-editor, [data-screen="editor"] .for-list { display: none; }
+.member-scroll { overflow-x: auto; }
+.member { background: var(--soft); }
+[data-narrow="policy"] .member { min-width: 760px; }
+.site-header { height: 64px; background: #fff; border-bottom: 1px solid var(--line); }
+.header-inner { height: 100%; display: flex; align-items: center; gap: 28px; }
+.brand { display: inline-flex; }
+.brand img { height: 26px; width: auto; display: block; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.nav a { padding: 8px 10px; border-radius: 7px; color: var(--muted); font-size: var(--f17-14_5, 14.5px); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.nav a:hover { color: var(--accent); }
+.nav a[aria-current="page"] { color: var(--blue); font-weight: 700; }
+.page { padding-top: 30px; padding-bottom: 64px; }
+.page .title { font-size: 28px; line-height: 1.3; font-weight: 700; letter-spacing: -.8px; }
+.back { margin-bottom: 10px; }
+.panel { margin-top: 0; }
+.panel h2 { font-size: var(--f17-16, 16px); font-weight: 700; }
+#screen-list .panel { margin-top: 22px; }
+.cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 22px; }
+.cols .panel { margin-top: 0; }
+.column { display: grid; gap: 20px; min-width: 0; }
+.field { margin-top: 0; }
+.field-title label { font-size: var(--f17-16, 16px); font-weight: 700; }
+.field-box { max-width: none; }
+[data-extras="on"] .field-box .count { display: block; }
+[data-extras="on"] .field-box input { padding-right: 68px; }
+.group-head h3 { margin: 0; font-size: var(--f17-14, 14px); font-weight: 700; color: var(--accent); }
+.group-sub { margin-top: 2px; font-size: var(--f17-12_5, 12.5px); color: var(--muted); }
+.plain { padding: 14px 0 4px; color: var(--body); }
+.plain .btn { margin-top: 10px; }
+.stub-note { min-height: 20px; margin-top: 10px; font-size: var(--f17-13, 13px); color: var(--muted); }
+.caps-line { margin-top: 6px; font-size: var(--f17-14, 14px); font-weight: 600; color: var(--body); }
+.over { display: flex; align-items: flex-start; gap: 5px; }
+.over .ico { margin-top: 2px; }
+.row-title .kind { display: inline-block; margin-right: 7px; padding: 4px 10px; vertical-align: 1px; line-height: 1.4; }
+.direct-guide[hidden] { display: none; }
+.hint { display: block; margin-top: 10px; font-size: var(--f17-13_5, 13.5px); color: var(--ink); }
+.range { display: inline-block; margin-left: 4px; padding: 4px 10px; border-radius: 999px; background: var(--blue-wash); color: var(--blue-deep); font-size: var(--f17-12_5, 12.5px); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.help-more { margin-top: 6px; font-size: var(--f17-13, 13px); }
+.help-more summary { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; cursor: pointer; color: var(--blue); font-weight: 600; list-style: none; border-radius: 4px; }
+.help-more summary::-webkit-details-marker { display: none; }
+.help-more summary::before { content: ""; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
+.help-more[open] summary::before { transform: rotate(45deg); }
+.help-more ul { margin-top: 4px; padding: 10px 12px; border-radius: 7px; background: var(--soft); color: var(--body); }
+.help-more li + li { margin-top: 4px; }
+.origin { display: flex; align-items: flex-start; gap: 6px; margin-top: 14px; padding: 10px 12px; border-radius: 7px; background: var(--soft); font-size: var(--f17-13_5, 13.5px); color: var(--body); }
+.origin .ico { margin-top: 3px; color: var(--muted); }
+[data-remove="text"] .for-trash, [data-remove="trash"] .for-text { display: none; }
+.notes { margin-top: 10px; }
+.actions .save { min-width: 120px; }
+.danger-row { margin-top: 14px; text-align: right; }
+.memo .memo-body { padding: 4px 18px 18px; }
+.memo .demo-note { margin: 0 0 14px; font-size: var(--f17-13_5, 13.5px); color: var(--body); }
+.scope a { color: var(--blue); }
+@media (max-width: 700px) {
+  [data-narrow="policy"] .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  [data-narrow="policy"] #picker { max-height: 680px; overflow-y: auto; }
+  [data-narrow="policy"] .order-scroll { max-height: 470px; overflow-y: auto; }
+  [data-narrow="proposal"] .cols { grid-template-columns: minmax(0, 1fr); }
+  [data-narrow="proposal"] .nav a { padding: 8px 6px; font-size: var(--f17-13_5, 13.5px); }
+  [data-narrow="proposal"] .header-inner { gap: 12px; }
+}
+@media (max-width: 860px) { [data-narrow="policy"] .member .shell { padding-left: 32px; padding-right: 32px; }
+  .member .page { padding-top: 30px; padding-bottom: 64px; } }
+@media (max-width: 420px) {
+  [data-narrow="proposal"] .brand img { height: 20px; }
+  [data-narrow="proposal"] .site-header { height: auto; padding: 8px 0; }
+  [data-narrow="proposal"] .header-inner { flex-wrap: wrap; gap: 2px 8px; }
+}
+
+/* 드래그: 끄는 줄, 놓을 자리 선, 목록에서 멀리 벗어났을 때(서비스의 값) */
+.order-scroll { position: relative; }
+.row[data-dragging="true"] { z-index: 3; background: #f8faff; box-shadow: 0 14px 25px -18px #243d5e70, inset 0 0 0 1px #8ba8d4; }
+.order-scroll[data-outside="true"] .row[data-dragging="true"] { box-shadow: inset 0 0 0 1px #c98a84; opacity: .75; }
+.row[data-dragging="true"] .grip { cursor: grabbing; color: var(--blue); }
+.grip { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.drop-mark { display: none; position: absolute; left: 6px; right: 6px; height: 3px; border-radius: 999px; background: var(--blue); pointer-events: none; z-index: 4; box-shadow: 0 0 0 2px #fff; }
+
+/* ── 검토용 표시와 [검토 도구]: 설정·메모·이동 안내를 한곳에 묶고 기본은 닫아 둔다 ── */
+.rv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 16px; background: #fffbe8; border-bottom: 1px dashed #d8c98f; font-size: var(--f17-12_5, 12.5px); line-height: 1.5; color: #4a4530; }
+.rv-badge { font-weight: 700; }
+.rv-tools > summary { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border: 1px solid #d8c98f; border-radius: 999px; background: #fff; font-weight: 600; color: #4a4530; cursor: pointer; list-style: none; }
+.rv-tools > summary::-webkit-details-marker { display: none; }
+.rv-tools > summary::after { content: ""; width: 6px; height: 6px; margin-left: 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.rv-tools[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+.rv-tools > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.rv-tools[open] { flex-basis: 100%; }
+.rv-panel { margin-top: 8px; font-size: var(--f17-14, 14px); color: var(--ink); }
+.rv-panel > details.review { margin: 0 0 10px; max-width: none; }
+.rv-panel > .mock-note { margin: 0 0 10px; }
+/* ── 프리셋: 잠긴 손잡이, 필터로 가린 줄, 묶음 안내 ── */
+.pick[hidden] { display: none; }
+.group-msg { padding: 10px 14px; font-size: var(--f17-14, 14px); color: var(--body); }
+.grip[disabled] { color: #c8d3e2; cursor: not-allowed; background: none; }
+#screen-editor[data-missing="true"] .cols, #screen-editor[data-missing="true"] .lead { display: none; }
+.group-count { margin: 0; padding: 6px 14px 0; font-size: var(--f17-12_5, 12.5px); color: var(--muted); }
+.more-err { display: block; margin-bottom: 6px; font-size: var(--f17-13, 13px); font-weight: 600; color: var(--danger); }
+#sources-alert { padding: 10px 14px; margin: 8px 0; border: 1px solid #e3b4ae; border-radius: 7px; background: #fbeeec; color: var(--danger); }
+#sources-alert p { margin: 0 0 8px; font-weight: 600; }
+#save-reload { margin-top: 8px; }
+.btn[hidden] { display: none; }
+#preset-full { margin-top: 10px; }
+/* ── 회원 머리글의 프로필 메뉴(서비스: 오른쪽 [프로필] → 프로필 보기·로그아웃) ── */
+.profile-wrap { position: relative; margin-left: auto; }
+.profile-btn { padding: 8px 10px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: inherit; font-size: var(--f17-14_5, 14.5px); font-weight: 600; white-space: nowrap; cursor: pointer; }
+.profile-btn:hover, .profile-btn[aria-expanded="true"] { color: var(--accent); }
+.profile-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 6; display: grid; gap: 2px; min-width: 148px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(20, 32, 60, .12); }
+.profile-menu[hidden] { display: none; }
+.profile-item { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 7px; background: none; color: var(--ink); font: inherit; font-size: var(--f17-14_5, 14.5px); text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.profile-item:hover { background: var(--soft); }
+.profile-btn:focus-visible, .profile-item:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* ── 검토용 기본값(팀장 승인 전): 비활성 단추 B1 ── 호버·눌림에서도 같은 모양을 유지한다. */
+.btn[disabled], .btn[aria-disabled="true"], .btn.is-off,
+.btn[disabled]:hover, .btn[disabled]:active, .btn[aria-disabled="true"]:hover, .btn[aria-disabled="true"]:active { opacity: 1; background: #e8edf4; color: #536477; border-color: #bdc9d8; box-shadow: none; cursor: not-allowed; transform: none; }
+#consent .btn[disabled] { opacity: 1; }
+/* ── 검토용 기본값(팀장 승인 전): 주요 패널 C1 ── 모서리 12px, 그림자 없음. 목록 줄·입력란·단추의 모서리는 그대로 둔다. */
+.member .panel { border-radius: 12px; box-shadow: none; }
+/* ── 검토용 기본값(팀장 승인 전): 입력란 테두리 D ── 초점·오류 규칙보다 약한 선택자라 그 표시를 덮지 않는다. */
+.in, .field-box input, .num-in, .filebox, input.manual-in { border-color: #7f8fa4; }
+.in[disabled], .field-box input[disabled], .num-in[disabled], .filebox.off { border-color: var(--line-strong); background: var(--soft); color: var(--muted); }
+
+/* ── 계정 연결: 로그아웃 상태의 문지기와 재로그인 안내 ── */
+body[data-auth="out"] #screen-list, body[data-auth="out"] #screen-editor { display: none !important; }
+#auth-gate { padding-top: 28px; }
+#auth-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 16px; padding: 12px 16px; border: 1px solid #e3b3ad; border-radius: 9px; background: #fbefed; color: #5c211c; }
+#auth-note[hidden], #auth-gate[hidden], #logout-note[hidden], #switch-note[hidden] { display: none; }
+#switch-note { margin-top: 16px; padding: 12px 16px; border: 1px solid #e3b3ad; border-radius: 9px; background: #fbefed; color: #5c211c; }
+#switch-note p { margin: 0; }
+#logout-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 16px; padding: 10px 14px; border-radius: 9px; background: var(--danger-wash, #fbefed); color: var(--danger, #a33b32); font-weight: 600; }
+#logout-note p { margin: 0; }
+#auth-note p { margin: 0; flex: 1 1 22em; }
+</style>
+<style>
+#picker, [data-narrow="policy"] #picker { max-height: none; overflow: visible; overscroll-behavior: auto; }
+.order-scroll { overscroll-behavior: auto; }
+/* 왼쪽 고르기 목록이 길어 끝까지 내려도 [저장]·[프리셋 지우기]가 보이게, 오른쪽 칸을 화면에 붙여 둔다. 가로 스크롤이 필요 없는 폭에서만 화면 틀의 overflow를 풀어야 붙는다. */
+@media (min-width: 776px) { .member-scroll { overflow-x: visible; } }
+#screen-editor .cols > .panel { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+
+/* 오류 안내: 다른 화면과 같은 옅은 붉은 칸 + 경고 아이콘(아이콘 18px, 선 굵기 2 = 공통 .ico). 빈 목록·로딩 안내는 그대로다. */
+.p-alert { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border: 1px solid #e3c1bd; border-radius: 7px; background: #fbefed; color: var(--danger); font-size: var(--f17-14, 14px); }
+.p-alert > .ico, .p-alert-line > .ico { flex: none; margin-top: 2px; }
+.p-alert > span, .p-alert-line > span { min-width: 0; overflow-wrap: anywhere; }
+#preset-state-text.p-alert { padding: 12px 14px; margin: 14px 0 10px; }
+.p-alert-line { display: flex; align-items: flex-start; gap: 10px; }
+
+/* ══════════ 모바일 배치 시안 2차 묶음(2026-12-01): 프리셋. 760px 미만에서만(스크립트가 body에 data-mobile="on"을 붙인다) ══════════
+   기존 검토 설정 「760px보다 좁은 화면 → 한 칸 배치(제안)」와 「순서 확정 → Enter 또는 [적용]」을 좁은 화면에서 자동으로 쓴다.
+   760px 이상에서는 pc-reference의 설정값·동작 그대로다. [위로]·[아래로]는 넣지 않는다. */
+.m-jump, .m-only { display: none; }
+@media (max-width: 759.98px) {
+  body[data-mobile="on"] .member { min-width: 0; }
+  body[data-mobile="on"] .member-scroll { overflow-x: visible; }
+  body[data-mobile="on"] .member .shell { padding-left: 16px; padding-right: 16px; }
+  /* 머리글: 1차 시안과 같은 두 줄(첫 줄 로고와 [프로필], 둘째 줄 메뉴 다섯 칸) */
+  body[data-mobile="on"] .site-header { height: auto; padding: 0; }
+  body[data-mobile="on"] .header-inner { flex-wrap: wrap; gap: 0; height: auto; }
+  body[data-mobile="on"] .brand { align-items: center; min-height: 48px; }
+  body[data-mobile="on"] .profile-btn { min-width: 44px; min-height: 44px; }
+  body[data-mobile="on"] .profile-wrap { margin-left: auto; }
+  body[data-mobile="on"] .nav { flex: 0 0 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 0 -8px; }
+  body[data-mobile="on"] .nav a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 2px; border-radius: 0; border-bottom: 2px solid transparent; font-size: var(--f17-13_5, 13.5px); }
+  body[data-mobile="on"] .nav a[aria-current="page"] { border-bottom-color: var(--blue); }
+  body[data-mobile="on"] .member .page { padding-top: 20px; padding-bottom: 48px; }
+  body[data-mobile="on"] .member .title { font-size: 24px; }
+  body[data-mobile="on"] .member .panel { padding: 16px; }
+  body[data-mobile="on"] .cols { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  body[data-mobile="on"] .cols .panel { margin-top: 16px; }
+  /* 터치 영역 44px, 입력 글자 16px */
+  body[data-mobile="on"] .member .btn { min-height: 44px; }
+  body[data-mobile="on"] .member .btn-link { min-height: 44px; }
+  body[data-mobile="on"] .member .back { display: inline-flex; align-items: center; min-height: 44px; }
+  body[data-mobile="on"] .member label.filter { display: inline-flex; align-items: center; min-height: 44px; }
+  body[data-mobile="on"] .member input[type="text"], body[data-mobile="on"] .member .num-in { font-size: var(--f17-16, 16px); }
+  body[data-mobile="on"] .grip { width: 44px; height: 44px; }
+  body[data-mobile="on"] .num-in { width: 56px; height: 44px; }
+  body[data-mobile="on"] .row .rm { min-width: 44px; width: 44px; min-height: 44px; }
+  body[data-mobile="on"] .row .apply { min-height: 44px; }
+  body[data-mobile="on"] .pick { min-height: 44px; padding-left: 12px; padding-right: 12px; }
+  body[data-mobile="on"] .pick-title, body[data-mobile="on"] .row-title { overflow-wrap: anywhere; }
+  body[data-mobile="on"] .help-more summary { min-height: 44px; display: flex; align-items: center; }
+  /* 저장 줄: 안내 → [저장] 전폭 → [목록으로], 그 아래 [프리셋 지우기]. 순서는 스크립트가 문서 순서로 맞춘다(CSS order를 쓰지 않는다) */
+  body[data-mobile="on"] .actions { flex-direction: column; align-items: stretch; gap: 10px; }
+  body[data-mobile="on"] .actions .saved { flex: none; min-width: 0; }
+  body[data-mobile="on"] .actions .saved:empty { display: none; }
+  body[data-mobile="on"] .actions .save { width: 100%; }
+  body[data-mobile="on"] .danger-row { display: flex; }
+  body[data-mobile="on"] .danger-row .btn { flex: 1 1 auto; }
+  /* [담긴 자료 보기]: 자료를 고르는 동안 화면 아래에 붙어, 지금 담긴 수를 보여 주고 같은 화면의 「담긴 자료와 순서」로 옮긴다 */
+  body[data-mobile="on"][data-screen="editor"] .m-jump { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; bottom: 0; z-index: 3; margin: 12px -16px -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; background: #fff; box-shadow: 0 -6px 14px #36557810; }
+  body[data-mobile="on"] .m-jump-count { min-width: 0; font-size: var(--f17-13_5, 13.5px); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  body[data-mobile="on"] .m-jump .btn { flex: none; }
+  body[data-mobile="on"] #items-title { scroll-margin-top: 12px; }
+  /* 아래에 붙는 줄에 가려지지 않게: 초점이 가거나 화면이 옮겨질 때 줄 높이만큼 아래를 비워 두고, 고르기 목록 끝에도 여백을 둔다 */
+  html:has(body[data-mobile="on"][data-screen="editor"]) { scroll-padding-bottom: 104px; }
+  body[data-mobile="on"][data-screen="editor"] #picker { padding-bottom: 8px; }
+  body[data-mobile="on"] .m-jump .btn:focus-visible { outline-offset: 2px; }
+  /* 안내 문구: 한 열에서는 「왼쪽」 대신 「자료 구성하기」 */
+  body[data-mobile="on"] .pc-only { display: none; }
+  body[data-mobile="on"] .m-only { display: inline; }
+}
+
+/* ══════════ 발표 가독성 보완(2026-12-02): 글자 최소 17px(760px 이상) ══════════ */
+/* 글자 최소 17px: 760px 이상에서만 키운 크기를 준다. 760px 미만은 var()의 둘째 값(원래 크기)이 그대로 쓰인다 */
+@media (min-width: 760px) {
+  :root { --f17-11: 17px; --f17-11_5: 17px; --f17-12: 17px; --f17-12_5: 17px; --f17-13: 17px; --f17-13_5: 17px; --f17-14: 17px; --f17-14_5: 17px; --f17-15: 17px; --f17-15_5: 17.5px; --f17-16: 18px; --f17-16_5: 18px; --f17-17: 18.5px; --f17-18: 19.5px; --f17-19: 20px; --f17-20: 21px; --f17-21: 22px; --f17-22: 22.5px; --f17-23: 23.5px; --f17-min: 17px; }
+}
+
+/* ══════════ Paperlogy 적용에 따른 조정(2026-12-02). 모든 폭 ══════════ */
+textarea, select, button, input { font-family: inherit; }
+/* 메뉴: Medium 500, 지금 화면은 SemiBold 600 */
+.site-header .nav a { font-weight: 500; }
+.site-header .nav a[aria-current="page"] { font-weight: 600; }
+/* 글꼴이 바뀌어 380px 미만에서 메뉴의 「텍스트 자료」가 같은 폭 다섯 칸을 2px 넘는다. 이 폭에서만 칸 폭을 글자 길이에 맞추고 남는 자리를 고르게 나눈다(글자 크기·순서 그대로) */
+@media (max-width: 379.98px) {
+  .site-header .nav { grid-template-columns: repeat(5, auto) !important; justify-content: space-between; }
+  .site-header .nav a { min-width: 44px; justify-content: center; text-align: center; padding-left: 0 !important; padding-right: 0 !important; white-space: nowrap; }  /* 누르는 폭 44px 이상 */
+}
+
+</style>
+</head>
+<body data-screen="list" data-remove="trash" data-confirm="apply" data-narrow="policy" data-extras="off">
+<script>try { var a0 = (JSON.parse(localStorage.getItem('catchu-review-store')) || {}).account; if (a0 && a0.in === false) document.body.dataset.auth = 'out'; } catch (e) { /* 못 읽으면 로그인한 것으로 본다 */ }</script>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 14 20"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="4" cy="16" r="1.6"/><circle cx="10" cy="16" r="1.6"/></symbol>
+  <symbol id="i-circle-minus" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 12l6 0"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/></symbol>
+  <symbol id="i-list-numbers" viewBox="0 0 24 24"><path d="M11 6h9"/><path d="M11 12h9"/><path d="M12 18h8"/><path d="M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4"/><path d="M6 10v-6l-2 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="M12 4l-8 4l8 4l8 -4l-8 -4"/><path d="M4 12l8 4l8 -4"/><path d="M4 16l8 4l8 -4"/></symbol>
+</svg>
+
+<div class="rv-bar"><span class="rv-badge">모바일 배치 시안(프리셋) · 검토용 · 실제 저장·발행 안 됨</span><details class="rv-tools" id="review-tools"><summary>검토 도구</summary><div class="rv-panel">
+<details class="review" id="review-settings" open>
+  <summary>검토용 설정 <small>실제 화면에는 없는 검토 전용 설정입니다.</small></summary>
+  <div class="chooser">
+    <fieldset>
+      <legend>화면</legend>
+      <div class="seg" data-attr="screen">
+        <label><input type="radio" name="screen" value="list"><span>프리셋 목록</span></label>
+        <label><input type="radio" name="screen" value="editor" checked><span>만들기·수정</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="for-editor">
+      <legend>예시 상태</legend>
+      <div class="seg" data-attr="scenario">
+        <label><input type="radio" name="scenario" value="edit" checked><span>수정 · 기본</span></label>
+        <label><input type="radio" name="scenario" value="create"><span>만들기 · 빈 목록</span></label>
+        <label><input type="radio" name="scenario" value="one"><span>항목 1개</span></label>
+        <label><input type="radio" name="scenario" value="full"><span>20개 상한</span></label>
+        <label><input type="radio" name="scenario" value="near"><span>글자 수 상한 근처</span></label>
+        <label><input type="radio" name="scenario" value="over"><span>글자 수 상한 초과</span></label>
+        <label><input type="radio" name="scenario" value="long"><span>긴 제목</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="for-list">
+      <legend>목록 상태</legend>
+      <div class="seg" data-target="#screen-list" data-attr="list">
+        <label><input type="radio" name="list" value="ready" checked><span>프리셋 있음</span></label>
+        <label><input type="radio" name="list" value="empty"><span>0개</span></label>
+        <label><input type="radio" name="list" value="loading"><span>불러오는 중</span></label>
+        <label><input type="radio" name="list" value="error"><span>실패</span></label>
+        <label><input type="radio" name="list" value="limit"><span>50개 한도</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="for-editor">
+      <legend>빼기 표현</legend>
+      <div class="seg" data-attr="remove">
+        <label><input type="radio" name="remove" value="text"><span>글자 「빼기」 (확정)</span></label>
+        <label><input type="radio" name="remove" value="trash" checked><span>휴지통<em class="tag">이번 제안</em></span></label>
+      </div>
+    </fieldset>
+    <fieldset class="for-editor">
+      <legend>순서 확정</legend>
+      <div class="seg" data-attr="confirm">
+        <label><input type="radio" name="confirm" value="enter"><span>Enter로만 (확정)</span></label>
+        <label><input type="radio" name="confirm" value="apply" checked><span>Enter 또는 [적용]<em class="tag">이번 제안</em></span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>760px보다 좁은 화면</legend>
+      <div class="seg" data-attr="narrow">
+        <label><input type="radio" name="narrow" value="policy" checked><span>최소 폭 760px (지금 정책)</span></label>
+        <label><input type="radio" name="narrow" value="proposal"><span>한 칸 배치<em class="tag">제안</em></span></label>
+      </div>
+    </fieldset>
+    <fieldset class="for-editor">
+      <legend>추가 표시</legend>
+      <div class="seg" data-attr="extras">
+        <label><input type="radio" name="extras" value="off" checked><span>없음 (지금)</span></label>
+        <label><input type="radio" name="extras" value="on"><span>이름 N/50 · 상한 막대 · 항목별 글자 수<em class="tag">제안</em></span></label>
+      </div>
+    </fieldset>
+    <fieldset class="for-editor">
+      <legend>모의 상황 · [저장] 결과</legend>
+      <div class="seg" data-attr="presetSave">
+        <label><input type="radio" name="presetSave" value="ok" checked><span>성공</span></label>
+        <label><input type="radio" name="presetSave" value="fail"><span>실패</span></label>
+        <label><input type="radio" name="presetSave" value="notfound"><span>자료·프리셋을 찾을 수 없음</span></label>
+        <label><input type="radio" name="presetSave" value="reloadfail"><span>저장 뒤 다시 불러오기 실패</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="for-editor">
+      <legend>모의 상황 · 수정 화면 열기</legend>
+      <div class="seg" data-attr="presetLoad">
+        <label><input type="radio" name="presetLoad" value="ok" checked><span>성공</span></label>
+        <label><input type="radio" name="presetLoad" value="hold"><span>불러오는 중에서 멈춤</span></label>
+        <label><input type="radio" name="presetLoad" value="fail"><span>실패</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="for-editor">
+      <legend>모의 상황 · 자료 목록 읽기</legend>
+      <div class="seg" data-attr="presetSources">
+        <label><input type="radio" name="presetSources" value="ok" checked><span>성공</span></label>
+        <label><input type="radio" name="presetSources" value="fail"><span>실패</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="for-editor">
+      <legend>모의 상황 · Catch [더 보기]</legend>
+      <div class="seg" data-attr="presetMore">
+        <label><input type="radio" name="presetMore" value="ok" checked><span>성공</span></label>
+        <label><input type="radio" name="presetMore" value="fail"><span>실패</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="for-editor">
+      <legend>모의 상황 · [프리셋 지우기] 결과</legend>
+      <div class="seg" data-attr="presetDelete">
+        <label><input type="radio" name="presetDelete" value="ok" checked><span>성공</span></label>
+        <label><input type="radio" name="presetDelete" value="fail"><span>실패</span></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>계정 · 로그아웃</legend><div class="seg">
+      <label><input type="radio" name="acLogout" value="ok" checked><span>성공</span></label>
+      <label><input type="radio" name="acLogout" value="fail"><span>실패</span></label>
+      <label><input type="radio" name="acLogout" value="unknown"><span>완료됐는지 확인할 수 없음</span></label></div></fieldset>
+    <fieldset>
+      <legend>검토용 자료 <small style="font-weight:500;color:var(--muted)">프리셋과 자료(텍스트·PDF)는 이 브라우저에 남아 자료 관리·발행 화면과 함께 씁니다.</small></legend>
+      <button type="button" class="btn btn-line btn-small" id="reset-store">예시 자료 처음으로 (프리셋·자료·새 발행본)</button>
+    </fieldset>
+  </div>
+</details>
+<details class="review memo" id="review-memo">
+  <summary>검토 메모 <small>#632에서 확정된 것, 이번 제안, 아직 정해지지 않은 것, 초안에서 구현하지 않은 것</small></summary>
+  <div class="memo-body">
+    <p class="demo-note" id="demo-note"></p>
+    <div class="trio">
+      <div class="scope">
+        <h3>#632에서 확정된 것</h3>
+        <p>팀장 댓글 세 건과 승인된 구현(PR #639, #647)입니다.</p>
+        <ul>
+          <li>「위로」「아래로」를 없애고 손잡이 드래그와 「순서 직접 지정」으로 바꿈. 「빼기」는 남김 (<a href="https://github.com/JminAILab/CatchU/issues/632#issuecomment-7104923682">11-23 결정</a>)</li>
+          <li>「순서 직접 지정」은 Enter로만 확정, Enter 없이 칸을 벗어나면 값을 버리고 알림 (<a href="https://github.com/JminAILab/CatchU/issues/632#issuecomment-7105016329">11-23 결정</a>)</li>
+          <li>목록은 지금 있는 것의 모양만 다듬음. 펼침·더 보기 메뉴·돌아올 때 복원은 넣지 않음</li>
+          <li>입력 칸과 번호 칸은 앱의 기존 모양</li>
+          <li>문구 변경, 상한 표시, 「목록으로」 링크, 체크박스(Space로만 선택), 드래그 방식 (<a href="https://github.com/JminAILab/CatchU/issues/632#issuecomment-7123841889">11-24 v7 결정</a>)</li>
+          <li>드래그: 손잡이에서만 시작, 끄는 줄이 따라오고 놓을 자리는 선 하나, 목록 테두리에서 줄 하나 높이까지 벗어나 놓아도 받고 더 멀거나 Esc면 취소, 끝 줄 하나 높이의 띠에서 초당 약 2~6줄로 자동 스크롤. 이 파일의 드래그는 서비스 코드(<code>pick-parts.tsx</code>, <code>reorder.ts</code>)의 계산을 옮긴 것입니다.</li>
+          <li>번호 칸에 초점이 오면 숫자 전체 선택, 옮긴 뒤 초점은 그 항목의 번호 칸 (<a href="https://github.com/JminAILab/CatchU/pull/639">PR #639 승인</a>)</li>
+          <li>상한: 이름 1~50자, 프리셋 50개, 프리셋당 20항목·60,000자. 20개면 나머지를 막고, 합이 60,000자를 넘을 때만 막음(지금 코드와 대조)</li>
+          <li>회원 화면 최소 폭 760px</li>
+        </ul>
+      </div>
+      <div class="scope new">
+        <h3>이번 제안 <span class="tag">팀장 승인 전</span></h3>
+        <p>확정 내용과 다르거나 확정된 적이 없는 것입니다.</p>
+        <ul>
+          <li><b>휴지통 표현</b>: 확정은 글자 단추 「빼기」입니다. 도움말 「프리셋에서 빼기 (원본은 남습니다)」, 낭독용 이름 「(자료 제목) 프리셋에서 빼기」를 함께 둡니다.</li>
+          <li><b>[적용] 단추</b>: 확정은 Enter로만입니다. <a href="https://github.com/JminAILab/CatchU/issues/632#issuecomment-7157407218">11-25 판단 요청</a>에 올렸고 아직 답이 없습니다. 그 요청은 [적용]을 번호 칸 옆에 두는 안이고, 이 초안은 줄 오른쪽 끝에 둡니다.</li>
+          <li><b>입력 유지 구역</b>: 판단 요청은 번호 칸 + 같은 줄 [적용]입니다. 이 초안은 그 사이에 휴지통이 있어 번호 칸·휴지통·[적용]으로 더 넓습니다.</li>
+          <li>취소 알림 「확정하지 않아 순서를 바꾸지 않았습니다.」(판단 요청에 올린 문구)</li>
+          <li>번호를 넣던 중 드래그를 시작하면 넣던 번호를 버리고, 드래그 결과 알림에 「넣던 번호는 적용하지 않았습니다.」를 덧붙임. 서비스 코드에는 이 알림이 없습니다.</li>
+          <li>순서 지정 안내를 한 줄로 줄이고 취소 조건과 저장 설명을 「도움말」로 옮김</li>
+          <li>「프리셋에서 빼도 원본은 남습니다.」 안내 문구와 위치. 확정 문구는 「「빼기」로 빼면 왼쪽 선택도 해제됩니다. 원본은 남습니다.」입니다.</li>
+          <li>아이콘: 주의·자물쇠·순서 지정·뒤로 가기 그림. 크기 18px(작은 글 옆 16px), 선 1.5px</li>
+          <li>칸이 좁을 때 순서 줄을 두 단으로 나누는 배치(제목 묶음 다음에 조작 묶음)</li>
+          <li>760px보다 좁은 화면의 한 칸 배치. 최소 폭 정책과 별개의 제안이며 설정에서 켭니다.</li>
+          <li>추가 표시(이름 N/50, 상한 막대, 항목별 글자 수). 기본은 꺼 두었습니다.</li>
+        </ul>
+      </div>
+      <div class="scope">
+        <h3>정해지지 않았거나 구현하지 않은 것</h3>
+        <p>미결 사항과 초안의 생략 범위입니다.</p>
+        <ul>
+          <li>미결: [적용]과 입력 구역, 바뀌는 글 (11-25 판단 요청 A)</li>
+          <li>미결: 휴대폰 폭의 가로 넘침을 조사·보완할지와 범위 (11-25 판단 요청 B)</li>
+          <li>연결용 사본에서 더한 것: 프리셋 목록·만들기·수정 화면 이동, [저장]·[프리셋 지우기](확인창 포함), 저장 중·지우는 중 조작 잠금(드래그 포함), 「작성자 설명을 쓴 Catch만 보기」, 저장하지 않은 채 다른 화면으로 갈 때의 확인. 문구와 조건은 서비스 코드에서 옮겼습니다.</li>
+      <li>계정 연결: 이 화면도 다른 검토용 화면과 같은 로그인 상태를 읽습니다. 로그아웃 상태로 들어오면 로그인 화면으로 가고, 로그인하면 보려던 프리셋 주소로 돌아옵니다. [프로필 보기]는 프로필로, [로그아웃]은 다른 검토용 화면과 같은 규칙(위 설정 「계정 · 로그아웃」의 성공·실패·완료됐는지 확인할 수 없음)을 따르고, 성공하면 소개 화면(<code>intro.html</code>)로 갑니다. 실패와 결과 불명은 로그인 상태를 바꾸지 않고 안내와 [다시 시도]를 보입니다. 저장하지 않은 입력이 있는 채 로그아웃 상태가 되면 화면을 그대로 두고 재로그인 안내를 보입니다(안내 모양·문구는 검토용).</li>
+          <li>모의 동작: 서버를 부르지 않고 이 브라우저에 보관합니다. 새로 고쳐도 프리셋은 남고, 발행 화면의 「프리셋 고르기」에 같은 프리셋이 나옵니다. 「내 텍스트 자료」「내 PDF 자료」 고르기 목록은 자료 관리 화면에 등록한 자료 그대로이고, 자료를 지우면 프리셋에서도 빠집니다. 「내 Catch」는 내 자산 화면(2번 묶음)이 없어 고정 예시입니다. 검토용 설정의 [예시 자료 처음으로]로 지웁니다.</li>
+          <li>「예시 상태」의 항목 1개·20개 상한 같은 예시는 저장하기 전에는 보관되지 않습니다. 기본 고르기 목록에 설명을 쓰지 않은 Catch 한 개(「쿠폰 중복 사용 방지」)를 필터 확인용으로 더했습니다.</li>
+          <li>체크리스트에서 채운 상태: ① 목록의 50개 한도 ② 수정 화면의 불러오는 중·불러오기 실패 ③ 자료 고르기의 묶음별 불러오는 중·실패와 [목록 다시 불러오기] ④ 텍스트·PDF 빈 목록 문구 ⑤ 「불러온 N개의 Catch」 ⑥ 글 추출 중·실패한 PDF의 막힌 이유 ⑦ Catch [더 보기]와 그 실패 ⑧ 「글자 수를 세지 못했습니다」 ⑨ 저장 실패 「담은 자료나 프리셋을 찾을 수 없습니다」와 「저장했습니다. 내용을 다시 불러오지 못했습니다.」 ⑩ 새로 고침·창 닫기의 나가기 경고와 뒤로 가기 확인 ⑪ 목록 [다시 불러오기]. 검토용 설정의 「모의 상황」과 「목록 상태」에서 켭니다.</li>
+          <li>검토용으로 정한 것: Catch를 한 번에 3개씩 읽는 것, 텍스트·PDF 묶음에는 [더 보기]를 두지 않은 것(예시 자료가 적음), 자료 목록 읽기 실패 때의 안내는 Catch 문구 하나로 보인 것.</li>
+          <li>있는 상태: 목록(불러오는 중·실패·0개·주의 표시), 수정 화면의 「프리셋을 찾을 수 없습니다.」, 저장 중·저장했습니다·저장 실패(일반, 60,000자 초과, 50개 한도), 지우는 중·지우기 실패, 필터의 불러오는 중과 「작성자 설명을 쓴 Catch가 없습니다」.</li>
+          <li>열어 보지 못함: v4·v7 첨부 ZIP과 v7 화면 이미지 8장. 화면 구성은 v3 ZIP과 구현된 코드로 맞췄습니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</details>
+</div></details></div>
+
+<div class="member-scroll">
+<div class="member">
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a href="index.html#/home" class="brand" aria-label="CatchU 홈"><img src="assets/catchu-logo-blue.png" alt="CatchU" width="1600" height="354"></a>
+      <nav class="nav" aria-label="주 메뉴">
+        <a href="index.html#/assets">내 자산</a><a href="index.html#/materials">텍스트 자료</a><a href="preset.html" aria-current="page">프리셋</a><a href="index.html#/publications">발행본</a><a href="index.html#/jd">JD 관리</a>
+      </nav>
+      <div class="profile-wrap" id="profile-wrap"><button type="button" class="profile-btn" id="profile-btn" aria-expanded="false" aria-controls="profile-menu">프로필</button>
+        <div class="profile-menu" id="profile-menu" role="group" aria-label="프로필 메뉴" hidden><a href="index.html#/profile" class="profile-item" id="profile-view">프로필 보기</a><button type="button" class="profile-item" id="profile-logout">로그아웃</button></div></div>
+    </div>
+  </header>
+
+  <div class="shell" id="auth-gate" hidden><section class="panel"><p class="list-msg" role="status">로그인이 필요합니다. 로그인 화면으로 이동합니다.</p></section></div>
+<div class="shell" id="logout-note" role="alert" hidden><p id="logout-note-text"></p><button type="button" class="btn btn-line btn-small" id="logout-retry">다시 시도</button></div>
+<div class="shell" id="switch-note" role="status" hidden><p>다른 계정으로 로그인되어 이 탭에서 입력하던 내용을 지웠습니다.</p></div>
+<div class="shell" id="auth-note" role="alert" hidden><p id="auth-note-text"><strong>로그아웃된 상태입니다.</strong> 저장하려면 다시 로그인해야 합니다. 로그인 화면으로 가면 저장하지 않은 입력이 사라집니다.</p><button type="button" class="btn btn-line" id="auth-relogin">다시 로그인</button></div>
+<!-- 프리셋 목록 -->
+  <main class="shell page" id="screen-list" data-list="ready">
+    <div class="list-head">
+      <div>
+        <h1 class="title">프리셋</h1>
+        <p class="lead">저장한 묶음을 확인하고 발행에 사용할 구성을 관리하세요.</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="new-preset">새 프리셋</button>
+    </div>
+    <p class="help" id="preset-full" hidden>프리셋은 50개까지 만들 수 있습니다.</p>
+    <section class="panel" aria-labelledby="list-title">
+      <h2 id="list-title">내 프리셋</h2>
+      <div class="state state-ready">
+        <ul class="preset-rows">
+          <li class="preset-row">
+            <div>
+              <p class="preset-name">백엔드 지원용</p>
+              <p class="preset-sum"><span>항목 6개 · 24,180자</span></p>
+            </div>
+            <a href="#" class="btn btn-line btn-small" aria-label="백엔드 지원용 수정">수정</a>
+          </li>
+          <li class="preset-row">
+            <div>
+              <p class="preset-name">결제 도메인 경험 모음</p>
+              <p class="preset-sum"><span>항목 4개 · 18,340자</span><span class="chip"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>발행할 수 없는 자료 1개</span></p>
+            </div>
+            <a href="#" class="btn btn-line btn-small" aria-label="결제 도메인 경험 모음 수정">수정</a>
+          </li>
+          <li class="preset-row">
+            <div>
+              <p class="preset-name">전체 프로젝트 기록</p>
+              <p class="preset-sum"><span>항목 17개 · 63,902자</span><span class="chip"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>상한을 넘었습니다</span></p>
+            </div>
+            <a href="#" class="btn btn-line btn-small" aria-label="전체 프로젝트 기록 수정">수정</a>
+          </li>
+        </ul>
+      </div>
+      <div class="state state-empty"><p class="plain">아직 만든 프리셋이 없습니다. [새 프리셋]으로 만들어 보세요.</p></div>
+      <div class="state state-loading"><p class="plain" role="status">프리셋 목록을 불러오고 있습니다.</p></div>
+      <div class="state state-error">
+        <div class="plain" role="alert">
+          <p class="p-alert"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><span>프리셋 목록을 불러오지 못했습니다.</span></p>
+          <button type="button" class="btn btn-line btn-small" id="list-retry">다시 불러오기</button>
+        </div>
+      </div>
+    </section>
+    <p class="stub-note" role="status" id="list-stub"></p>
+  </main>
+
+  <!-- 프리셋 만들기·수정 -->
+  <main class="shell page" id="screen-editor" data-mode="edit">
+    <p><a href="#/" class="back" id="back-link"><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>프리셋 목록</a></p>
+    <h1 class="title" id="editor-title">프리셋 수정</h1>
+    <div id="preset-state" hidden><p class="plain" id="preset-state-text"></p><p><button type="button" class="btn btn-line btn-small" id="preset-retry" hidden>다시 불러오기</button></p></div>
+    <p class="lead">기존 자료를 골라 묶고 순서를 정한 뒤 저장하세요.</p>
+
+    <div class="cols">
+      <div class="column">
+        <section class="panel" aria-labelledby="name-title">
+          <div class="field" id="name-field">
+            <h2 id="name-title" class="field-title"><label for="preset-name">프리셋 이름</label></h2>
+            <div class="field-box">
+              <input id="preset-name" type="text" value="" autocomplete="off" aria-describedby="name-help name-err">
+              <span class="count" aria-hidden="true"><span id="name-count">0</span>/50</span>
+            </div>
+            <p class="help" id="name-help">1~50자 · 받은 사람 화면의 탭 이름입니다.</p>
+            <p class="err" id="name-err" role="alert"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>이름을 1~50자로 써 주세요.</p>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="pick-title">
+          <h2 id="pick-title">자료 구성하기</h2>
+          <div class="plain" id="sources-alert" role="alert" hidden><p class="p-alert-line"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><span>Catch 목록을 불러오지 못했습니다. Catch가 없다는 뜻은 아닙니다. 다시 불러와 주세요.</span></p><button type="button" class="btn btn-line btn-small" id="sources-retry">목록 다시 불러오기</button></div>
+          <div id="picker"></div>
+          <div class="m-jump" id="m-jump"><span class="m-jump-count" id="m-jump-count"></span><button type="button" class="btn btn-line btn-small" id="m-jump-btn"><svg class="ico" aria-hidden="true"><use href="#i-stack"/></svg>담긴 자료 보기</button></div>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="items-title">
+        <h2 id="items-title">담긴 자료와 순서</h2>
+        <p class="caps-line" id="caps-line"></p>
+        <div class="bars" aria-hidden="true">
+          <div><div class="bar"><i id="bar-count"></i></div><p class="bar-label">항목</p></div>
+          <div><div class="bar"><i id="bar-length"></i></div><p class="bar-label">글자 수</p></div>
+        </div>
+        <p class="over" id="over-limit" hidden><svg class="ico ico-s" aria-hidden="true"><use href="#i-alert"/></svg>전체 글이 60,000자를 넘어 발행할 수 없습니다.</p>
+
+        <div class="order-wrap" id="order-wrap">
+          <p class="empty-items" id="items-empty" hidden>아직 담은 자료가 없습니다.</p>
+          <div class="order-scroll" id="order-scroll"><ol class="order" id="order-list" aria-labelledby="items-title"></ol><div class="drop-mark" id="drop-mark" aria-hidden="true"></div></div>
+          <div class="order-tools" id="order-tools">
+            <button type="button" class="btn-link" id="direct-toggle" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-list-numbers"/></svg><span>순서 직접 지정</span></button>
+          </div>
+          <div class="direct-guide" id="direct-guide" hidden>
+            <p class="hint" id="order-hint"></p>
+            <details class="help-more">
+              <summary>도움말</summary>
+              <ul id="order-help"></ul>
+            </details>
+          </div>
+          <p class="order-error" id="order-error" role="alert"></p>
+          <p class="status" id="order-status" role="status"></p>
+        </div>
+
+        <p class="origin" id="origin-note"><svg class="ico ico-s" aria-hidden="true"><use href="#i-info"/></svg><span class="for-trash">프리셋에서 빼도 원본은 남습니다. <span class="pc-only">왼쪽 선택도 함께 해제됩니다.</span><span class="m-only">자료 구성하기의 선택도 함께 해제됩니다.</span></span><span class="for-text">「빼기」로 빼면 <span class="pc-only">왼쪽 선택도 해제됩니다.</span><span class="m-only">자료 구성하기의 선택도 해제됩니다.</span> 원본은 남습니다.</span></p>
+        <div class="notes">
+          <p>손잡이를 드래그하거나 순서를 직접 지정할 수 있습니다.</p>
+          <p>프리셋을 수정해도 이미 보낸 링크는 바뀌지 않습니다.</p>
+        </div>
+
+        <p class="order-error" id="save-alert" role="alert" hidden></p>
+        <button type="button" class="btn btn-line btn-small" id="save-reload" hidden>다시 불러오기</button>
+        <div class="actions">
+          <a href="#/" class="btn btn-line" id="to-list">목록으로</a>
+          <p class="saved" role="status" id="save-status"></p>
+          <button type="button" class="btn btn-primary save" id="save-btn">저장</button>
+        </div>
+        <div class="danger-row only-edit">
+          <button type="button" class="btn btn-danger" id="delete-btn">프리셋 지우기</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // 상한과 막힘 계산은 web/src/features/presets/presets-api.ts(PRESET_LIMITS, addBlockReason)와 같다.
+  var LIMIT_ITEMS = 20, LIMIT_TEXT = 60000;
+  var CANCEL_TEXT = '확정하지 않아 순서를 바꾸지 않았습니다.';
+  var STACK_WIDTH = 440; // 「담긴 자료와 순서」 칸이 이보다 좁으면 두 단 배치
+
+  // ── 검토용 예시(이 파일 안에서 만든 가짜 자료) ──
+  function src(title, sub, kind, len, extra) {
+    var s = { title: title, sub: sub || '', kind: kind, len: len };
+    if (extra) Object.keys(extra).forEach(function (key) { s[key] = extra[key]; });
+    return s;
+  }
+  var BASE_SOURCES = {
+    c1: src('결제 재시도 큐의 중복 처리 수정', 'pay-gateway', 'Catch', 5120),
+    c2: src('정산 배치 실행 시간 단축', 'settlement-batch · 설명 안 씀', 'Catch', 3870, { why: '비공개로 바뀌어 발행할 수 없습니다' }),
+    c3: src('환불 API 응답 형식 통일', 'pay-gateway · 불일치 표시됨', 'Catch', 4380),
+    c4: src('주문 이력 조회 색인 추가', 'order-service', 'Catch', 58200),
+    t1: src('결제 장애 회고 정리', '', '텍스트', 2940),
+    t2: src('자기소개 초안', '', '텍스트', 1210),
+    p1: src('경력기술서_2026.pdf', '', 'PDF', 6410),
+    p2: src('포트폴리오_스캔본.pdf', '', 'PDF', 0, { blocked: '글 추출에 실패해 발행에 넣을 수 없습니다' })
+  };
+  var BASE_GROUPS = [
+    { title: '내 Catch', ids: ['c1', 'c3', 'c4'], filter: true, more: true },
+    { title: '내 텍스트 자료', ids: ['t1', 't2'] },
+    { title: '내 PDF 자료', ids: ['p1', 'p2'] }
+  ];
+  function fullScenario() {
+    var catches = ['결제 재시도 큐의 중복 처리 수정', '환불 API 응답 형식 통일', '주문 상태 전이 검증 추가', '쿠폰 중복 사용 방지', '정산 대사 보고서 자동화',
+      '웹훅 서명 검증 도입', '결제 수단 토큰 만료 처리', '부분 취소 금액 계산 수정', '장바구니 동시 수정 충돌 해결', '배송비 정책 표 분리',
+      '알림 발송 재시도 간격 조정', '관리자 권한 검사 통합', '검색 색인 갱신 지연 개선', '로그 개인정보 가림 처리'];
+    var texts = ['결제 장애 회고 정리', '자기소개 초안', '프로젝트 역할 요약', '기술 선택 이유 메모', '협업 방식 정리'];
+    var pdfs = ['경력기술서_2026.pdf', '수료증_모음.pdf', '추천서_사본.pdf'];
+    var sources = {}, groups = [{ title: '내 Catch', ids: [], filter: true, more: true }, { title: '내 텍스트 자료', ids: [] }, { title: '내 PDF 자료', ids: [] }];
+    var items = [];
+    catches.forEach(function (title, i) { var id = 'fc' + i; sources[id] = src(title, i % 2 ? 'order-service' : 'pay-gateway', 'Catch', 1400 + i * 130); groups[0].ids.push(id); if (i < 12) items.push(id); });
+    texts.forEach(function (title, i) { var id = 'ft' + i; sources[id] = src(title, '', '텍스트', 900 + i * 210); groups[1].ids.push(id); items.push(id); });
+    pdfs.forEach(function (title, i) { var id = 'fp' + i; sources[id] = src(title, '', 'PDF', 2600 + i * 400); groups[2].ids.push(id); items.push(id); });
+    return { sources: sources, groups: groups, items: items };
+  }
+  var full = fullScenario();
+  var SCENARIOS = {
+    edit: { mode: 'edit', name: '결제 도메인 경험 모음', sources: BASE_SOURCES, groups: BASE_GROUPS, items: ['c1', 'c2', 't1', 'p1'],
+      note: '「정산 배치 실행 시간 단축」은 담은 뒤 비공개로 바뀐 경우라 왼쪽 고르기 목록에는 나오지 않고, 빼면 다시 담을 수 없습니다.' },
+    create: { mode: 'create', name: '', sources: BASE_SOURCES, groups: BASE_GROUPS, items: [],
+      note: '만들기 화면입니다. 이름과 목록이 비어 있고 [프리셋 지우기]가 없습니다.' },
+    one: { mode: 'edit', name: '결제 재시도 사례', sources: BASE_SOURCES, groups: BASE_GROUPS, items: ['c1'],
+      note: '항목이 하나면 「순서 직접 지정」이 보이지 않습니다. 둘 이상이 되면 다시 보입니다.' },
+    full: { mode: 'edit', name: '전체 프로젝트 기록', sources: full.sources, groups: full.groups, items: full.items,
+      note: '20개를 담은 상태입니다. 담지 않은 Catch 두 개는 「항목은 20개까지 담을 수 있습니다」로 막힙니다. 하나를 빼면 다시 고를 수 있습니다.' },
+    near: { mode: 'edit', name: '주요 프로젝트 세 개', items: ['n1', 'n2', 'n3'],
+      sources: {
+        n1: src('결제 시스템 전면 개편 기록', 'pay-gateway', 'Catch', 21400),
+        n2: src('주문 서비스 분리 과정', 'order-service', 'Catch', 19800),
+        n3: src('프로젝트 회고 전체본', '', '텍스트', 17600),
+        n4: src('정산 대사 보고서 자동화', 'settlement-batch', 'Catch', 1200),
+        n5: src('웹훅 서명 검증 도입', 'pay-gateway', 'Catch', 1201),
+        n6: src('협업 방식 정리', '', '텍스트', 4300)
+      },
+      groups: [{ title: '내 Catch', ids: ['n1', 'n2', 'n4', 'n5'], filter: true }, { title: '내 텍스트 자료', ids: ['n3', 'n6'] }],
+      note: '담긴 글이 58,800자입니다. 「정산 대사 보고서 자동화」(1,200자)는 담으면 꼭 60,000자가 되어 고를 수 있고, 「웹훅 서명 검증 도입」(1,201자)과 「협업 방식 정리」(4,300자)는 60,000자를 넘어 막힙니다.' },
+    over: { mode: 'edit', name: '전체 프로젝트 기록', items: ['o1', 'o2', 'o3'],
+      sources: {
+        o1: src('결제 시스템 전면 개편 기록', 'pay-gateway', 'Catch', 24180),
+        o2: src('주문 서비스 분리 과정', 'order-service', 'Catch', 21300),
+        o3: src('프로젝트 회고 전체본', '', '텍스트', 18422),
+        o4: src('자기소개 초안', '', '텍스트', 1210)
+      },
+      groups: [{ title: '내 Catch', ids: ['o1', 'o2'], filter: true }, { title: '내 텍스트 자료', ids: ['o3', 'o4'] }],
+      note: '이미 저장된 프리셋의 원본 글이 늘어 63,902자가 된 경우입니다. 「전체 글이 60,000자를 넘어 발행할 수 없습니다.」가 보이고, 하나를 빼면 사라집니다.' },
+    long: { mode: 'edit', name: '이름이 아주 긴 프리셋도 탭 이름으로 쓰이므로 오십 자까지 채워 본 예시입니다 끝', items: ['l1', 'l2', 'l3'],
+      sources: {
+        l1: src('결제 승인 요청이 동시에 두 번 들어왔을 때 같은 주문이 중복 결제되지 않도록 멱등 키 검사와 재시도 큐 처리 순서를 다시 설계한 작업', 'organization-with-a-long-name/payment-gateway-service-backend · 설명 안 씀 · 불일치 표시됨', 'Catch', 5120, { why: '작업 사실과 나의 기여를 먼저 확인해야 발행할 수 있습니다' }),
+        l2: src('2026년_하반기_지원용_경력기술서_최종_수정본_진짜최종_v12_검토의견반영.pdf', '', 'PDF', 6410),
+        l3: src('회고', '', '텍스트', 940),
+        l4: src('PaymentRetryQueueDeduplicationAndIdempotencyKeyValidationRefactoring', 'pay-gateway', 'Catch', 3300)
+      },
+      groups: [{ title: '내 Catch', ids: ['l1', 'l4'], filter: true }, { title: '내 텍스트 자료', ids: ['l3'] }, { title: '내 PDF 자료', ids: ['l2'] }],
+      note: '긴 제목과 긴 보조 정보는 자르지 않고 줄을 바꿔 전부 보입니다. 띄어쓰기가 없는 파일 이름도 칸 안에서 줄이 바뀝니다.' }
+  };
+
+  var scenario = SCENARIOS.edit;
+  var SOURCES = scenario.sources;
+  var state = { items: [], direct: false, draft: null, layout: 'line' };
+  var holdPointer = false, rendering = false;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(text) { return String(text).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function comma(n) { return n.toLocaleString('ko-KR'); }
+  function icon(name, extra) { return '<svg class="ico' + (extra ? ' ' + extra : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
+  function total() { return state.items.reduce(function (sum, id) { return sum + SOURCES[id].len; }, 0); }
+  function confirmMode() { return document.body.dataset.confirm; }
+
+  var editor = $('screen-editor'), picker = $('picker'), list = $('order-list'), wrap = $('order-wrap');
+  var toggle = $('direct-toggle'), tools = $('order-tools'), hint = $('order-hint');
+  var errorBox = $('order-error'), statusBox = $('order-status'), emptyBox = $('items-empty');
+  var nameInput = $('preset-name'), nameField = $('name-field'), nameCount = $('name-count');
+  var saveStatus = $('save-status');
+
+  // ── 검토용 설정 ──
+  document.querySelectorAll('.seg').forEach(function (seg) {
+    var target = seg.dataset.target ? document.querySelector(seg.dataset.target) : document.body;
+    seg.addEventListener('change', function (event) {
+      if (seg.dataset.attr === 'scenario') { setScenario(event.target.value); return; }
+      target.dataset[seg.dataset.attr] = event.target.value;
+      if (seg.dataset.attr === 'confirm') { cancelDraft(false); renderHint(); }
+      if (seg.dataset.attr === 'narrow' || seg.dataset.attr === 'screen') setTimeout(applyLayout, 0);
+    });
+  });
+
+  // ── 왼쪽: 자료 구성하기 ──
+  function buildPicker() {
+    picker.innerHTML = scenario.groups.map(function (group) {
+      var sub = group.title === '내 Catch' ? '공개한 Catch 중에서 선택' : group.title === '내 PDF 자료' ? '글 추출이 완료된 PDF만 고를 수 있습니다.' : '';
+      return '<div class="group"><div class="group-head"><h3>' + group.title + '</h3>'
+        + (group.filter ? '<label class="filter"><input type="checkbox" class="box">작성자 설명을 쓴 Catch만 보기</label>' : '')
+        + '</div>' + (sub ? '<p class="group-sub">' + sub + '</p>' : '') + '<div class="picks">' + group.ids.map(function (id) {
+          var s = SOURCES[id];
+          return '<label class="pick" data-pick="' + id + '"><input type="checkbox" class="box" id="pick-' + id + '" data-id="' + id + '" aria-describedby="why-' + id + '">'
+            + '<span class="pick-text"><span class="pick-title">' + esc(s.title) + '</span>'
+            + (s.sub ? '<span class="pick-sub">' + esc(s.sub) + '</span>' : '')
+            + '<span class="pick-why" id="why-' + id + '" hidden>' + icon('lock', 'ico-s') + '<span></span></span></span></label>';
+        }).join('') + '</div>'
+        + (group.more ? '<p class="more"><button type="button" class="btn btn-line btn-small">더 보기</button></p>' : '')
+        + '</div>';
+    }).join('');
+    picker.scrollTop = 0;
+  }
+  // presets-api.ts의 addBlockReason과 같은 순서: 이미 담김 → 20개 → 60,000자 넘음.
+  function blockReason(id) {
+    var s = SOURCES[id];
+    if (s.blocked) return s.blocked;
+    if (state.items.indexOf(id) >= 0) return '';
+    if (state.items.length >= LIMIT_ITEMS) return '항목은 20개까지 담을 수 있습니다';
+    if (total() + s.len > LIMIT_TEXT) return '전체 글이 60,000자를 넘습니다';
+    return '';
+  }
+  function syncPicker() {
+    picker.querySelectorAll('input[data-id]').forEach(function (box) {
+      var id = box.dataset.id, reason = blockReason(id), why = $('why-' + id);
+      box.checked = state.items.indexOf(id) >= 0;
+      box.disabled = reason !== '';
+      box.closest('.pick').classList.toggle('off', reason !== '');
+      why.hidden = reason === '';
+      why.lastElementChild.textContent = reason;
+    });
+  }
+  picker.addEventListener('change', function (event) {
+    var id = event.target.dataset.id;
+    if (!id) return;
+    cancelDraft(false);
+    clearError();
+    var title = SOURCES[id].title;
+    if (event.target.checked) {
+      state.items.push(id);
+      statusBox.textContent = '‘' + title + '’ 자료를 목록 끝에 담았습니다. ' + state.items.length + '번째입니다.';
+    } else {
+      state.items.splice(state.items.indexOf(id), 1);
+      statusBox.textContent = '‘' + title + '’ 자료를 프리셋에서 뺐습니다. 원본은 남습니다.';
+    }
+    renderOrder();
+    syncPicker();
+  });
+
+  // ── 오른쪽: 담긴 자료와 순서 ──
+  function rowOf(id) { return id === null ? null : list.querySelector('.row[data-id="' + id + '"]'); }
+  // 줄 하나. 넓은 칸은 손잡이·번호·제목·빼기·적용 순서, 좁은 칸은 제목 묶음 다음에 조작 묶음 순서로 문서에 놓는다.
+  // 보이는 순서와 문서 순서가 같아 CSS order나 tabindex로 순서를 바꾸지 않는다.
+  function rowHtml(id, index, count) {
+    var s = SOURCES[id], title = esc(s.title);
+    var grip = '<button type="button" class="grip" tabindex="-1" aria-hidden="true" title="끌어서 순서 바꾸기">' + icon('grip', 'ico-grip') + '</button>';
+    var number = '<span class="num" aria-hidden="true">' + (index + 1) + '</span>'
+      + '<input class="num-in" type="text" inputmode="numeric" autocomplete="off" value="' + (index + 1) + '"'
+      + ' aria-label="' + title + ' 순서, 1에서 ' + count + '까지" aria-describedby="order-hint order-error">';
+    var kindLabel = { Catch: 'Catch', '텍스트': '텍스트 자료', PDF: 'PDF 자료' }[s.kind];
+    var body = '<div class="row-body"><p class="row-title"><span class="kind">' + kindLabel + '</span>' + title + '</p>'
+      + (s.sub ? '<p class="row-sub">' + esc(s.sub) + '</p>' : '')
+      + (s.why ? '<p class="row-why">' + icon('alert', 'ico-s') + '<span>' + esc(s.why) + '</span></p>' : '') + '</div>';
+    var meta = '<span class="row-meta"><span class="len">' + comma(s.len) + '자</span></span>';
+    var remove = '<button type="button" class="btn btn-line btn-small rm" data-tip="프리셋에서 빼기 (원본은 남습니다)" aria-label="' + title + ' 프리셋에서 빼기" aria-describedby="origin-note">'
+      + '<span class="rm-text">빼기</span>' + icon('trash', 'rm-trash') + icon('circle-minus', 'rm-minus') + '</button>';
+    var apply = '<button type="button" class="btn btn-line btn-small apply" aria-label="' + title + ' 순서 적용">' + icon('check') + '적용</button>';
+    var inner = state.layout === 'stack'
+      ? body + '<div class="row-ctl">' + grip + number + meta + remove + apply + '</div>'
+      : grip + number + body + meta + remove + apply;
+    return '<li class="row" data-id="' + id + '">' + inner + '</li>';
+  }
+  function renderOrder() {
+    if (stopDrag) stopDrag();
+    var count = state.items.length;
+    if (count < 2) state.direct = false;
+    rendering = true;
+    list.innerHTML = state.items.map(function (id, index) { return rowHtml(id, index, count); }).join('');
+    rendering = false;
+    list.hidden = count === 0;
+    emptyBox.hidden = count !== 0;
+    tools.hidden = count < 2;
+    list.classList.toggle('stack', state.layout === 'stack');
+    wrap.classList.toggle('direct', state.direct);
+    list.classList.toggle('direct', state.direct);
+    toggle.setAttribute('aria-pressed', String(state.direct));
+    toggle.querySelector('span').textContent = state.direct ? '순서 지정 마치기' : '순서 직접 지정';
+    renderHint();
+    renderCaps();
+  }
+  // 기본 안내는 한 줄과 허용 범위만 보이고, 취소 조건과 저장 설명은 「도움말」에 둔다.
+  function renderHint() {
+    var count = state.items.length, apply = confirmMode() === 'apply';
+    $('direct-guide').hidden = !state.direct;
+    hint.innerHTML = (apply ? '번호를 입력하고 Enter 또는 [적용]을 누르세요.' : '번호를 입력하고 Enter를 누르세요.')
+      + ' <span class="range">입력 범위 1~' + count + '</span>';
+    var lines = apply
+      ? ['같은 줄의 번호 칸·휴지통·[적용] 사이를 오갈 때는 넣은 번호가 그대로 남습니다.',
+         '확정하지 않고 그 밖으로 나가거나 「순서 지정 마치기」를 누르면 넣은 번호를 버리고 순서는 그대로 둡니다.',
+         '[적용]은 이 목록의 순서만 바꿉니다. [저장]을 눌러야 프리셋에 남고, 받는 사람에게 보내는 일은 발행 화면에서 합니다.']
+      : ['Enter를 누르지 않고 칸을 벗어나면 넣은 번호를 버리고 순서는 그대로 둡니다.',
+         '순서를 바꾼 뒤 [저장]을 눌러야 프리셋에 남고, 받는 사람에게 보내는 일은 발행 화면에서 합니다.'];
+    $('order-help').innerHTML = lines.map(function (line) { return '<li>' + line + '</li>'; }).join('');
+  }
+  function renderCaps() {
+    var count = state.items.length, sum = total();
+    $('caps-line').textContent = '항목 ' + comma(count) + '개 / 20개 · ' + comma(sum) + '자 / 60,000자';
+    $('bar-count').style.width = Math.min(100, count / LIMIT_ITEMS * 100) + '%';
+    $('bar-length').style.width = Math.min(100, sum / LIMIT_TEXT * 100) + '%';
+    $('bar-length').classList.toggle('full', sum > LIMIT_TEXT);
+    $('bar-count').classList.toggle('full', count >= LIMIT_ITEMS);
+    $('over-limit').hidden = sum <= LIMIT_TEXT;
+  }
+  function clearError() {
+    errorBox.textContent = '';
+    list.querySelectorAll('.num-in[aria-invalid]').forEach(function (input) { input.removeAttribute('aria-invalid'); });
+  }
+  // 칸 폭이 바뀌어 배치가 달라지면 줄을 그 배치의 문서 순서로 다시 그린다. 초점과 넣던 번호는 남긴다.
+  function applyLayout() {
+    var next = wrap.clientWidth > 0 && wrap.clientWidth <= STACK_WIDTH ? 'stack' : 'line';
+    if (next === state.layout) return;
+    var active = document.activeElement, activeRow = active && active.closest ? active.closest('#order-list .row') : null;
+    var focusId = activeRow ? activeRow.dataset.id : null;
+    var focusKind = !activeRow ? '' : active.classList.contains('num-in') ? '.num-in' : active.classList.contains('apply') ? '.apply' : active.classList.contains('rm') ? '.rm' : '';
+    var draftRow = rowOf(state.draft), draftValue = draftRow ? draftRow.querySelector('.num-in').value : null;
+    var invalid = draftRow ? draftRow.querySelector('.num-in').hasAttribute('aria-invalid') : false;
+    state.layout = next;
+    rendering = true;
+    renderOrder();
+    rendering = true;
+    draftRow = rowOf(state.draft);
+    if (draftRow && draftValue !== null) {
+      draftRow.querySelector('.num-in').value = draftValue;
+      if (invalid) draftRow.querySelector('.num-in').setAttribute('aria-invalid', 'true');
+    }
+    if (focusId && focusKind && rowOf(focusId)) rowOf(focusId).querySelector(focusKind).focus();
+    rendering = false;
+  }
+  if (window.ResizeObserver) new ResizeObserver(applyLayout).observe(wrap);
+  window.addEventListener('resize', applyLayout);
+
+  // 번호 칸에 넣은 글을 자리로 읽는다(web/src/features/publications/reorder.ts의 규칙과 문구). 틀린 값은 고쳐 넣지 않는다.
+  function parseOrder(raw, count) {
+    var text = raw.trim();
+    if (text === '') return { ok: false, message: '순서를 입력해 주세요. 1~' + count + ' 사이의 숫자입니다.' };
+    if (!/^\d+$/.test(text)) return { ok: false, message: '순서는 1~' + count + ' 사이의 정수로 입력해 주세요.' };
+    var value = Number(text);
+    if (value < 1 || value > count) return { ok: false, message: '순서는 1~' + count + ' 사이여야 합니다.' };
+    return { ok: true, index: value - 1 };
+  }
+  // 입력 유지 구역: [적용] 안에서는 같은 줄의 번호 칸·빼기·[적용], Enter로만 안에서는 번호 칸뿐이다.
+  function inZone(element, row) {
+    if (!element || !row || !row.contains(element) || !element.closest) return false;
+    return !!element.closest(confirmMode() === 'apply' ? '.num-in, .rm, .apply' : '.num-in');
+  }
+  function cancelDraft(announce) {
+    if (state.draft === null) return false;
+    var row = rowOf(state.draft);
+    state.draft = null;
+    if (row) row.querySelector('.num-in').value = String(state.items.indexOf(row.dataset.id) + 1);
+    clearError();
+    if (announce) statusBox.textContent = CANCEL_TEXT;
+    return true;
+  }
+  function focusNumber(id) {
+    var row = rowOf(id);
+    if (!row) return;
+    var input = row.querySelector('.num-in');
+    input.focus();
+    input.select();
+  }
+  function commit(id) {
+    var row = rowOf(id), input = row.querySelector('.num-in');
+    var count = state.items.length, title = SOURCES[id].title;
+    var result = parseOrder(input.value, count);
+    if (!result.ok) {
+      state.draft = id;
+      list.querySelectorAll('.num-in[aria-invalid]').forEach(function (other) { other.removeAttribute('aria-invalid'); });
+      input.setAttribute('aria-invalid', 'true');
+      errorBox.textContent = result.message;
+      statusBox.textContent = '';
+      input.focus();
+      input.select();
+      return;
+    }
+    var from = state.items.indexOf(id);
+    state.draft = null;
+    clearError();
+    if (result.index === from) {
+      statusBox.textContent = '‘' + title + '’ 자리: 이미 ' + (from + 1) + '번째라 순서를 바꾸지 않았습니다.';
+      input.value = String(from + 1);
+    } else {
+      state.items.splice(from, 1);
+      state.items.splice(result.index, 0, id);
+      statusBox.textContent = '‘' + title + '’ 자리: ' + (result.index + 1) + '번째로 옮겼습니다.';
+      renderOrder();
+    }
+    focusNumber(id);
+  }
+  function removeItem(id) {
+    var index = state.items.indexOf(id), title = SOURCES[id].title;
+    state.draft = null; // 미확정 번호는 적용하지 않는다.
+    clearError();
+    state.items.splice(index, 1);
+    renderOrder();
+    syncPicker();
+    statusBox.textContent = '‘' + title + '’ 자료를 프리셋에서 뺐습니다. 원본은 남습니다.';
+    var next = state.items[index] || state.items[index - 1];
+    if (next) { rowOf(next).querySelector('.rm').focus(); return; }
+    // 목록이 비면 그 자료의 고르기 체크박스로, 없으면 고를 수 있는 첫 체크박스로 간다.
+    var box = $('pick-' + id);
+    if (!box || box.disabled) box = picker.querySelector('input[data-id]:not(:disabled)');
+    if (box) box.focus();
+  }
+
+
+  // ── 드래그 ──
+  // web/src/features/publications/pick-parts.tsx의 startDrag와 reorder.ts의 계산을 옮겼다. 값(여유 줄 수, 속도)도 같다.
+  var DROP_SLACK_ROWS = 1, SCROLL_BAND_ROWS = 1, SCROLL_ROWS_PER_SECOND = { start: 2, max: 6 };
+  var ORDER_UNCHANGED_TEXT = '순서를 바꾸지 않았습니다.';
+  var scroller = $('order-scroll'), dropMark = $('drop-mark'), stopDrag = null;
+  function clamp(value, low, high) { return Math.max(low, Math.min(Math.max(low, high), value)); }
+  // 테두리에서 줄 하나 높이까지 벗어난 것은 받고, 더 멀면 취소다.
+  function isDropAccepted(pointer, box, rowHeight) {
+    var slack = Math.max(0, rowHeight) * DROP_SLACK_ROWS;
+    return pointer.x >= box.left - slack && pointer.x <= box.right + slack && pointer.y >= box.top - slack && pointer.y <= box.bottom + slack;
+  }
+  // 놓을 자리: 끄는 줄을 뺀 나머지 가운데 몇 번째 앞인가. 포인터가 줄 가운데보다 위면 그 줄 앞이다.
+  function dropSlot(pointerY, others) {
+    for (var i = 0; i < others.length; i++) if (pointerY < others[i].top + others[i].height / 2) return i;
+    return others.length;
+  }
+  function revealScrollTop(view, rowTop, rowHeight) {
+    if (rowTop < view.scrollTop) return Math.max(0, rowTop);
+    if (rowTop + rowHeight > view.scrollTop + view.height) return Math.max(0, rowTop + rowHeight - view.height);
+    return view.scrollTop;
+  }
+  // 자동 스크롤 속도(초당 px): 띠에 들어오면 초당 약 2줄, 테두리에서 최대 약 6줄.
+  function autoScrollSpeed(pointerY, box, rowHeight) {
+    if (!(rowHeight > 0)) return 0;
+    var band = Math.min(rowHeight * SCROLL_BAND_ROWS, Math.max(0, box.bottom - box.top) / 2);
+    if (!(band > 0)) return 0;
+    var slack = rowHeight * DROP_SLACK_ROWS;
+    function speed(depth) {
+      var ratio = Math.min(1, Math.max(0, depth / band));
+      return (SCROLL_ROWS_PER_SECOND.start + (SCROLL_ROWS_PER_SECOND.max - SCROLL_ROWS_PER_SECOND.start) * ratio) * rowHeight;
+    }
+    if (pointerY < box.top + band && pointerY >= box.top - slack) return -speed(box.top + band - pointerY);
+    if (pointerY > box.bottom - band && pointerY <= box.bottom + slack) return speed(pointerY - (box.bottom - band));
+    return 0;
+  }
+  // 목록이 칸 안에서 스크롤되지 않을 때는 화면 위·아래 끝에서 페이지를 스크롤한다.
+  function pageScrollStep(pointerY, box, viewHeight, rowHeight, seconds) {
+    if (!(viewHeight > 0) || !(seconds > 0)) return 0;
+    var step = autoScrollSpeed(pointerY, { top: 0, bottom: viewHeight }, rowHeight) * seconds;
+    if (step < 0) return Math.max(step, Math.min(0, box.top));
+    if (step > 0) return Math.min(step, Math.max(0, box.bottom - viewHeight));
+    return 0;
+  }
+  function startDrag(event, grip) {
+    var row = grip.closest('.row');
+    if (event.button > 0 || !row || stopDrag) return;
+    event.preventDefault();
+    try { grip.setPointerCapture(event.pointerId); } catch (error) { /* 잡을 포인터가 없으면 창의 듣기만으로 따라간다 */ }
+    var id = row.dataset.id, from = state.items.indexOf(id), title = SOURCES[id].title;
+    // 번호를 넣던 중이면 그 번호는 버린다. 드래그 결과를 알릴 때 함께 알린다.
+    var discarded = cancelDraft(false);
+    statusBox.textContent = '';
+    var rowHeight = row.offsetHeight, pointerId = event.pointerId;
+    var startY = event.clientY, startScroll = scroller.scrollTop, startWindowScroll = window.scrollY;
+    var minShift = list.offsetTop - row.offsetTop, maxShift = list.offsetTop + list.offsetHeight - rowHeight - row.offsetTop;
+    var x = event.clientX, y = event.clientY, slot = from, accepted = true, ended = false, lastTick = performance.now();
+    row.dataset.dragging = 'true';
+    var root = document.documentElement;
+    var rootSelect = { plain: root.style.getPropertyValue('user-select'), webkit: root.style.getPropertyValue('-webkit-user-select') };
+    root.style.setProperty('user-select', 'none'); root.style.setProperty('-webkit-user-select', 'none');
+    if (window.getSelection && !(document.activeElement && document.activeElement.classList.contains('num-in'))) window.getSelection().removeAllRanges();
+    function onSelectStart(e) { e.preventDefault(); }
+    document.addEventListener('selectstart', onSelectStart);
+    function others() { return Array.prototype.filter.call(list.children, function (node) { return node !== row; }); }
+    function place() {
+      var box = scroller.getBoundingClientRect();
+      accepted = isDropAccepted({ x: x, y: y }, box, rowHeight);
+      if (accepted) delete scroller.dataset.outside; else scroller.dataset.outside = 'true';
+      // 포인터가 테두리를 넘어도 끄는 줄과 선은 칸의 보이는 범위 안 자리로 센다.
+      var inside = clamp(y, box.top, box.bottom);
+      var rects = others().map(function (node) { return node.getBoundingClientRect(); });
+      slot = dropSlot(inside, rects);
+      // 줄 사이 6px 틈의 가운데에 3px 선 하나를 둔다.
+      var edge = rects.length === 0 ? null : slot < rects.length ? rects[slot].top - 4.5 : rects[rects.length - 1].bottom + 1.5;
+      dropMark.style.display = accepted && slot !== from && edge !== null ? 'block' : 'none';
+      var viewTop = scroller.scrollTop, viewBottom = scroller.scrollTop + scroller.clientHeight;
+      if (edge !== null) dropMark.style.top = clamp(edge - box.top + scroller.scrollTop, viewTop + 1, viewBottom - 4) + 'px';
+      var shift = inside - startY + (scroller.scrollTop - startScroll) + (window.scrollY - startWindowScroll);
+      var low = Math.max(minShift, viewTop - row.offsetTop), high = Math.min(maxShift, viewBottom - rowHeight - row.offsetTop);
+      row.style.transform = 'translateY(' + clamp(shift, low, high) + 'px)';
+    }
+    function tick() {
+      if (ended) return;
+      var now = performance.now();
+      var seconds = Math.min(0.25, (now - lastTick) / 1000);
+      lastTick = now;
+      var box = scroller.getBoundingClientRect();
+      if (isDropAccepted({ x: x, y: y }, box, rowHeight)) {
+        if (scroller.scrollHeight > scroller.clientHeight + 1) {
+          var max = scroller.scrollHeight - scroller.clientHeight;
+          scroller.scrollTop = Math.max(0, Math.min(max, scroller.scrollTop + autoScrollSpeed(y, box, rowHeight) * seconds));
+        } else {
+          var step = pageScrollStep(y, box, window.innerHeight, rowHeight, seconds);
+          if (step !== 0) window.scrollBy({ top: step, behavior: 'instant' });
+        }
+      }
+      place();
+    }
+    var timer = window.setInterval(tick, 16);
+    function cleanup() {
+      ended = true;
+      window.clearInterval(timer);
+      window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel);
+      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('selectstart', onSelectStart);
+      if (rootSelect.plain) root.style.setProperty('user-select', rootSelect.plain); else root.style.removeProperty('user-select');
+      if (rootSelect.webkit) root.style.setProperty('-webkit-user-select', rootSelect.webkit); else root.style.removeProperty('-webkit-user-select');
+      delete row.dataset.dragging; delete scroller.dataset.outside;
+      row.style.transform = ''; dropMark.style.display = 'none';
+      stopDrag = null;
+    }
+    // 드래그가 끝난 뒤 번호 칸에 초점이 남아 있으면 숫자를 전체 선택해, 이어서 친 숫자가 뒤에 붙지 않고 대신하게 한다.
+    function finish(commit, at) {
+      if (ended) return;
+      settle(commit, at);
+      var active = document.activeElement;
+      if (active && active.classList && active.classList.contains('num-in')) active.select();
+    }
+    function settle(commit, at) {
+      if (at) { x = at.clientX; y = at.clientY; place(); }
+      cleanup();
+      clearError();
+      if (commit && accepted && slot !== from && state.items[from] === id) {
+        // 다시 그려도 초점이 있던 자리(같은 항목의 번호 칸·빼기·적용)를 지킨다.
+        var active = document.activeElement, activeRow = active && active.closest ? active.closest('#order-list .row') : null;
+        var focusId = activeRow ? activeRow.dataset.id : null;
+        var focusKind = !activeRow ? '' : active.classList.contains('num-in') ? '.num-in' : active.classList.contains('apply') ? '.apply' : active.classList.contains('rm') ? '.rm' : '';
+        state.items.splice(from, 1);
+        state.items.splice(slot, 0, id);
+        renderOrder();
+        var moved = rowOf(id);
+        scroller.scrollTop = revealScrollTop({ scrollTop: scroller.scrollTop, height: scroller.clientHeight }, moved.offsetTop, moved.offsetHeight);
+        var rect = moved.getBoundingClientRect();
+        var top = revealScrollTop({ scrollTop: window.scrollY, height: window.innerHeight }, rect.top + window.scrollY, rect.height);
+        if (Math.abs(top - window.scrollY) >= 1) window.scrollTo({ top: top, behavior: 'instant' });
+        if (focusId && focusKind && rowOf(focusId)) { rendering = true; rowOf(focusId).querySelector(focusKind).focus({ preventScroll: true }); rendering = false; }
+        statusBox.textContent = '‘' + title + '’ 자리: ' + (slot + 1) + '번째로 옮겼습니다.' + (discarded ? ' 넣던 번호는 적용하지 않았습니다.' : '');
+        return;
+      }
+      // 멀리 벗어나 놓았거나 Esc로 그만두면 순서를 그대로 두고 알린다. 제자리에 놓은 것은 알리지 않는다.
+      if (!commit || !accepted) statusBox.textContent = ORDER_UNCHANGED_TEXT + (discarded ? ' 넣던 번호도 적용하지 않았습니다.' : '');
+      else statusBox.textContent = discarded ? CANCEL_TEXT : '';
+    }
+    // 끌기를 시작한 포인터만 따른다.
+    function onMove(e) { if (e.pointerId !== pointerId) return; x = e.clientX; y = e.clientY; place(); }
+    function onUp(e) { if (e.pointerId === pointerId) finish(true, e); }
+    function onCancel(e) { if (e.pointerId === pointerId) finish(false); }
+    function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); } }
+    window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onCancel);
+    document.addEventListener('keydown', onKey, true);
+    stopDrag = function () { finish(false); };
+  }
+  list.addEventListener('pointerdown', function (event) {
+    var grip = event.target.closest('.grip');
+    if (grip) startDrag(event, grip);
+  });
+
+  list.addEventListener('input', function (event) {
+    if (!event.target.classList.contains('num-in')) return;
+    state.draft = event.target.closest('.row').dataset.id;
+    clearError();
+    statusBox.textContent = '';
+  });
+  list.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' || !event.target.classList.contains('num-in')) return;
+    event.preventDefault();
+    commit(event.target.closest('.row').dataset.id);
+  });
+  list.addEventListener('focusin', function (event) {
+    if (!rendering && event.target.classList.contains('num-in')) event.target.select();
+  });
+  list.addEventListener('focusout', function (event) {
+    if (rendering || state.draft === null) return;
+    var row = rowOf(state.draft);
+    if (!row || !row.contains(event.target)) return;
+    if (holdPointer || inZone(event.relatedTarget, row)) return;
+    cancelDraft(true);
+  });
+  // 마우스·터치로 같은 줄의 단추를 누를 때, 단추가 초점을 받지 않는 브라우저에서도 입력을 남긴다.
+  list.addEventListener('pointerdown', function (event) {
+    if (state.draft !== null && inZone(event.target, rowOf(state.draft))) holdPointer = true;
+  });
+  function releasePointer() {
+    if (!holdPointer) return;
+    setTimeout(function () {
+      holdPointer = false;
+      if (state.draft !== null && !inZone(document.activeElement, rowOf(state.draft))) cancelDraft(true);
+    }, 0);
+  }
+  document.addEventListener('pointerup', releasePointer);
+  document.addEventListener('pointercancel', releasePointer);
+  list.addEventListener('click', function (event) {
+    var row = event.target.closest('.row');
+    if (!row) return;
+    if (event.target.closest('.apply')) commit(row.dataset.id);
+    else if (event.target.closest('.rm')) removeItem(row.dataset.id);
+  });
+  toggle.addEventListener('click', function () {
+    cancelDraft(true); // 미확정 입력은 버리고 알린다.
+    clearError();
+    state.direct = !state.direct;
+    if (state.direct) statusBox.textContent = '';
+    renderOrder();
+    if (state.direct) focusNumber(state.items[0]);
+  });
+
+  // ── 이름 칸 ──
+  function nameLength() { return Array.from(nameInput.value.trim()).length; }
+  function clearNameError() { nameField.classList.remove('bad'); nameInput.removeAttribute('aria-invalid'); }
+  nameInput.addEventListener('input', function () {
+    nameCount.textContent = String(nameLength());
+    clearNameError();
+    saveStatus.textContent = '';
+  });
+  // ── 검토용 예시 상태 ──
+  function setScenario(key) {
+    scenario = SCENARIOS[key];
+    SOURCES = scenario.sources;
+    editor.dataset.mode = scenario.mode;
+    editor.dataset.scenario = key;
+    $('editor-title').textContent = scenario.mode === 'create' ? '프리셋 만들기' : '프리셋 수정';
+    $('demo-note').textContent = '지금 예시: ' + scenario.note + ' 예시 자료는 이 파일 안에서 만든 가짜 자료입니다.';
+    state.items = scenario.items.slice();
+    state.direct = false;
+    state.draft = null;
+    nameInput.value = scenario.name;
+    nameCount.textContent = String(nameLength());
+    clearNameError();
+    errorBox.textContent = '';
+    statusBox.textContent = '';
+    saveStatus.textContent = '';
+    state.layout = wrap.clientWidth > 0 && wrap.clientWidth <= STACK_WIDTH ? 'stack' : 'line';
+    buildPicker();
+    renderOrder();
+    syncPicker();
+    $('order-scroll').scrollTop = 0;
+  }
+
+  // ══════════ 연결용 사본에서 더한 것 ══════════
+  // 프리셋과 자료(텍스트·PDF)를 검토용 보관소(이 브라우저의 localStorage)에 두고 자료 관리·발행 화면(index.html)과 함께 쓴다. 서버는 부르지 않는다.
+  // 저장·지우기, 저장 중 조작 잠금(드래그 포함), 「작성자 설명을 쓴 Catch만 보기」, 목록·편집 화면 이동, 열기·읽기·이어 보기의 상태를 더했다.
+  // 문구와 조건은 web/src/features/presets(preset-editor-screen.tsx, preset-editor-view.tsx, source-picker-view.tsx, presets-list-view.tsx, presets-api.ts)를 따른다.
+  var STORE_KEY = 'catchu-review-store', LEAVE_Q = '저장하지 않은 입력이 있습니다. 이동하시겠습니까?';
+  var SEED = [{"id": "p1", "name": "백엔드 지원용", "base": "edit", "items": [{"id": "k1", "kind": "Catch", "title": "API 오류 응답 규칙과 검사 추가", "sub": "sample/demo-api", "len": 1500}, {"id": "k4", "kind": "Catch", "title": "검색 성능 개선", "sub": "sample/demo-api · 설명 안 씀 · 불일치 표시됨", "len": 3339}, {"id": "mt-t1", "kind": "텍스트", "title": "결제 장애 회고 정리", "sub": "", "len": 217, "ref": "t1"}, {"id": "mt-t2", "kind": "텍스트", "title": "자기소개 초안", "sub": "", "len": 24, "ref": "t2"}, {"id": "mp-p1", "kind": "PDF", "title": "2026년_하반기_지원용_경력기술서_최종_수정본_검토의견반영_v12.pdf", "sub": "", "len": 6411, "ref": "p1"}]}, {"id": "p2", "name": "결제 도메인 경험 모음", "base": "edit", "items": [{"id": "k1", "kind": "Catch", "title": "API 오류 응답 규칙과 검사 추가", "sub": "sample/demo-api", "len": 1500}, {"id": "k3", "kind": "Catch", "title": "인증 예외 처리", "sub": "sample/demo-api · 설명 안 씀", "len": 2726, "why": "비공개로 바뀌어 발행할 수 없습니다"}, {"id": "mt-t1", "kind": "텍스트", "title": "결제 장애 회고 정리", "sub": "", "len": 217, "ref": "t1"}, {"id": "mp-p1", "kind": "PDF", "title": "2026년_하반기_지원용_경력기술서_최종_수정본_검토의견반영_v12.pdf", "sub": "", "len": 6411, "ref": "p1"}]}, {"id": "p3", "name": "전체 프로젝트 기록", "base": "over", "items": [{"id": "o1", "kind": "Catch", "title": "결제 시스템 전면 개편 기록", "sub": "pay-gateway", "len": 24180}, {"id": "o2", "kind": "Catch", "title": "주문 서비스 분리 과정", "sub": "order-service", "len": 21300}, {"id": "o3", "kind": "텍스트", "title": "프로젝트 회고 전체본", "sub": "", "len": 18422}]}, {"id": "p4", "name": "자기소개와 회고", "base": "edit", "items": [{"id": "mt-t2", "kind": "텍스트", "title": "자기소개 초안", "sub": "", "len": 24, "ref": "t2"}, {"id": "mt-t1", "kind": "텍스트", "title": "결제 장애 회고 정리", "sub": "", "len": 217, "ref": "t1"}]}], SEED_MAT = {"texts": [{"id": "t1", "title": "결제 장애 회고 정리", "body": "11월 3일 새벽 결제 승인 지연이 40분 동안 이어졌습니다.\n\n원인은 재시도 큐가 같은 요청을 두 번 처리하면서 승인 서버의 연결 수가 한도에 닿은 것이었습니다. 멱등 키를 큐에 넣기 전에 검사하도록 바꾸고, 재시도 간격을 고정 값에서 점점 늘어나는 값으로 고쳤습니다.\n\n이후 같은 조건의 부하 시험에서 중복 처리는 0건이었고, 승인 서버의 연결 수는 한도의 60% 아래에 머물렀습니다.", "savedAt": "2026-11-24T06:12:00.000Z"}, {"id": "t2", "title": "자기소개 초안", "body": "결제 서버를 4년 동안 만들고 운영했습니다.", "savedAt": "2026-11-21T01:40:00.000Z"}, {"id": "t3", "title": "토스페이먼츠 지원 동기와 입사 후 일 년 동안 해 보고 싶은 일 정리", "body": "지원 동기와 일 년 계획을 정리한 글입니다.", "savedAt": "2026-11-18T11:05:00.000Z"}, {"id": "t4", "title": "기술 선택 이유 메모", "body": "재시도 큐에 지수 간격을 고른 이유를 적었습니다.", "savedAt": "2026-11-12T04:27:00.000Z"}, {"id": "t5", "title": "협업 방식 정리", "body": "코드 리뷰와 장애 회고를 어떻게 했는지 적었습니다.", "savedAt": "2026-11-09T09:51:00.000Z"}], "pdfs": [{"id": "p1", "title": "2026년_하반기_지원용_경력기술서_최종_수정본_검토의견반영_v12.pdf", "size": 1887436, "status": "READY", "pages": 3}, {"id": "p2", "title": "수료증_모음.pdf", "size": 4404019, "status": "PENDING"}, {"id": "p3", "title": "포트폴리오_스캔본.pdf", "size": 19503513, "status": "FAILED", "reason": "비밀번호가 걸린 PDF는 풀어서 올려 주세요"}]};
+  var PDF_PAGE_LEN = 2137, CATCH_PAGE = 3, WAIT = 300;
+  // 필터를 볼 수 있게, 작성자 설명을 쓰지 않은 Catch 하나를 기본 고르기 목록에 둔다.
+  // Catch는 내 자산 화면(index.html#/assets)과 같은 예시를 쓴다. 서비스처럼 공개 설정한 Catch만 고르기 목록에 나온다(publishable=true).
+  var CATCHES = [{"repo": "sample/demo-api", "title": "API 오류 응답 규칙과 검사 추가", "pr": 12, "ev": 3, "vis": "PUBLIC", "desc": true, "id": "k1", "len": 1500, "confirmed": true}, {"repo": "sample/demo-api", "title": "결제 중복 방지", "pr": 14, "ev": 3, "vis": "PUBLIC", "desc": false, "id": "k2", "len": 2113, "confirmed": true}, {"repo": "sample/demo-api", "title": "인증 예외 처리", "pr": 17, "ev": 3, "vis": "PRIVATE", "desc": false, "id": "k3", "len": 2726, "confirmed": false}, {"repo": "sample/demo-api", "title": "검색 성능 개선", "pr": 21, "ev": 3, "vis": "PUBLIC", "desc": false, "mismatch": true, "id": "k4", "len": 3339, "confirmed": true}, {"repo": "sample/demo-api", "title": "조회 조건이 여러 개 겹칠 때 색인을 타지 않던 질의를 나누고 느린 질의 기록을 남기도록 정리", "pr": 24, "ev": 5, "vis": "PRIVATE", "desc": true, "mismatch": true, "id": "k5", "len": 3952, "confirmed": false}, {"repo": "sample/demo-api", "title": "배포 오류 수정", "pr": 27, "ev": 3, "vis": "PRIVATE", "desc": false, "hiddenDemo": true, "id": "k6", "len": 4565, "confirmed": true}, {"repo": "sample/demo-api", "title": "목록의 로딩 상태와 빈 상태 안내 분리", "pr": 30, "ev": 1, "vis": "PUBLIC", "desc": true, "id": "k7", "len": 5178, "confirmed": true}, {"repo": "sample/demo-api", "title": "수집 작업 재시도 간격 조정", "pr": 31, "ev": 2, "vis": "PRIVATE", "desc": false, "id": "k8", "len": 1591, "confirmed": true}, {"repo": "sample/demo-api", "title": "중복 행 제거 검사 추가", "pr": 32, "ev": 3, "vis": "PRIVATE", "desc": false, "id": "k9", "len": 2204, "confirmed": false}, {"repo": "sample/demo-api", "title": "토큰 만료 처리와 재발급 흐름 정리", "pr": 33, "ev": 4, "vis": "PUBLIC", "desc": false, "id": "k10", "len": 2817, "confirmed": true}, {"repo": "sample/demo-api", "title": "로그인 실패 안내 문구 통일", "pr": 34, "ev": 5, "vis": "PRIVATE", "desc": true, "id": "k11", "len": 3430, "confirmed": false}, {"repo": "sample/demo-api", "title": "단추 초점 표시의 색 대비 조정", "pr": 35, "ev": 1, "vis": "PRIVATE", "desc": false, "mismatch": true, "id": "k12", "len": 4043, "confirmed": true}, {"repo": "sample/demo-api", "title": "테스트 자동화", "pr": 36, "ev": 2, "vis": "PUBLIC", "desc": false, "id": "k13", "len": 4656, "confirmed": true}, {"repo": "sample/demo-api", "title": "응답 캐시 만료 규칙 정리", "pr": 37, "ev": 3, "vis": "PRIVATE", "desc": false, "id": "k14", "len": 5269, "confirmed": true}, {"repo": "sample/demo-api", "title": "입력값 검증 오류 문구 통일", "pr": 38, "ev": 4, "vis": "PRIVATE", "desc": true, "id": "k15", "len": 1682, "confirmed": false}, {"repo": "sample/demo-api", "title": "느린 화면의 이미지 지연 로딩", "pr": 39, "ev": 5, "vis": "PUBLIC", "desc": false, "id": "k16", "len": 2295, "confirmed": true}, {"repo": "sample/demo-api", "title": "배치 작업 실패 알림 추가", "pr": 40, "ev": 1, "vis": "PRIVATE", "desc": false, "id": "k17", "len": 2908, "confirmed": false}, {"repo": "sample/demo-api", "title": "권한 검사 누락 보완", "pr": 41, "ev": 2, "vis": "PRIVATE", "desc": false, "id": "k18", "len": 3521, "confirmed": true}, {"repo": "sample/demo-web", "title": "토큰 만료 처리와 재발급 흐름 정리", "pr": 42, "ev": 3, "vis": "PUBLIC", "desc": true, "id": "k19", "len": 58200, "confirmed": true}, {"repo": "sample/demo-web", "title": "로그인 실패 안내 문구 통일", "pr": 43, "ev": 4, "vis": "PRIVATE", "desc": false, "id": "k20", "len": 4747, "confirmed": true}, {"repo": "sample/demo-web", "title": "단추 초점 표시의 색 대비 조정", "pr": 44, "ev": 5, "vis": "PRIVATE", "desc": false, "id": "k21", "len": 5360, "confirmed": false}, {"repo": "sample/demo-web", "title": "테스트 자동화", "pr": 45, "ev": 1, "vis": "PUBLIC", "desc": false, "id": "k22", "len": 1773, "confirmed": true}, {"repo": "sample/demo-web", "title": "응답 캐시 만료 규칙 정리", "pr": 46, "ev": 2, "vis": "PRIVATE", "desc": true, "mismatch": true, "id": "k23", "len": 2386, "confirmed": false}, {"repo": "sample/demo-web", "title": "입력값 검증 오류 문구 통일", "pr": 47, "ev": 3, "vis": "PRIVATE", "desc": false, "id": "k24", "len": 2999, "confirmed": true}, {"repo": "sample/demo-web", "title": "느린 화면의 이미지 지연 로딩", "pr": 48, "ev": 4, "vis": "PUBLIC", "desc": false, "id": "k25", "len": 3612, "confirmed": true}, {"repo": "sample/demo-web", "title": "배치 작업 실패 알림 추가", "pr": 49, "ev": 5, "vis": "PRIVATE", "desc": false, "id": "k26", "len": 4225, "confirmed": true}, {"repo": "sample/demo-web", "title": "권한 검사 누락 보완", "pr": 50, "ev": 1, "vis": "PRIVATE", "desc": true, "id": "k27", "len": 4838, "confirmed": false}, {"repo": "sample/demo-web", "title": "목록의 로딩 상태와 빈 상태 안내 분리", "pr": 51, "ev": 2, "vis": "PUBLIC", "desc": false, "id": "k28", "len": 5451, "confirmed": true}, {"repo": "sample/demo-web", "title": "수집 작업 재시도 간격 조정", "pr": 52, "ev": 3, "vis": "PRIVATE", "desc": false, "id": "k29", "len": 1864, "confirmed": false}, {"repo": "sample/demo-web", "title": "중복 행 제거 검사 추가", "pr": 53, "ev": 4, "vis": "PRIVATE", "desc": false, "id": "k30", "len": 2477, "confirmed": true}, {"repo": "sample/demo-web", "title": "토큰 만료 처리와 재발급 흐름 정리 (후속)", "pr": 54, "ev": 5, "vis": "PUBLIC", "desc": true, "id": "k31", "len": 3090, "confirmed": true}, {"repo": "sample/demo-web", "title": "로그인 실패 안내 문구 통일 (후속)", "pr": 55, "ev": 1, "vis": "PRIVATE", "desc": false, "id": "k32", "len": 3703, "confirmed": true}, {"repo": "sample/demo-web", "title": "단추 초점 표시의 색 대비 조정 (후속)", "pr": 56, "ev": 2, "vis": "PRIVATE", "desc": false, "id": "k33", "len": 4316, "confirmed": false}, {"repo": "sample/demo-web", "title": "테스트 자동화 (후속)", "pr": 57, "ev": 3, "vis": "PUBLIC", "desc": false, "mismatch": true, "id": "k34", "len": 4929, "confirmed": true}, {"repo": "sample/data-service", "title": "테스트 자동화", "pr": 58, "ev": 4, "vis": "PRIVATE", "desc": true, "id": "k35", "len": 5542, "confirmed": false}, {"repo": "sample/data-service", "title": "응답 캐시 만료 규칙 정리", "pr": 59, "ev": 5, "vis": "PRIVATE", "desc": false, "id": "k36", "len": 1955, "confirmed": true}, {"repo": "sample/data-service", "title": "입력값 검증 오류 문구 통일", "pr": 60, "ev": 1, "vis": "PUBLIC", "desc": false, "id": "k37", "len": 2568, "confirmed": true}, {"repo": "sample/data-service", "title": "느린 화면의 이미지 지연 로딩", "pr": 61, "ev": 2, "vis": "PRIVATE", "desc": false, "id": "k38", "len": 3181, "confirmed": true}, {"repo": "sample/data-service", "title": "배치 작업 실패 알림 추가", "pr": 62, "ev": 3, "vis": "PRIVATE", "desc": true, "id": "k39", "len": 3794, "confirmed": false}, {"repo": "sample/data-service", "title": "권한 검사 누락 보완", "pr": 63, "ev": 4, "vis": "PUBLIC", "desc": false, "id": "k40", "len": 4407, "confirmed": true}, {"repo": "sample/data-service", "title": "목록의 로딩 상태와 빈 상태 안내 분리", "pr": 64, "ev": 5, "vis": "PRIVATE", "desc": false, "id": "k41", "len": 5020, "confirmed": false}, {"repo": "sample/data-service", "title": "수집 작업 재시도 간격 조정", "pr": 65, "ev": 1, "vis": "PRIVATE", "desc": false, "id": "k42", "len": 5633, "confirmed": true}, {"repo": "sample/auth-service", "title": "느린 화면의 이미지 지연 로딩", "pr": 66, "ev": 2, "vis": "PUBLIC", "desc": true, "id": "k43", "len": 2046, "confirmed": true}, {"repo": "sample/auth-service", "title": "배치 작업 실패 알림 추가", "pr": 67, "ev": 3, "vis": "PRIVATE", "desc": false, "id": "k44", "len": 2659, "confirmed": true}, {"repo": "sample/auth-service", "title": "권한 검사 누락 보완", "pr": 68, "ev": 4, "vis": "PRIVATE", "desc": false, "mismatch": true, "id": "k45", "len": 3272, "confirmed": false}, {"repo": "sample/auth-service", "title": "목록의 로딩 상태와 빈 상태 안내 분리", "pr": 69, "ev": 5, "vis": "PUBLIC", "desc": false, "id": "k46", "len": 3885, "confirmed": true}, {"repo": "sample/ui-kit", "title": "목록의 로딩 상태와 빈 상태 안내 분리", "pr": 70, "ev": 1, "vis": "PRIVATE", "desc": true, "id": "k47", "len": 4498, "confirmed": false}, {"repo": "sample/ui-kit", "title": "수집 작업 재시도 간격 조정", "pr": 71, "ev": 2, "vis": "PRIVATE", "desc": false, "id": "k48", "len": 5111, "confirmed": true}], CATCH_EDIT = {"k1": {"title": "API 오류 응답 규칙과 검사 추가 (고친 제목)", "mismatch": true}, "k4": {"vis": "PRIVATE"}};
+  // 내 자산의 Catch 상세에서 바꾼 공개 선택·불일치 표시·작성자 설명 유무도 함께 읽는다.
+  function catchesNow(store) { var on = !!store.catchEdit, user = store.catchUser || {}; return CATCHES.map(function (c) { var u = user[c.id] || {}; return Object.assign({}, c, (on && CATCH_EDIT[c.id]) || {}, u.vis ? { vis: u.vis } : {}, u.mismatch !== undefined ? { mismatch: u.mismatch } : {}, u.desc !== undefined ? { desc: u.desc } : {}, u.confirmed !== undefined ? { confirmed: u.confirmed } : {}); }); }
+  function catchSub(c) { return [c.repo, c.desc ? null : '설명 안 씀', c.mismatch ? '불일치 표시됨' : null].filter(Boolean).join(' · '); }
+
+  function readStore() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { /* 못 읽으면 처음 예시 */ }
+    if (!s || s.v !== 1 || !Array.isArray(s.presets)) s = { v: 1, seq: 100, presets: JSON.parse(JSON.stringify(SEED)), pubs: [] };
+    // 자료 관리에서 아직 아무것도 바꾸지 않았으면 처음 예시 자료를 쓴다(자료 관리 화면과 같은 값).
+    if (!s.texts) s.texts = JSON.parse(JSON.stringify(SEED_MAT.texts));
+    if (!s.pdfs) s.pdfs = JSON.parse(JSON.stringify(SEED_MAT.pdfs));
+    return s;
+  }
+  function writeStore(s) { try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) { /* 저장소를 못 쓰면 남지 않는다 */ } }
+  function setting(name) { return document.body.dataset[name] || 'ok'; }
+  // 내 자산의 Catch와 자료 관리의 텍스트·PDF로 고르기 목록을 만든다.
+  function materialBase(store) {
+    var sources = {}, texts = [], pdfs = [], cids = [];
+    // 서비스(owner-catch-store.ts의 publishable 조건): 공개이고, 작업 사실·나의 기여를 확인했고, 원본이 보호되지 않은 Catch만 고르기 목록에 있다. 이미 담긴 뒤 바뀐 것은 담긴 목록에 이유와 함께 남는다(확인 필요 → 보호 → 비공개 순).
+    var prot = store.protect || {}, hasCatch = !(store.assets && store.assets.emptyAccount);   // Catch 보유는 분석 요청 접수 이력과 따로다. 「빈 계정」 예시에서만 고를 Catch가 없다
+    catchesNow(store).forEach(function (c) { var ok = c.vis === 'PUBLIC' && !prot[c.repo] && c.confirmed !== false; sources[c.id] = src(c.title, catchSub(c), 'Catch', c.len, c.confirmed === false ? { why: '작업 사실과 나의 기여를 먼저 확인해야 발행할 수 있습니다' } : prot[c.repo] ? { why: '원본 저장소가 보호되어 발행할 수 없습니다' } : c.vis === 'PUBLIC' ? null : { why: '비공개로 바뀌어 발행할 수 없습니다' }); if (ok && hasCatch) cids.push(c.id); });
+    store.texts.forEach(function (t) { var id = 'mt-' + t.id; sources[id] = src(t.title, '', '텍스트', Array.from(t.body).length, { ref: t.id }); texts.push(id); });
+    store.pdfs.forEach(function (p) {
+      var id = 'mp-' + p.id, extra = { ref: p.id };
+      if (p.status === 'PENDING') { extra.blocked = '글 추출이 끝난 뒤 발행에 넣을 수 있습니다. 목록을 다시 불러오면 상태가 바뀝니다'; extra.why = '글 추출이 끝나지 않아 발행할 수 없습니다'; }
+      else if (p.status === 'FAILED') { extra.blocked = '글 추출에 실패해 발행에 넣을 수 없습니다'; extra.why = '글 추출이 끝나지 않아 발행할 수 없습니다'; }
+      sources[id] = src(p.title, p.status === 'PENDING' ? '글 추출 중' : p.status === 'FAILED' ? '실패' : '', 'PDF', (p.pages || 1) * PDF_PAGE_LEN, extra);
+      pdfs.push(id);
+    });
+    return { sources: sources, groups: [Object.assign({}, BASE_GROUPS[0], { ids: cids }), { title: '내 텍스트 자료', ids: texts }, { title: '내 PDF 자료', ids: pdfs }] };
+  }
+
+  var cur = { id: null, base: 'edit', name: '', saved: '' }, busy = '', filterOn = false, pendingStatus = '';
+  var srcState = 'ready', catchShown = CATCH_PAGE, moreState = '', loadToken = 0;
+  var saveAlert = $('save-alert'), stateBox = $('preset-state'), stateText = $('preset-state-text'), retryBtn = $('preset-retry'), reloadBtn = $('save-reload'), sourcesAlert = $('sources-alert');
+  function snapshot() { return JSON.stringify([nameInput.value.trim(), state.items]); }
+  function dirty() { return document.body.dataset.screen === 'editor' && editor.dataset.missing !== 'true' && snapshot() !== cur.saved; }
+  function itemOf(id) { var s = SOURCES[id], o = { id: id, kind: s.kind, title: s.title, sub: s.sub || '', len: s.len }; if (s.why) o.why = s.why; if (s.blocked) o.blocked = s.blocked; if (s.ref) o.ref = s.ref; return o; }
+  function setStatus(text) { saveStatus.textContent = text || ''; reloadBtn.hidden = true; }
+  function setAlert(text, link) { saveAlert.textContent = text || ''; if (text && link) { var a = document.createElement('a'); a.href = '#/'; a.className = 'btn-link'; a.textContent = '프리셋 목록으로'; saveAlert.appendChild(document.createTextNode(' ')); saveAlert.appendChild(a); } saveAlert.hidden = !text; }
+  function showState(text, role, retry) { editor.dataset.missing = 'true'; stateBox.hidden = false; stateText.textContent = text; stateText.setAttribute('role', role); retryBtn.hidden = !retry; stateText.classList.toggle('p-alert', !!retry); if (retry) { var sp = document.createElement('span'); sp.textContent = text; stateText.textContent = ''; stateText.insertAdjacentHTML('afterbegin', '<svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>'); stateText.appendChild(sp); } }
+  function hideState() { editor.dataset.missing = 'false'; stateBox.hidden = true; }
+
+  // ── 화면 이동: #/ 목록, #/new 만들기, #/edit/<id> 수정 ──
+  var lastHash = location.hash, skipHash = false;
+  function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
+  function openEditor(id, exampleKey) {
+    var store = readStore(), found = null, base = materialBase(store);
+    store.presets.forEach(function (p) { if (p.id === id) found = p; });
+    filterOn = false; catchShown = CATCH_PAGE; moreState = '';
+    if (found) {
+      var baseKey = SCENARIOS[found.base] && found.base !== '__store' ? found.base : 'edit', sources = {}, groups;
+      if (baseKey === 'edit') { sources = base.sources; groups = base.groups; }
+      else { Object.keys(SCENARIOS[baseKey].sources).forEach(function (key) { sources[key] = SCENARIOS[baseKey].sources[key]; }); groups = SCENARIOS[baseKey].groups; }
+      found.items.forEach(function (it) { if (!sources[it.id]) sources[it.id] = src(it.title, it.sub, it.kind, it.len, it.why ? { why: it.why } : it.blocked ? { blocked: it.blocked } : null); });
+      SCENARIOS.__store = { mode: 'edit', name: found.name, sources: sources, groups: groups, items: found.items.map(function (it) { return it.id; }),
+        note: '보관해 둔 프리셋 「' + found.name + '」을 열었습니다. 텍스트·PDF 고르기 목록은 자료 관리 화면의 자료이고, 저장하면 발행 화면의 「프리셋 고르기」에 그대로 나옵니다.' };
+      setScenario('__store');
+      cur = { id: found.id, base: baseKey, name: found.name };
+    } else if (exampleKey) {
+      setScenario(exampleKey);
+      cur = { id: 'ex-' + exampleKey, base: exampleKey, name: SCENARIOS[exampleKey].name };
+    } else {
+      SCENARIOS.create.sources = base.sources; SCENARIOS.create.groups = base.groups;
+      setScenario('create');
+      cur = { id: null, base: 'edit', name: '' };
+    }
+    cur.saved = snapshot();
+    setAlert('');
+    loadSources();
+  }
+  function route() {
+    var parts = location.hash.replace(/^#\/?/, '').split('/'), screen = parts[0] === 'new' || parts[0] === 'edit' ? 'editor' : 'list', token = ++loadToken;
+    lastHash = location.hash;
+    document.body.dataset.screen = screen;
+    var radio = document.querySelector('input[name="screen"][value="' + screen + '"]'); if (radio) radio.checked = true;
+    hideState();
+    if (busy) setBusy('');
+    if (screen === 'list') { renderList(); return; }
+    if (parts[0] === 'new') { openEditor(null); finishOpen(); return; }
+    // 수정 화면은 서비스처럼 「프리셋을 불러오고 있습니다.」를 거친다. 없는 프리셋이면 목록 링크만 남는다.
+    var id = decodeURIComponent(parts[1] || '');
+    $('editor-title').textContent = '프리셋 수정'; editor.dataset.mode = 'edit';
+    showState('프리셋을 불러오고 있습니다.', 'status', false);
+    setTimeout(function () {
+      if (token !== loadToken || setting('presetLoad') === 'hold') return;
+      if (setting('presetLoad') === 'fail') { showState('프리셋을 불러오지 못했습니다.', 'alert', true); return; }
+      var has = readStore().presets.some(function (p) { return p.id === id; });
+      if (has) { hideState(); openEditor(id); }
+      else if (id.indexOf('ex-') === 0 && SCENARIOS[id.slice(3)] && id !== 'ex-create' && id !== 'ex-__store') { hideState(); openEditor(id, id.slice(3)); }
+      else { showState('프리셋을 찾을 수 없습니다.', 'alert', false); return; }
+      finishOpen();
+    }, WAIT);
+  }
+  function finishOpen() {
+    var had = pendingStatus; setStatus(pendingStatus); pendingStatus = '';
+    setTimeout(applyLayout, 0);
+    if (had) $('save-btn').focus();
+  }
+  retryBtn.addEventListener('click', route);
+
+  // ── 목록: 보관소의 프리셋을 그린다. 50개가 차면 [새 프리셋]을 잠그고 안내한다 ──
+  function renderList() {
+    var store = readStore(), rows = document.querySelector('#screen-list .preset-rows'), sources = materialBase(store).sources;
+    rows.innerHTML = store.presets.map(function (p) {
+      // 자료 관리의 자료는 지금의 제목·글자 수·추출 상태로 센다.
+      var items = p.items.map(function (it) { var now = it.ref || it.kind === 'Catch' ? sources[it.id] : null; return now ? { len: now.len, why: now.why, blocked: now.blocked } : it; });
+      var sum = items.reduce(function (a, it) { return a + it.len; }, 0), bad = items.filter(function (it) { return it.why || it.blocked; }).length;
+      return '<li class="preset-row"><div><p class="preset-name">' + esc(p.name) + '</p><p class="preset-sum"><span>항목 ' + comma(p.items.length) + '개 · ' + comma(sum) + '자</span>'
+        + (bad ? '<span class="chip">' + icon('alert') + '발행할 수 없는 자료 ' + bad + '개</span>' : '')
+        + (sum > LIMIT_TEXT ? '<span class="chip">' + icon('alert') + '상한을 넘었습니다</span>' : '') + '</p></div>'
+        + '<a href="#/edit/' + encodeURIComponent(p.id) + '" class="btn btn-line btn-small" aria-label="' + esc(p.name) + ' 수정">수정</a></li>';
+    }).join('');
+    var chosen = document.querySelector('input[name="list"]:checked').value, full = chosen === 'limit' || store.presets.length >= 50;
+    $('screen-list').dataset.list = chosen === 'limit' ? 'ready' : chosen === 'ready' && !store.presets.length ? 'empty' : chosen;
+    $('new-preset').disabled = full;
+    if (full) $('new-preset').setAttribute('aria-describedby', 'preset-full'); else $('new-preset').removeAttribute('aria-describedby');
+    $('preset-full').hidden = !full;
+  }
+  // 목록 [다시 불러오기]: 잠깐 「불러오는 중」을 거쳐 목록을 다시 그린다.
+  $('list-retry').addEventListener('click', function () {
+    $('screen-list').dataset.list = 'loading';
+    setTimeout(function () { var ready = document.querySelector('input[name="list"][value="ready"]'); ready.checked = true; renderList(); $('new-preset').focus(); }, 450);
+  });
+
+  // ── 자료 구성하기: 묶음별 읽는 중·실패, 빈 목록, 「불러온 N개의 Catch」, [더 보기], 필터 ──
+  function groupKind(group) { var title = group.querySelector('h3').textContent; return title === '내 Catch' ? 'catch' : title === '내 PDF 자료' ? 'pdf' : 'text'; }
+  function groupMessage(group) {
+    var box = group.querySelector('.group-msg');
+    if (!box) { box = document.createElement('p'); box.className = 'group-msg'; group.insertBefore(box, group.querySelector('.picks')); }
+    return box;
+  }
+  var LOADING_TEXT = { catch: 'Catch 목록을 불러오고 있습니다.', text: '텍스트 자료 목록을 불러오고 있습니다.', pdf: 'PDF 자료 목록을 불러오고 있습니다.' };
+  function loadSources() {
+    var token = loadToken;
+    srcState = 'loading'; drawSources();
+    setTimeout(function () { if (token !== loadToken) return; srcState = setting('presetSources') === 'fail' ? 'failed' : 'ready'; drawSources(); }, WAIT);
+  }
+  function drawSources() {
+    sourcesAlert.hidden = srcState !== 'failed';
+    picker.querySelectorAll('.group').forEach(function (group) {
+      var kind = groupKind(group), picks = group.querySelector('.picks'), message = groupMessage(group), more = group.querySelector('.more'), count = group.querySelector('.group-count');
+      if (kind === 'catch' && !count) { count = document.createElement('p'); count.className = 'group-count'; count.setAttribute('aria-live', 'polite'); group.insertBefore(count, picks); }
+      message.removeAttribute('role'); message.innerHTML = '';
+      if (srcState !== 'ready') {
+        picks.hidden = true; if (more) more.hidden = true; if (count) count.hidden = true;
+        message.hidden = srcState !== 'loading';
+        if (srcState === 'loading') { message.setAttribute('role', 'status'); message.textContent = LOADING_TEXT[kind]; }
+        return;
+      }
+      picks.hidden = false;
+      if (kind === 'catch') { drawCatch(group); return; }
+      var n = picks.querySelectorAll('.pick').length;
+      message.hidden = n > 0;
+      if (!n) message.innerHTML = kind === 'text' ? '고를 수 있는 텍스트 자료가 없습니다. <a href="index.html#/materials">텍스트 자료</a>에서 만들 수 있습니다.' : '고를 수 있는 PDF 자료가 없습니다. <a href="index.html#/materials">자료 화면</a>의 PDF 자료 탭에서 올릴 수 있습니다.';
+    });
+    renderCaps();
+    // 자료 목록을 읽지 못하면 글자 수를 알 수 없다.
+    if (srcState === 'failed' && state.items.length) $('caps-line').textContent = '항목 ' + comma(state.items.length) + '개 / 20개 · 글자 수를 세지 못했습니다';
+  }
+  // Catch 묶음: 필터를 거친 것 가운데 불러온 만큼만 보인다.
+  function drawCatch(group) {
+    var box = picker.querySelector('.filter input'), picks = group.querySelector('.picks'), message = groupMessage(group), more = group.querySelector('.more'), count = group.querySelector('.group-count'), passed = 0, shown = 0;
+    if (box) box.checked = filterOn;
+    picks.querySelectorAll('.pick').forEach(function (pick) {
+      var out = filterOn && /설명 안 씀/.test(SOURCES[pick.dataset.pick].sub || '');
+      if (!out) passed += 1;
+      pick.hidden = out || passed > catchShown; if (!pick.hidden) shown += 1;
+    });
+    message.hidden = shown > 0;
+    if (!shown) message.textContent = filterOn ? '작성자 설명을 쓴 Catch가 없습니다' : '고를 수 있는 Catch가 없습니다.';
+    if (count) { count.hidden = shown === 0; count.textContent = '불러온 ' + shown + '개의 Catch'; }
+    if (more) {
+      more.hidden = passed <= catchShown;
+      var button = more.querySelector('button'), err = more.querySelector('.more-err');
+      if (!err) { err = document.createElement('span'); err.className = 'more-err'; err.setAttribute('role', 'alert'); more.insertBefore(err, button); }
+      err.textContent = moreState === 'error' ? '다음 목록을 불러오지 못했습니다.' : ''; err.hidden = moreState !== 'error';
+      button.textContent = moreState === 'loading' ? '불러오는 중…' : moreState === 'error' ? '다음 목록 다시 불러오기' : '더 보기';
+      button.disabled = !!busy || moreState === 'loading';
+    }
+  }
+  picker.addEventListener('click', function (event) {
+    var button = event.target.closest('.more button'); if (!button || busy || moreState === 'loading') return;
+    var token = loadToken; moreState = 'loading'; drawSources();
+    setTimeout(function () { if (token !== loadToken) return; if (setting('presetMore') === 'fail') moreState = 'error'; else { moreState = ''; catchShown += CATCH_PAGE; } drawSources(); var b = picker.querySelector('.more button'); if (b && !b.closest('.more').hidden) b.focus(); }, 450);
+  });
+  // 「작성자 설명을 쓴 Catch만 보기」: Catch 목록만 첫 쪽부터 다시 읽는다. 담긴 자료는 그대로다.
+  picker.addEventListener('change', function (event) {
+    if (!event.target.closest('.filter')) return;
+    if (busy || srcState !== 'ready') { event.target.checked = filterOn; return; }
+    filterOn = event.target.checked; catchShown = CATCH_PAGE; moreState = '';
+    var group = event.target.closest('.group'), message = groupMessage(group), token = loadToken;
+    group.querySelector('.picks').hidden = true; if (group.querySelector('.more')) group.querySelector('.more').hidden = true; if (group.querySelector('.group-count')) group.querySelector('.group-count').hidden = true;
+    message.hidden = false; message.setAttribute('role', 'status'); message.textContent = LOADING_TEXT.catch;
+    setTimeout(function () { if (token === loadToken) drawSources(); }, 450);
+  });
+  $('sources-retry').addEventListener('click', function () { if (!busy) loadSources(); });
+
+  // ── 저장 중·지우는 중: 이름, 자료 고르기, 순서(드래그·번호·빼기·적용), [저장], [프리셋 지우기]를 모두 잠근다 ──
+  function setBusy(kind) {
+    busy = kind || '';
+    editor.dataset.busy = busy;
+    if (busy) { if (stopDrag) stopDrag(); editor.querySelectorAll('input, button').forEach(function (el) { el.disabled = true; }); return; }
+    editor.querySelectorAll('input, button').forEach(function (el) { el.disabled = false; });
+    renderOrder(); syncPicker(); drawSources();
+  }
+  // 잠긴 동안에는 손잡이를 눌러도 드래그가 시작되지 않는다.
+  editor.addEventListener('pointerdown', function (event) { if (busy) { event.stopPropagation(); event.preventDefault(); } }, true);
+
+  // ── [저장]: 이름 검사 → 저장 중 → 저장했습니다 / 실패 안내 ──
+  $('save-btn').addEventListener('click', function () {
+    if (busy) return;
+    cancelDraft(false);
+    setAlert('');
+    var length = nameLength();
+    if (length < 1 || length > 50) {
+      nameField.classList.add('bad'); nameInput.setAttribute('aria-invalid', 'true'); setStatus(''); nameInput.focus();
+      return;
+    }
+    setStatus('저장하고 있습니다.');
+    setBusy('saving');
+    setTimeout(function () {
+      var store = readStore(), exists = store.presets.some(function (p) { return p.id === cur.id; }), example = !!cur.id && cur.id.indexOf('ex-') === 0;
+      var isNew = !cur.id || (example && !exists), mode = setting('presetSave'), fail = '', link = false;
+      if (mode === 'fail') fail = '저장하지 못했습니다. 다시 시도해 주세요.';
+      else if (mode === 'notfound' || (cur.id && !example && !exists)) { fail = '담은 자료나 프리셋을 찾을 수 없습니다. 목록을 다시 불러와 주세요.'; link = true; }
+      else if (total() > LIMIT_TEXT) fail = '전체 글이 60,000자를 넘어 저장할 수 없습니다. 자료를 빼 주세요.';
+      else if (isNew && store.presets.length >= 50) fail = '프리셋은 50개까지 만들 수 있습니다.';
+      if (fail) { setBusy(''); setStatus(''); setAlert(fail, link); $('save-btn').focus(); return; }
+      var record = { id: cur.id || 'p' + (++store.seq), name: nameInput.value.trim(), base: cur.base, items: state.items.map(itemOf) };
+      if (isNew) store.presets.unshift(record); else store.presets = store.presets.map(function (p) { return p.id === record.id ? record : p; });
+      writeStore(store);
+      setBusy('');
+      if (!cur.id) {
+        // 새 프리셋의 첫 저장: 수정 화면 주소로 바꾸고, 옮긴 화면에서 「저장했습니다.」를 한 번 보인다.
+        pendingStatus = '저장했습니다.';
+        history.replaceState(null, '', '#/edit/' + encodeURIComponent(record.id));
+        route();
+        return;
+      }
+      cur.name = record.name; cur.saved = snapshot();
+      if (mode === 'reloadfail') { setStatus('저장했습니다. 내용을 다시 불러오지 못했습니다.'); reloadBtn.hidden = false; reloadBtn.focus(); return; }
+      setStatus('저장했습니다.');
+      $('save-btn').focus();
+    }, 800);
+  });
+  reloadBtn.addEventListener('click', function () { pendingStatus = '저장했습니다.'; route(); });
+
+  // ── [프리셋 지우기]: 이름을 밝힌 확인 → 지우는 중 → 목록으로 ──
+  $('delete-btn').addEventListener('click', function () {
+    if (busy || !cur.id) return;
+    if (!window.confirm('‘' + cur.name + '’ 프리셋을 지울까요? 이미 보낸 발행본은 그대로 남습니다.')) return;
+    setAlert(''); setStatus('지우고 있습니다.');
+    setBusy('deleting');
+    setTimeout(function () {
+      if (setting('presetDelete') === 'fail') { setBusy(''); setStatus(''); setAlert('지우지 못했습니다. 다시 시도해 주세요.'); $('delete-btn').focus(); return; }
+      var store = readStore();
+      store.presets = store.presets.filter(function (p) { return p.id !== cur.id; });
+      writeStore(store);
+      setBusy(''); setStatus('');
+      cur.saved = snapshot();
+      history.replaceState(null, '', '#/');
+      route();
+      $('new-preset').focus();
+    }, 700);
+  });
+
+  // ── 이동과 검토용 조작 ──
+  window.__presetLeave = function (question) { if (!dirty() || busy) return true; if (!window.confirm(question || LEAVE_Q)) return false; cur.saved = snapshot(); return true; };
+  window.__presetDirty = function () { return dirty() && !busy; };
+  window.__presetForget = function () { cur.saved = snapshot(); };
+  window.__presetStore = { read: readStore, write: writeStore };
+  document.addEventListener('click', function (event) {
+    var stub = event.target.closest('[data-stub]');
+    if (stub) $('list-stub').textContent = stub.dataset.stub;
+    var link = event.target.closest('a[href]');
+    if (!link || link.closest('#review-tools') || link.target === '_blank') return;
+    if (link.getAttribute('href') === '#') { event.preventDefault(); return; }
+    // 저장하지 않은 입력이 있으면 어느 연결이든 먼저 묻는다.
+    if (!window.__presetLeave()) event.preventDefault();
+  });
+  document.addEventListener('change', function (event) {
+    var input = event.target, hasP2 = readStore().presets.some(function (p) { return p.id === 'p2'; });
+    if (input.name === 'screen') go(input.value === 'list' ? '#/' : hasP2 ? '#/edit/p2' : '#/new');
+    else if (input.name === 'scenario') go(input.value === 'create' ? '#/new' : input.value === 'edit' && hasP2 ? '#/edit/p2' : '#/edit/ex-' + input.value);
+    else if (input.name === 'list') renderList();
+    else if (input.name === 'presetLoad' && document.body.dataset.screen === 'editor' && (editor.dataset.missing === 'true')) route();
+    else if (input.name === 'presetSources' && document.body.dataset.screen === 'editor' && editor.dataset.missing !== 'true') loadSources();
+  });
+  function initReview() {
+    // 뒤로·앞으로 가기: 저장하지 않은 입력이 있으면 묻고, 머무르면 주소를 되돌린다(연결을 눌러 옮길 때는 그 자리에서 이미 물었다).
+    window.addEventListener('hashchange', function () {
+      if (skipHash) { skipHash = false; return; }
+      if (dirty() && !busy && !window.confirm(LEAVE_Q)) { skipHash = true; location.hash = lastHash; return; }
+      route();
+    });
+    // 새로 고침·창 닫기: 브라우저의 기본 나가기 경고를 띄운다.
+    window.addEventListener('beforeunload', function (event) { if (dirty()) { event.preventDefault(); event.returnValue = ''; } });
+    $('new-preset').addEventListener('click', function () { location.hash = '#/new'; });
+    $('reset-store').addEventListener('click', function () { try { localStorage.removeItem(STORE_KEY); } catch (e) { /* 무시 */ } cur.saved = snapshot(); $('list-stub').textContent = ''; go('#/'); });
+    window.addEventListener('storage', function (event) { if (event.key === STORE_KEY && document.body.dataset.screen === 'list') renderList(); });
+    route();
+  }
+
+  setScenario('edit');
+  initReview();
+})();
+</script>
+<script>
+/* 연결용 사본에만 넣은 머리글 프로필 메뉴와 계정 연결. 닫기 규칙은 서비스와 같다([프로필] 다시 누르기·Esc·바깥 누르기).
+   로그인 상태는 index.html과 같은 보관소 값(catchu-review-store의 account.in) 하나만 읽고 쓴다. 값이 없으면 로그인한 것으로 본다(index.html의 기본값). */
+(function () {
+  var KEY = 'catchu-review-store', $ = function (id) { return document.getElementById(id); };
+  var b = $('profile-btn'), m = $('profile-menu'), w = $('profile-wrap'), gate = $('auth-gate'), note = $('auth-note'), timer = null;
+  function set(open) { m.hidden = !open; b.setAttribute('aria-expanded', open); }
+  b.addEventListener('click', function () { set(m.hidden); });
+  document.addEventListener('pointerdown', function (e) { if (!m.hidden && !w.contains(e.target)) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || m.hidden) return; if (e.target.closest && e.target.closest('dialog')) return; set(false); b.focus(); });
+  $('profile-view').addEventListener('click', function () { set(false); });
+
+  function signedIn() { try { var s = JSON.parse(localStorage.getItem(KEY)); return !(s && s.account && s.account.in === false); } catch (e) { return true; } }
+  /* 검토용 계정 구분(개선안): 이 탭이 처음 본 모의 회원 식별값(uid)·로그인 표식(mark)과 지금 보관소 값을 견준다. 값이 없는 옛 보관소는 index.html의 기본값(u1, m0)으로 본다. */
+  function acc() { try { var s = JSON.parse(localStorage.getItem(KEY)), a = (s && s.account) || {}; return { uid: a.uid === undefined ? 'u1' : a.uid, mark: a.mark === undefined ? 'm0' : a.mark }; } catch (e) { return { uid: my.uid, mark: my.mark }; } }
+  var my = { uid: 'u1', mark: 'm0' }, lock = null, noteText = $('auth-note-text'), NOTE_OUT = noteText.innerHTML; my = acc();
+  var NOTE_UNKNOWN = '<strong>로그인 상태를 확인할 수 없습니다. 다시 로그인해 주세요.</strong> 로그인한 계정을 확인하기 전에는 저장하지 않습니다. 로그인 화면으로 가면 저장하지 않은 입력이 사라집니다.';
+  try { if (sessionStorage.getItem('catchu-review-switched') === '1') { sessionStorage.removeItem('catchu-review-switched'); $('switch-note').hidden = false; } } catch (e) { /* 무시 */ }
+  /* 다른 계정으로 바뀜: 이전 계정에서 입력하던 내용을 버리고 화면을 새로 연다. */
+  function switched() { if (window.__presetForget) window.__presetForget(); try { sessionStorage.setItem('catchu-review-switched', '1'); } catch (e) { /* 무시 */ } document.body.dataset.auth = 'out'; location.replace('preset.html#/'); location.reload(); }
+  // 로그인 뒤 돌아올 주소: 서비스 경로 모양(/presets, /presets/new, /presets/<id>)으로만 만든다. 바깥 주소는 들어갈 수 없다.
+  function nextPath() { var q = location.hash.replace(/^#\/?/, '').split('?')[0].split('/'); if (q[0] === 'new') return '/presets/new'; if (q[0] === 'edit' && /^[A-Za-z0-9_-]+$/.test(q[1] || '')) return '/presets/' + q[1]; return '/presets'; }
+  function loginUrl() { return 'index.html#/login?' + (lock === 'unknown' ? 'relogin=1&' : '') + 'next=' + encodeURIComponent(nextPath()); }
+  function dirtyNow() { return !!(window.__presetDirty && window.__presetDirty()); }
+  // 로그인 상태를 다시 본다. 로그아웃 상태면: 저장하지 않은 입력이 있으면 화면을 그대로 두고 알리고, 없으면 화면을 가리고 로그인으로 보낸다.
+  function check() {
+    if (signedIn()) {
+      var a = acc();
+      if (a.mark !== my.mark) {
+        if (a.uid && my.uid && a.uid === my.uid) { my.mark = a.mark; lock = null; }   /* 같은 계정: 입력을 그대로 두고 저장을 다시 받는다 */
+        else if (a.uid && my.uid) { switched(); return false; }
+        else lock = 'unknown';   /* 확인 불가: 로그인 여부만으로 저장을 다시 받지 않는다 */
+      }
+      clearTimeout(timer); timer = null; delete document.body.dataset.auth; gate.hidden = true;
+      if (lock === 'unknown') { $('switch-note').hidden = true; noteText.innerHTML = NOTE_UNKNOWN; note.hidden = false; return false; }
+      note.hidden = true; return true;
+    }
+    noteText.innerHTML = NOTE_OUT;
+    if (dirtyNow()) { clearTimeout(timer); timer = null; delete document.body.dataset.auth; gate.hidden = true; note.hidden = false; return false; }
+    note.hidden = true; document.body.dataset.auth = 'out'; gate.hidden = false;
+    if (!timer) timer = setTimeout(function () { timer = null; if (signedIn()) check(); else location.replace(loginUrl()); }, 700);
+    return false;
+  }
+  $('auth-relogin').addEventListener('click', function () {
+    if (check()) return;
+    if (window.__presetLeave && !window.__presetLeave('저장하지 않은 입력이 사라집니다. 로그인 화면으로 이동하시겠습니까?')) return;
+    location.replace(loginUrl());
+  });
+  // 로그아웃 상태에서는 저장·지우기를 보내지 않는다(입력은 그대로 둔다).
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('#save-btn, #delete-btn'); if (!t) return; if (check()) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (document.body.dataset.auth !== 'out') { note.hidden = false; $('auth-relogin').focus(); }
+  }, true);
+  // [로그아웃]: index.html의 acLogout과 같은 규칙. 처리 중에는 [프로필]을 「로그아웃하는 중」으로 잠그고 겹친 요청을 받지 않는다.
+  // 결과는 검토 설정 「계정 · 로그아웃」(성공·실패·완료됐는지 확인할 수 없음)을 따른다. 실패와 결과 불명은 로그인 상태를 바꾸지 않고 머리글 아래에 안내와 [다시 시도]를 둔다.
+  // 성공했을 때만 로그인 값을 끄고(자료·프리셋·발행본은 지우지 않는다) 소개 화면으로 간다. 저장하지 않은 입력도 그때 버린다.
+  var out = null, outNote = $('logout-note');
+  function doLogout() {
+    if (out && out.busy) return; out = { busy: true }; outNote.hidden = true;
+    document.body.dataset.logoutRuns = String((+document.body.dataset.logoutRuns || 0) + 1);
+    b.textContent = '로그아웃하는 중'; b.disabled = true;
+    setTimeout(function () {
+      b.textContent = '프로필'; b.disabled = false; out = null;
+      var r = (document.querySelector('input[name="acLogout"]:checked') || {}).value;
+      if (r === 'fail' || r === 'unknown') {
+        $('logout-note-text').textContent = r === 'fail' ? '로그아웃하지 못했습니다. 다시 시도해 주세요.' : '로그아웃이 완료됐는지 확인하지 못했습니다. 다시 시도해 주세요.';
+        outNote.hidden = false; $('logout-retry').focus(); return;
+      }
+      if (window.__presetForget) window.__presetForget();
+      var st = window.__presetStore.read(), acc = st.account || {}, next = {}; for (var k in acc) next[k] = acc[k]; next.in = false; st.account = next; window.__presetStore.write(st);
+      location.replace('intro.html');
+    }, 500);
+  }
+  $('profile-logout').addEventListener('click', function () {
+    set(false); b.focus(); if (out && out.busy) return;
+    if (dirtyNow() && !window.confirm('저장하지 않은 입력이 사라집니다.\n\n로그아웃하시겠습니까?')) return;   // 취소하면 요청을 보내지 않는다
+    doLogout();
+  });
+  $('logout-retry').addEventListener('click', doLogout);
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) check(); });
+  window.addEventListener('focus', check); window.addEventListener('pageshow', check); window.addEventListener('hashchange', function () { $('switch-note').hidden = true; check(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  check();
+})();
+</script>
+
+<script>
+/* 모바일 배치 시안(검토용): 760px 미만에서 기존 설정 「한 칸 배치」와 「Enter 또는 [적용]」을 쓰게 하고, [담긴 자료 보기]를 잇는다.
+   760px 이상으로 돌아가면 원래 설정값으로 되돌린다. 자료·저장 동작은 건드리지 않는다. */
+(function () {
+  var mq = window.matchMedia('(max-width: 759.98px)'), b = document.body, keep = null;
+  function apply() {
+    if (mq.matches) { if (!keep) keep = { n: b.dataset.narrow, c: b.dataset.confirm }; b.dataset.narrow = 'proposal'; b.dataset.confirm = 'apply'; b.dataset.mobile = 'on'; }
+    else { if (keep) { b.dataset.narrow = keep.n; b.dataset.confirm = keep.c; keep = null; } delete b.dataset.mobile; }
+    /* 저장 줄의 문서 순서: 좁으면 안내 → [저장] → [목록으로], 넓으면 기존 [목록으로] → 안내 → [저장]. 같은 요소를 옮길 뿐이다. */
+    var sv = document.getElementById('save-btn'), tl = document.getElementById('to-list'), st = document.getElementById('save-status'), box = sv && sv.parentNode;
+    if (box && tl && st) (mq.matches ? [st, sv, tl] : [tl, st, sv]).forEach(function (e) { box.appendChild(e); });
+    /* 머리글의 문서 순서: 좁으면 로고 → [프로필] → 메뉴, 넓으면 기존 로고 → 메뉴 → [프로필] */
+    var nav = document.querySelector('.site-header .nav'), prof = document.getElementById('profile-wrap');
+    if (nav && prof && nav.parentNode === prof.parentNode) nav.parentNode.insertBefore(prof, mq.matches ? nav : nav.nextSibling);
+  }
+  apply(); mq.addEventListener('change', apply);
+  var caps = document.getElementById('caps-line'), out = document.getElementById('m-jump-count'), btn = document.getElementById('m-jump-btn'), h = document.getElementById('items-title');
+  function sync() { if (caps && out) out.textContent = '담긴 자료 · ' + caps.textContent.trim(); }
+  if (caps) { new MutationObserver(sync).observe(caps, { childList: true, characterData: true, subtree: true }); sync(); }
+  if (btn && h) btn.addEventListener('click', function () { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ block: 'start', behavior: 'instant' }); h.focus({ preventScroll: true }); });
+})();
+</script>
+</body>
+</html>
