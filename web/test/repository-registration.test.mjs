@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createRepositoryApi, readAnalysis } from '../src/features/repository-management/repository-api.ts';
-import { createRepositoryRegistrationStore, REGISTRATION_ERRORS } from '../src/features/repository-management/repository-registration-store.ts';
+import { createRepositoryRegistrationStore, REGISTERED_MESSAGE, REGISTRATION_ERRORS } from '../src/features/repository-management/repository-registration-store.ts';
 import { statusDetails } from '../src/features/repository-management/repository-status.ts';
 import { createAnalysisRequestStore, TEXT } from '../src/features/analysis-request/analysis-request-store.ts';
 import './u7-repository-views.mjs';
@@ -23,29 +23,24 @@ test('C6-1 등록은 주소 하나만 회원 API에 보내고 등록 참조가 �
   }
 });
 
-test('C6-2 등록 뒤 목록/현재 고지를 읽고 선택하지만 새 동의 전에는 분석을 보내지 않는다', async () => {
-  const posts = [];
-  const requests = createAnalysisRequestStore({ repositories: async () => ({ kind: 'success', data: [repository] }), requests: {
-    notice: async () => ({ kind: 'success', data: { noticeRevision: 'notice-1', text: '합성 현재 안내' } }),
-    create: async (...args) => { posts.push(args); return { kind: 'success', status: 202, data: summary({ lifecycle: 'ACTIVE', processing: 'QUEUED', application: 'NOT_READY' }) }; },
-  } });
-  const registration = createRepositoryRegistrationStore(async () => success, async id => { await requests.load(); requests.select(id); });
+test('C6-2 등록 성공은 등록 알림만 한 번 부르고, 등록만으로 분석하지 않는다고 안내한다(#665)', async () => {
+  const urls = [], notified = [];
+  const registration = createRepositoryRegistrationStore(async url => { urls.push(url); return success; }, id => { notified.push(id); });
   registration.change('  ' + repository.url + '  ');
   await registration.submit();
+  assert.deepEqual(urls, [repository.url], '앞뒤 공백을 뺀 주소 하나만 보낸다');
   assert.equal(registration.getSnapshot().phase, 'registered');
-  assert.match(registration.getSnapshot().message, /새로 동의/);
-  assert.equal(posts.length, 0);
-  await requests.submit();
-  assert.equal(posts.length, 1);
-  assert.equal(posts[0][0].consent.accepted, true);
-  assert.equal(posts[0][0].consent.noticeRevision, 'notice-1');
-  requests.dispose(); registration.dispose();
+  assert.deepEqual(notified, ['123'], '목록·이름 다시 읽기 알림은 한 번');
+  assert.equal(registration.getSnapshot().message, REGISTERED_MESSAGE);
+  assert.match(REGISTERED_MESSAGE, /등록만으로는 분석을 시작하지 않습니다/);
+  assert.doesNotMatch(REGISTERED_MESSAGE, /아래/, '없어진 「아래 분석 안내」를 가리키지 않는다');
+  registration.dispose();
 });
 
 test('C6-3 URL·비공개·지원 불가·확인 불가와 연결 오류는 각각 안내하며 입력을 보존한다', async () => {
   const messages = new Set();
   for (const code of Object.keys(REGISTRATION_ERRORS)) {
-    const store = createRepositoryRegistrationStore(async () => ({ kind: 'api-error', status: 403, code }), async () => assert.fail('거부 뒤 선택 금지'));
+    const store = createRepositoryRegistrationStore(async () => ({ kind: 'api-error', status: 403, code }), () => assert.fail('거부 뒤 등록 알림 금지'));
     store.change(repository.url); await store.submit();
     assert.equal(store.getSnapshot().url, repository.url);
     assert.equal(store.getSnapshot().failed, true);
@@ -66,7 +61,7 @@ test('C6-4 NONE·UNKNOWN·FOUND와 수집 한계를 구별하고 잘못된 관�
 
 test('C6-5 등록 응답 불명·예외는 분석 접수로 바뀌지 않으며 같은 주소 재등록을 안내한다', async () => {
   for (const register of [async () => ({ kind: 'lookup-failed' }), async () => { throw new Error('network'); }]) {
-    const store = createRepositoryRegistrationStore(register, async () => assert.fail('불명 응답 뒤 선택 금지'));
+    const store = createRepositoryRegistrationStore(register, () => assert.fail('불명 응답 뒤 등록 알림 금지'));
     store.change(repository.url); await store.submit();
     assert.equal(store.getSnapshot().phase, 'editing');
     assert.match(store.getSnapshot().message, /같은 주소/);
@@ -74,14 +69,14 @@ test('C6-5 등록 응답 불명·예외는 분석 접수로 바뀌지 않으며 
 });
 
 test('C6-6 중복 클릭은 한 번만 전송하고 입력 변경과 취소 뒤 늦은 응답을 차단한다', async () => {
-  const waiting = deferred(); let calls = 0, selections = 0, signal;
-  const store = createRepositoryRegistrationStore(async (_url, s) => { calls++; signal = s; return waiting.promise; }, async () => { selections++; });
+  const waiting = deferred(); let calls = 0, registered = 0, signal;
+  const store = createRepositoryRegistrationStore(async (_url, s) => { calls++; signal = s; return waiting.promise; }, () => { registered++; });
   let notifications = 0; const unsubscribe = store.subscribe(() => { notifications++; });
   await store.submit(); assert.equal(calls, 0);
   store.change(repository.url); const task = store.submit(); await store.submit(); store.change('https://github.com/other/repo');
   assert.equal(calls, 1); assert.equal(store.getSnapshot().url, repository.url);
   unsubscribe(); store.dispose(); waiting.resolve(success); await task;
-  assert.equal(signal.aborted, true); assert.equal(selections, 0); assert.equal(notifications, 2);
+  assert.equal(signal.aborted, true); assert.equal(registered, 0); assert.equal(notifications, 2);
 });
 
 test('C6-7 하루 제한은 KST 다음 날 안내이며 남은 횟수나 자동 재전송을 표시하지 않는다', async () => {
@@ -107,14 +102,14 @@ test('C6-8 새 회원의 등록 객체는 이전 요청을 재사용하지 않�
   assert.equal(next.getSnapshot().url, ''); assert.equal(next.getSnapshot().message, null);
 });
 
-test('주소 초안은 모달 cancel에서 남고 dispose에서 버리며 주소 수정은 이전 선택을 무효화한다', async () => {
-  let selected = '123';
+test('주소 초안은 등록 취소(연동 끊김)에서 남고 dispose에서 버리며, 취소 뒤 늦은 응답은 등록을 알리지 않는다', async () => {
+  const notified = [];
   const waiting = deferred();
-  const store = createRepositoryRegistrationStore(async () => waiting.promise, async () => { selected = 'late'; }, () => { selected = null; });
-  store.change(repository.url); assert.equal(selected, null);
+  const store = createRepositoryRegistrationStore(async () => waiting.promise, id => { notified.push(id); });
+  store.change(repository.url);
   const task = store.submit(); store.cancel();
   assert.equal(store.getSnapshot().url, repository.url);
   assert.equal(store.getSnapshot().phase, 'editing');
-  waiting.resolve(success); await task; assert.equal(selected, null);
+  waiting.resolve(success); await task; assert.deepEqual(notified, []);
   store.dispose(); assert.equal(store.getSnapshot().url, '');
 });

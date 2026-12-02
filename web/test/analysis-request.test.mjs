@@ -231,9 +231,9 @@ test('응답 불명 뒤 재전송이 202면(앞선 시도가 저장되지 않았
   assert.doesNotMatch(TEXT.resentExisting, /앞서 보낸|이전 시도/);
 });
 
-test('접수·거부 안내는 「연결된 저장소」의 조회 결과를 단정하지 않는다(그 조회는 따로 실패할 수 있다)', () => {
+test('접수·거부 안내는 「등록된 저장소」의 조회 결과를 단정하지 않는다(그 조회는 따로 실패할 수 있다)', () => {
   for (const [name, text] of Object.entries(TEXT)) {
-    assert.doesNotMatch(text, /연결된 저장소」에서 확인할 수 있습니다/, name);
+    assert.doesNotMatch(text, /등록된 저장소」에서 확인할 수 있습니다/, name);
   }
 });
 

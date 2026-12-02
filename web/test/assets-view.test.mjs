@@ -206,7 +206,7 @@ test("AC4.1.3 「씀」인데 서버가 빈 목록을 주면 그 조건의 안�
   const empty = listMarkup({ dataMode: "api", items: [], authorDescription: "written" });
   assert.ok(empty.includes("<h3>작성자 설명을 쓴 Catch가 없습니다</h3>"));
   assert.ok(empty.includes("작성자 설명을 전체로 바꾸면 다른 Catch를 볼 수 있습니다."));
-  assert.doesNotMatch(empty, /아직 표시할 Catch가 없습니다|저장소 연결과 분석 상태|개의 Catch</);
+  assert.doesNotMatch(empty, /아직 표시할 Catch가 없습니다|저장소 등록과 분석 상태|개의 Catch</);
   const inRepository = listMarkup({ dataMode: "api", items: [], authorDescription: "written", repositoryId: "demo-api" });
   assert.ok(inRepository.includes("<h3>이 저장소에 작성자 설명을 쓴 Catch가 없습니다</h3>"));
   // 공개 상태 칸이 함께 켜져 있어도 서버 빈 목록이면 작성자 설명 안내가 먼저다.
@@ -219,8 +219,30 @@ test("「안 씀」 빈 결과는 같은 꼴의 안내이고, 걸러 보기가 �
   assert.ok(unwritten.includes("작성자 설명을 전체로 바꾸면 다른 Catch를 볼 수 있습니다."));
   const allEmpty = listMarkup({ dataMode: "api", items: [], authorDescription: "all" });
   assert.ok(allEmpty.includes("<h3>아직 표시할 Catch가 없습니다</h3>"));
+  // #665: 위쪽 영역 이름이 「저장소 관리」로 바뀌어 빈 목록 안내도 그 이름을 가리킨다.
+  assert.ok(allEmpty.includes("저장소 등록과 분석 상태는 위쪽 저장소 관리에서 확인할 수 있습니다."));
   const privateOnly = previewCatches.filter((item) => item.visibility === "PRIVATE");
   assert.ok(listMarkup({ dataMode: "api", items: privateOnly, authorDescription: "unwritten", visibility: "PUBLIC" }).includes("<h3>공개 설정한 Catch가 없습니다</h3>"));
+});
+
+// #665: 저장소 관리의 [Catch 보기]는 저장소 필터를 건 뒤 이 id(repository-management.tsx의 CATCH_LIST_TITLE_ID)로 초점을 옮긴다.
+// id가 바뀌면 화면은 그대로이고 초점만 목록으로 가지 않으므로, 목록을 다시 읽는 중·실패·빈 목록에서도 이 id의 제목이 하나인지 본다.
+// id를 바꿀 때는 저장소 관리 쪽 상수와 repository-management-tabs.test.mjs도 함께 고친다.
+test("#665 내 Catch 목록 제목은 목록 상태와 관계없이 id catch-list-title인 h2 하나다(저장소 관리 [Catch 보기]가 이 id로 초점을 옮긴다)", () => {
+  for (const [name, props] of [
+    ["불러오는 중", { listState: "loading", items: [] }],
+    ["불러오기 실패", { listState: "error", items: [] }],
+    ["전체 목록", {}],
+    ["저장소를 고른 목록", { repositoryId: "demo-api" }],
+    ["저장소를 고른 빈 목록", { repositoryId: "demo-api", items: [] }],
+  ]) {
+    const html = renderToStaticMarkup(createElement(AssetsView, {
+      dataMode: "api", items: previewCatches, repositories: previewRepositories, repositoryId: "", visibility: "",
+      listState: "ready", detailState: "ready", selectedId: null, repositoryManagement: null, ...props,
+    }));
+    const titles = [...html.matchAll(/<(\w+)[^>]*\sid="catch-list-title"[^>]*>([^<]*)</g)].map((match) => [match[1], match[2]]);
+    assert.deepEqual(titles, [["h2", "내 Catch"]], name);
+  }
 });
 
 test("AC4.1.5 걸러 본 목록의 카드에는 설명 여부 표시·추천·순위가 없다", () => {

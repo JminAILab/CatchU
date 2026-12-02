@@ -4,8 +4,8 @@ import type { AnalysisSummary, AnalyzableRepository, Lookup } from "../repositor
 import type { AnalysisCreateBody, AnalysisNotice, AnalysisRequestApi, CreateOutcome, Result } from "./analysis-request-api.ts";
 
 /**
- * 저장소 연결 관리 모달의 분석 요청 상태(#154). 아래쪽 「연결할 수 있는 저장소」의 선택·고지·동의·첫 요청과,
- * 위쪽 「연결된 저장소」의 허용된 실패 재요청을 같은 상태 객체가 맡는다(한 번에 하나의 요청만 보내고 키·본문을 한 곳에서 붙잡는다).
+ * 저장소 관리 동의 모달의 분석 요청 상태(#154·#665). 「등록된 저장소」 행의 [분석 요청]이 여는 대상 확인·고지·동의·첫 요청과,
+ * [다시 분석]이 여는 허용된 실패 재요청을 같은 상태 객체가 맡는다(한 번에 하나의 요청만 보내고 키·본문을 한 곳에서 붙잡는다).
  * 화면 표시와 분리해 중복 제출·늦은 응답·응답 불명을 한 곳에서 다룬다.
  *
  * - 접수 허용은 서버가 판정한다. 화면은 서버가 준 선정 목록과 현재 고지만 따른다.
@@ -34,7 +34,7 @@ export type RequestSnapshot = {
   message: Message | null;
 };
 
-/** 재요청 대상. 「연결된 저장소」의 저장소별 최신 요청이며, retryAllowed는 서버 이력의 retry.allowed 그대로다. */
+/** 재요청 대상. 「등록된 저장소」의 저장소별 최신 요청이며, retryAllowed는 서버 이력의 retry.allowed 그대로다. */
 export type RetryTarget = Pick<AnalysisSummary, "requestId" | "repositoryId" | "retryAllowed">;
 
 const INITIAL: RequestSnapshot = {
@@ -48,7 +48,7 @@ const INITIAL: RequestSnapshot = {
   message: null,
 };
 
-// 접수 안내는 상태 조회 결과와 따로 보인다. 「연결된 저장소」 조회가 실패할 수 있으므로 그곳에서 확인할 수 있다고 단정하지 않는다.
+// 접수 안내는 상태 조회 결과와 따로 보인다. 「등록된 저장소」 조회가 실패할 수 있으므로 그곳에서 확인할 수 있다고 단정하지 않는다.
 export const TEXT = {
   accepted: "분석 요청을 접수했습니다. 분석이 끝난 것은 아닙니다.",
   retryAccepted: "다시 요청을 접수했습니다. 분석이 끝난 것은 아닙니다.",
@@ -72,20 +72,20 @@ export const TEXT = {
   unknownAuth: "앞서 보낸 요청이 접수됐는지 아직 확인하지 못했습니다. 로그인이 필요해 이번 요청은 처리되지 않았습니다.",
   inProgress: "다른 저장소의 분석이 진행 중이라 이번 요청은 접수되지 않았습니다. 진행 중인 분석이 끝난 뒤 다시 요청해 주세요.",
   // 아래 세 안내는 다시 읽기를 시작한 시점에 보인다. 다시 읽기가 끝났다고 단정하지 않는다(실패하면 각 영역에 조회 실패가 따로 보인다).
-  consent: "분석 안내나 허용 범위가 바뀌어 이번 요청은 접수되지 않았습니다. 최신 안내와 저장소 목록을 확인한 뒤 다시 동의해 주세요.",
+  consent: "분석 안내나 허용 범위가 바뀌어 이번 요청은 접수되지 않았습니다. 최신 안내를 확인한 뒤 다시 동의해 주세요.",
   github: "GitHub 연동을 다시 확인해야 분석을 요청할 수 있습니다. 이번 요청은 접수되지 않았습니다.",
-  notAllowed: "선택한 저장소는 지금 분석을 요청할 수 없습니다. 이번 요청은 접수되지 않았습니다. 저장소 목록을 확인한 뒤 다시 선택해 주세요.",
+  notAllowed: "이 저장소는 지금 분석을 요청할 수 없습니다. 이번 요청은 접수되지 않았습니다. 창을 닫은 뒤 「등록된 저장소」에서 상태를 확인해 주세요.",
   repositoryPrivate: "비공개이거나 없는 저장소라 확인할 수 없습니다. 공개 저장소 주소인지 확인해 주세요.",
   repositoryUnsupported: "지원 조건에 맞지 않는 저장소입니다. 다른 공개 저장소를 등록해 주세요.",
   repositoryUnverified: "GitHub에서 저장소를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
   unavailable: "지금은 분석을 요청할 수 없습니다. 이번 요청은 접수되지 않았습니다.",
   deferred: "이 저장소는 이미 분석을 마친 기록이 있어 지금은 다시 분석할 수 없습니다. 이번 요청은 접수되지 않았습니다.",
-  previousRequest: "이 저장소의 최신 분석 상태 때문에 이번 요청은 접수되지 않았습니다. 「연결된 저장소」에서 최신 상태를 확인해 주세요.",
-  // 재요청 거부. 「연결된 저장소」를 다시 읽기 시작한 시점에 보이므로 다시 읽기가 끝났다고 단정하지 않는다.
-  retryNotAllowed: "이 요청은 지금 다시 요청할 수 없어 접수되지 않았습니다. 「연결된 저장소」에서 최신 상태를 확인해 주세요.",
-  retryMissing: "다시 요청할 이전 요청을 찾지 못했습니다. 이번 요청은 접수되지 않았습니다. 「연결된 저장소」에서 최신 상태를 확인해 주세요.",
+  previousRequest: "이 저장소의 최신 분석 상태 때문에 이번 요청은 접수되지 않았습니다. 「등록된 저장소」에서 최신 상태를 확인해 주세요.",
+  // 재요청 거부. 「등록된 저장소」를 다시 읽기 시작한 시점에 보이므로 다시 읽기가 끝났다고 단정하지 않는다.
+  retryNotAllowed: "이 요청은 지금 다시 요청할 수 없어 접수되지 않았습니다. 「등록된 저장소」에서 최신 상태를 확인해 주세요.",
+  retryMissing: "다시 요청할 이전 요청을 찾지 못했습니다. 이번 요청은 접수되지 않았습니다. 「등록된 저장소」에서 최신 상태를 확인해 주세요.",
   conflict: "같은 요청 키로 다른 내용이 전송되어 처리하지 못했습니다. 상태를 확인한 뒤 다시 요청해 주세요.",
-  invalid: "요청 내용을 확인하지 못해 이번 요청은 접수되지 않았습니다. 최신 안내와 저장소 목록을 확인한 뒤 다시 시도해 주세요.",
+  invalid: "요청 내용을 확인하지 못해 이번 요청은 접수되지 않았습니다. 최신 안내를 확인한 뒤 다시 시도해 주세요.",
   rejected: "분석 요청이 접수되지 않았습니다. 잠시 뒤 다시 시도해 주세요.",
 } as const;
 
@@ -111,7 +111,7 @@ export function createAnalysisRequestStore(options: AnalysisRequestStoreOptions)
   const now = options.now ?? Date.now;
   let state = INITIAL;
   const listeners = new Set<() => void>();
-  /** 접수 결과나 진행 상태가 바뀌었을 수 있을 때 부를 함수들(#153의 「연결된 저장소」 다시 불러오기). */
+  /** 접수 결과나 진행 상태가 바뀌었을 수 있을 때 부를 함수들(#153의 「등록된 저장소」 다시 불러오기). */
   const statusWatchers = new Set<() => void>();
   /** dispose 때 올려, 그 전에 시작한 요청의 늦은 응답을 버린다. */
   let generation = 0;
@@ -369,7 +369,7 @@ export function createAnalysisRequestStore(options: AnalysisRequestStoreOptions)
   }
 
   /**
-   * [동의하고 다시 요청]: 「연결된 저장소」의 허용된 실패(서버 retry.allowed)에 현재 고지·범위 판본의 새 동의와
+   * [동의하고 다시 요청]: 「등록된 저장소」의 허용된 실패(서버 retry.allowed)에 현재 고지·범위 판본의 새 동의와
    * retryOfRequestId를 실어 새 요청으로 보낸다. 입력 단계에서만 받으므로 직전 요청의 키를 쓰지 않고 새 키를 만든다.
    * 응답 불명 뒤에는 첫 요청과 같이 같은 키·본문의 [같은 요청 다시 보내기]만 쓴다.
    */

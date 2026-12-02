@@ -48,7 +48,7 @@ type AssetsViewProps = {
   listState: LoadState;
   detailState: LoadState;
   selectedId: string | null;
-  // D 담당의 연결 관리 영역이 들어갈 자리. 실제 모달 구현과 분리한다.
+  // D 담당의 저장소 관리 영역이 들어갈 자리. 실제 구현과 분리한다.
   repositoryManagement: ReactNode;
   onRepositoryChange: (repositoryId: string) => void;
   onVisibilityChange: (visibility: VisibilityFilter) => void;
@@ -183,7 +183,7 @@ export function AssetsView(props: AssetsViewProps) {
           </StateMessage>
         ) : repositoryItems.length === 0 ? (
           <StateMessage title={repositoryId ? "이 저장소에서 표시할 Catch가 없습니다" : "아직 표시할 Catch가 없습니다"}>
-            저장소 연결과 분석 상태는 위쪽 연결 관리에서 확인할 수 있습니다.
+            저장소 등록과 분석 상태는 위쪽 저장소 관리에서 확인할 수 있습니다.
           </StateMessage>
         ) : visibility && visibleItems.length === 0 ? (
           <StateMessage title={`${repositoryId ? "이 저장소에 " : ""}${emptyVisibilityTitles[visibility]}`}>

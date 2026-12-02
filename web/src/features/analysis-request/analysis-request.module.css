@@ -1,5 +1,6 @@
-/* 저장소 선택·분석 안내·동의와 첫 요청(#154). 저장소 연결 관리 모달(#153) 안쪽에 들어간다. 색만으로 결과를 구분하지 않고 글로 알린다. */
+/* 분석 안내·동의와 요청(#154), 주소 등록(#424). 저장소 관리(#665)의 동의 모달과 「URL로 추가」 탭 안쪽에 들어간다. 색만으로 결과를 구분하지 않고 글로 알린다. */
 .section { display: grid; gap: 12px; }
+.fieldLabel { font-size: 14px; font-weight: 600; }
 .urlInput { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-surface); color: var(--color-ink); font: inherit; }
 .urlInput:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
@@ -25,25 +26,11 @@
 .noticeText:focus-visible,
 .inlineLink:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
-.choices { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.choices legend { margin: 0 0 6px; padding: 0; font-size: 14px; font-weight: 600; }
-.choice {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border: 1px solid var(--color-line);
-  border-radius: 8px;
-  cursor: pointer;
-}
-.choice:has(input:checked) { border-color: var(--color-accent); }
-.choice:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.choices:disabled .choice { cursor: not-allowed; color: var(--color-muted); }
-.choiceName { min-width: 0; overflow-wrap: anywhere; }
-
+/* 모달 대상 저장소 한 줄. 선택 단계 없이 연 행의 저장소다. */
+.target { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
 
 .notice { display: grid; gap: 6px; }
-.notice h4 { margin: 0; font-size: 14px; }
+.notice h3 { margin: 0; font-size: 14px; }
 .noticeText {
   max-height: 220px;
   overflow-y: auto;
@@ -91,6 +78,5 @@
 .inlineLink { color: var(--color-accent); }
 
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-/* 「연결된 저장소」 아코디언 안의 실패 재요청. 아코디언(#153)이 왼쪽 정렬이라 너비를 채운다. */
-.retry { display: grid; gap: 10px; justify-self: stretch; width: 100%; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--color-line); }
+/* 「URL로 추가」의 [등록]은 입력란 아래 오른쪽에 둔다. */
+.endActions { display: flex; justify-content: flex-end; }

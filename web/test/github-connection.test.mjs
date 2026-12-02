@@ -210,7 +210,7 @@ test('상태 표시: 세 상태의 이름이 서로 다르고, 연결됨만 내 
   assert.deepEqual(disconnected.action, { kind: 'start', label: 'GitHub 연결' });
   assert.deepEqual(reauth.action, { kind: 'start', label: '다시 연결' });
   assert.equal(reauth.account, 'octo');
-  assert.deepEqual(connected.action, { kind: 'link', label: '내 자산에서 저장소 연결 관리', href: '/assets' });
+  assert.deepEqual(connected.action, { kind: 'link', label: '내 자산에서 저장소 관리', href: '/assets' });
   assert.equal(connected.account, 'octo');
   for (const view of [disconnected, reauth, connected]) assert.doesNotMatch(JSON.stringify(view), /해제|연결 전/);
 });

@@ -1,7 +1,7 @@
 import type { ApiResult } from "../../lib/api-response";
 
 /**
- * 저장소 연결 관리(D, #153)가 읽는 회원 API. 인증·기준 주소·/v1·공통 오류 해석은 #106의 api.member가 맡는다.
+ * 저장소 관리(D, #153·#665)가 읽는 회원 API. 인증·기준 주소·/v1·공통 오류 해석은 #106의 api.member가 맡는다.
  * 계약: member-api.yaml의 GET /me, GET /me/repositories, GET /analysis-requests.
  * 응답 모양이 계약과 다르면 빈 목록으로 바꾸지 않고 조회 실패로 돌려준다.
  */
@@ -175,7 +175,7 @@ export function createRepositoryApi(transport: RepositoryTransport) {
 export type RepositoryApi = ReturnType<typeof createRepositoryApi>;
 
 /**
- * 「연결된 저장소」 한 번의 조회 결과(#153). 선정 목록과 상태 이력을 함께 읽는다.
+ * 「등록된 저장소」 한 번의 조회 결과(#153·#665). 선정 목록과 상태 이력을 함께 읽는다.
  * - `ready`: 둘 다 성공. 정상 0건도 여기다.
  * - `connection`: 선정 목록이 403 `GITHUB_CONNECTION_REQUIRED`를 돌려줘 `/me`를 한 번 다시 읽은 결과(`github`).
  *   화면이 처음 읽은 연동 상태가 그사이 바뀌었을 수 있어서다. 목록은 다시 보내지 않고 자동으로 반복하지 않는다.

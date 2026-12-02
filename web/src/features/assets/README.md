@@ -11,13 +11,13 @@ B 담당의 제품 `/assets`와 개발용 미리보기를 관리한다. 제품 �
 
 ## 제품 페이지 연결 (#168·#169)
 
-`src/app/(member)/assets/page.tsx`가 `AssetsMemberPage`를 연다. `(member)`의 `MemberShell`이 로그인·헤더를 담당하고 `AssetsMemberBoundary`가 회원 변경 시 저장소 이름·Catch 목록/상세·D 모달을 함께 초기화한다. 별도 로그인·토큰 저장소를 만들지 않는다.
+`src/app/(member)/assets/page.tsx`가 `AssetsMemberPage`를 연다. `(member)`의 `MemberShell`이 로그인·헤더를 담당하고 `AssetsMemberBoundary`가 회원 변경 시 저장소 이름·Catch 목록/상세·D 영역을 함께 초기화한다. 별도 로그인·토큰 저장소를 만들지 않는다.
 
 - `web/.env.example`에 따라 `NEXT_PUBLIC_API_BASE_URL`을 API 주소(`/v1` 제외)로 설정한다. 개발용 로그인은 web과 api 양쪽에서 허용할 때만 사용한다. 실행 안내는 [공통 web README](../../../README.md)를 따른다.
 - `/assets`에 들어가면 공통 회원 가드가 세션을 먼저 복원해 보고, 미인증이면 `/login?next=…`로 이동한다. 로그인 후 저장소 필터와 Catch 상세 주소로 돌아간다. 새로고침 뒤에도 Refresh 쿠키로 복원하고, 통합 시험 전환을 끈 빌드만 다시 로그인해야 한다([공통 인증](../auth-session/README.md)).
-- B 조회·저장은 `createCatchApi(api.member)`, D 모달은 `createRepositoryApi(api.member)`를 사용한다. 두 인스턴스와 `accessTokenStore`는 모듈 수준의 안정적인 객체다.
-- 저장소 이름은 별도로 조회한다. 로딩·실패는 필터 아래에 표시하며 Catch 목록·상세를 숨기지 않는다. 정상 0건과 실패를 구분하고, 이름을 몰라도 URL 필터와 조회된 Catch를 유지한다. GitHub 연결이 없거나 다시 연동해야 해서 `/v1/me/repositories`가 403 `GITHUB_CONNECTION_REQUIRED`이면 실패 안내를 보이지 않는다. 연동 안내는 위쪽 연결 관리가 맡는다. 다른 403·500·통신 오류에는 지금처럼 실패 안내와 [다시 불러오기]를 보인다(#613). 이름 다시 불러오기는 Catch의 필터·페이지·저장 결과를 초기화하지 않는다.
-- D 일반 닫기는 B 목록을 갱신하고 저장소 이름도 다시 조회한다. [이 저장소 Catch 보기]는 선택한 저장소의 목록과 이름을 갱신하며 일반 닫기 콜백을 추가 호출하지 않는다.
+- B 조회·저장은 `createCatchApi(api.member)`, D 영역은 `createRepositoryApi(api.member)`를 사용한다. 두 인스턴스와 `accessTokenStore`는 모듈 수준의 안정적인 객체다.
+- 저장소 이름은 별도로 조회한다. 로딩·실패는 필터 아래에 표시하며 Catch 목록·상세를 숨기지 않는다. 정상 0건과 실패를 구분하고, 이름을 몰라도 URL 필터와 조회된 Catch를 유지한다. GitHub 연결이 없거나 다시 연동해야 해서 `/v1/me/repositories`가 403 `GITHUB_CONNECTION_REQUIRED`이면 실패 안내를 보이지 않는다. 연동 안내는 위쪽 저장소 관리가 맡는다. 다른 403·500·통신 오류에는 지금처럼 실패 안내와 [다시 불러오기]를 보인다(#613). 이름 다시 불러오기는 Catch의 필터·페이지·저장 결과를 초기화하지 않는다.
+- D 모달 닫기는 B 목록을 갱신하고 저장소 이름도 다시 조회한다. [Catch 보기]는 선택한 저장소의 목록과 이름을 갱신하며 일반 닫기 콜백을 추가 호출하지 않는다.
 - 저장소 직접 등록·선택·동의·분석 요청은 `RepositoryManagement`의 제품 요청 영역이 맡는다([분석 요청](../analysis-request/README.md)). `connectSection`은 미리보기·시험용이다. GitHub 연동·복귀는 [회원 연동 화면](../github-connection/README.md)이 맡는다.
 
 연결 기반은 [#185 공통 인증](https://github.com/JminAILab/CatchU/pull/185)·[#187 저장소 관리](https://github.com/JminAILab/CatchU/pull/187)다. 실제 API에는 `/me`, `/me/repositories`, `/analysis-requests`와 B Catch 조회·저장 경로가 필요하다. 없는 API를 모의 성공 응답으로 바꾸지 않는다. 검증 시 실제 서버·DB와 합성 HTTP 대역을 구분한다.
@@ -74,11 +74,11 @@ Catch 상세 모달은 위에서부터 작업 사실·나의 기여 → 근거 �
 | 실제 페이지 주소 | 제품 `/assets`를 위 「제품 페이지 연결」 구성으로 조립한다. |
 | 저장소 필터 | B의 제안은 `repositoryId`. 비어 있으면 전체, 값은 저장소 식별자다. 미리보기에서 이 이름으로 구현한다. |
 | 공개 상태 필터 | `visibility`. 비어 있으면 전체, 값은 Catch 응답의 `PUBLIC`·`PRIVATE`다. API 목록 조회에 보내지 않고 불러온 목록 안에서 거른다([#454](https://github.com/JminAILab/CatchU/issues/454)). |
-| 작성자 설명 필터 | `authorDescription`. 비어 있거나 모르는 값이면 전체, 값은 `written`·`unwritten`이다. 저장소처럼 목록 조회 조건으로 보내 서버에서 거르고(api C1), 커서도 이 조건에 묶인다(새 Catch NC3부터 `v: 3`, 화면은 커서를 읽지 않고 받은 글을 그대로 보낸다). 응답의 `hasAuthorDescription`이 조건과 맞지 않으면 조회 실패로 본다. 상세에서 설명을 저장해도 지금 쪽은 다시 부르지 않는다(BR5.6). [이 저장소 Catch 보기]는 공개 상태처럼 전체로 되돌린다(막 분석한 Catch는 설명이 없어 「씀」에 가려진다). |
+| 작성자 설명 필터 | `authorDescription`. 비어 있거나 모르는 값이면 전체, 값은 `written`·`unwritten`이다. 저장소처럼 목록 조회 조건으로 보내 서버에서 거르고(api C1), 커서도 이 조건에 묶인다(새 Catch NC3부터 `v: 3`, 화면은 커서를 읽지 않고 받은 글을 그대로 보낸다). 응답의 `hasAuthorDescription`이 조건과 맞지 않으면 조회 실패로 본다. 상세에서 설명을 저장해도 지금 쪽은 다시 부르지 않는다(BR5.6). [Catch 보기]는 공개 상태처럼 전체로 되돌린다(막 분석한 Catch는 설명이 없어 「씀」에 가려진다). |
 | 담을 수 있는 Catch만 | `catch-api.ts`의 걸러 보기 `publishable: true`는 쿼리 `publishable=true`를 보낸다(발행 프리셋 U2 BR5.1). 프리셋 편집 화면만 켜고 내 자산 화면은 켜지 않아, 이 화면의 쿼리와 커서는 지금 그대로다. 켰을 때 응답에 공개·확인됨·보호 아님이 아닌 Catch가 있으면 조회 실패로 본다. 주소 쿼리로는 받지 않는다. |
 | 상세 팝업 | B의 제안은 `catchId`. 닫으면 해당 파라미터만 제거하며 필터를 유지한다. |
 | 자산 종류 탭 | 두지 않는다(#416 팀장 요청, 2026-11-03). 예전 주소의 `tab`은 무시한다. 텍스트 자료는 `/materials`다. |
-| 저장소 연결 관리 | 제품 페이지는 `AssetsConnected.repositoryManagement`에 [#153](https://github.com/JminAILab/CatchU/issues/153)의 D 모달을 넣는다. 독립 미리보기의 자리 안내와 구분한다. |
+| 저장소 관리 | 제품 페이지는 `AssetsConnected.repositoryManagement`에 [#153](https://github.com/JminAILab/CatchU/issues/153)의 D 영역을 넣는다. 독립 미리보기의 자리 안내와 구분한다. |
 | 목록·상세 데이터 | `AssetsView`가 받은 자료와 상태를 표시한다. 제품은 `AssetsConnected`·`createCatchApi(api.member)`로 본인 조회 API에 연결하고, 미리보기는 합성 자료를 쓴다. |
 
 `scenario`, `detailScenario`는 개발용 예외 상태 선택기다. 제품 주소 규약에 포함하지 않는다. URL에는 합성 저장소·Catch 식별자와 예시 상태만 두며 토큰이나 본문을 넣지 않는다. API 연결 시 합성 자료로 오류를 대체하지 않고, 별도 조회 상태를 그대로 전달해야 한다.
@@ -98,7 +98,7 @@ Catch 상세 모달은 위에서부터 작업 사실·나의 기여 → 근거 �
 - `createCatchApi(transport)`: transport는 `/catches` 상대 경로와 method/body/signal/cache를 받아 공통 `ApiResult`를 반환한다. #106이 API 기준 주소·`/v1`·Bearer·401 인증 만료를 처리하고, `readApiResponse`로 응답을 해석한다. PUT의 객체 body는 transport에서 JSON으로 직렬화한다.
 - `AssetsConnected`: `repositoryId`·`authorDescription`·`catchId`를 주소와 맞추며 필터 변경과 뒤로 가기 때 다시 조회한다. 목록에 아직 없는 Catch도 별도 상세 GET으로 연다. 저장소 이름은 Catch 데이터에 없으므로 `repositories`로 공급한다. 이름이 준비되지 않았다고 서버가 반환한 Catch를 숨기지 않는다.
 - `assets-store`: 목록 열쇠는 저장소·작성자 설명 걸러 보기(`CatchListFilter`)이고 열쇠별 cursor 초기화, 이전 응답 무시·요청 중단, 동시 재조회 합치기, 다음 페이지 실패 시 기존 목록 유지, 같은 Catch 중복 제거를 담당한다. 조회 실패를 합성 자료나 정상 0건으로 대체하지 않는다.
-- D 슬롯의 `onShowRepository(repositoryId)`는 필터 적용·상세 닫기·목록 재조회, `onClosed()`는 현재 필터 재조회다. 저장소 보기로 닫으면 `onClosed`를 추가 호출하지 않는다. 같은 저장소를 다시 골라도 재조회하며, 기존 조회가 진행 중이면 끝난 뒤 새 조회를 한 번 실행한다. 같은 조회 중 반복된 D 갱신은 하나로 합치고, 필터 변경·화면 해제 시 이전 갱신 예약을 버린다. 후속 조회도 실패하면 사용자 재조회를 기다린다. 제품의 D 모달은 열기 직전 `onOpen()`을 호출해 Catch 상세를 먼저 닫는다.
+- D 슬롯의 `onShowRepository(repositoryId)`는 필터 적용·상세 닫기·목록 재조회, `onClosed()`는 현재 필터 재조회다. 저장소 보기는 `onClosed`를 추가 호출하지 않는다. 같은 저장소를 다시 골라도 재조회하며, 기존 조회가 진행 중이면 끝난 뒤 새 조회를 한 번 실행한다. 같은 조회 중 반복된 D 갱신은 하나로 합치고, 필터 변경·화면 해제 시 이전 갱신 예약을 버린다. 후속 조회도 실패하면 사용자 재조회를 기다린다. 제품의 D 모달은 열기 직전 `onOpen()`을 호출해 Catch 상세를 먼저 닫는다.
 
 개발 모드의 `/preview/assets-connected`는 같은 연결 컴포넌트에 **모의 응답**을 주입한다. 더 보기, 저장소 관리 콜백, 상세 직접 진입을 확인할 수 있다. `failure=all` 또는 `failure=detail`을 주소에 넣으면 조회 오류를 재현한다. 이 주소도 프로덕션에서는 404이며 실제 인증·API·DB 검증 증거가 아니다.
 
@@ -122,7 +122,7 @@ CatchActions는 불일치 표시와 공개 선택을 전환 단추(`role="switch
 
 배포용 미리보기 차단은 빌드 후 `node scripts/catches-preview-smoke.mjs`로 재현한다(PORT 기본 3119). 전용 서버를 띄워 두 미리보기 경로의 404를 확인하고 검사 프로세스만 종료한다.
 
-제품 조립은 위 구성을 사용하고, 기존 조회 표시를 유지한다. 공통 인증·D 모달도 제품에 연결돼 있다.
+제품 조립은 위 구성을 사용하고, 기존 조회 표시를 유지한다. 공통 인증·D 영역도 제품에 연결돼 있다.
 
 ## 회원 전환 경계 (#169)
 
@@ -147,7 +147,7 @@ const catches = createCatchApi(api.member); // 모듈 수준의 안정적인 인
 
 ## 저장소 관리 창과 주소 이동 (#168·#169)
 
-D 슬롯은 내 자산 화면에 늘 그려진다. 자산 종류 탭이 있던 때는 관리 창을 연 채 뒤로·앞으로 가기로 다른 탭에 가면 D 슬롯이 해제돼 B가 `managementOpen`만 정리했는데, 탭 줄을 지우면서(#416 팀장 요청, 2026-11-03) 그 경로와 정리 분기도 없앴다. 관리 창이 열린 동안 Catch 상세는 열지 않고, 일반 닫기의 현재 목록 재조회와 [이 저장소 Catch 보기]의 필터 적용·재조회는 그대로다. 근거는 [PR #187의 B/D 연결 합의](https://github.com/JminAILab/CatchU/pull/187#issuecomment-5906174447)다. 탭이 있던 판본의 브라우저 회귀 기록은 git 이력의 이 절(2026-11-03 이전)에 있다.
+D 슬롯은 내 자산 화면에 늘 그려진다. 자산 종류 탭이 있던 때는 관리 창을 연 채 뒤로·앞으로 가기로 다른 탭에 가면 D 슬롯이 해제돼 B가 `managementOpen`만 정리했는데, 탭 줄을 지우면서(#416 팀장 요청, 2026-11-03) 그 경로와 정리 분기도 없앴다. 동의 모달이 열린 동안 Catch 상세는 열지 않고, 일반 닫기의 현재 목록 재조회와 [Catch 보기]의 필터 적용·재조회는 그대로다. 근거는 [PR #187의 B/D 연결 합의](https://github.com/JminAILab/CatchU/pull/187#issuecomment-5906174447)다. 탭이 있던 판본의 브라우저 회귀 기록은 git 이력의 이 절(2026-11-03 이전)에 있다.
 
 ## 실제 개발 로그인 연결 검사와 화면 보완 (#168·#169)
 

@@ -99,7 +99,7 @@ export function homeView(lookup: HomeLookup, startBlockedReason: string | null):
           status: "GitHub 연결됨",
           step: "repository",
           title: "분석할 레포를 연결해 주세요",
-          description: "분석할 레포는 내 자산의 저장소 연결 관리에서 연결합니다. 저장소 선택·동의·분석 요청을 그곳에서 한 번에 진행합니다.",
+          description: "분석할 레포는 내 자산의 저장소 관리에서 연결합니다. 저장소 선택·동의·분석 요청을 그곳에서 한 번에 진행합니다.",
           action: { kind: "link", label: "내 자산에서 레포 연결", href: routes.assets },
         };
       }
@@ -111,7 +111,7 @@ export function homeView(lookup: HomeLookup, startBlockedReason: string | null):
         readiness: "ready",
         status: "GitHub 연결됨 · 레포 연결됨",
         step: null,
-        title: "분석 요청 내역은 내 자산의 저장소 연결 관리에서 확인해 보세요",
+        title: "분석 요청 내역은 내 자산의 저장소 관리에서 확인해 보세요",
         description: null,
         action: { kind: "link", label: "내 자산으로 가기", href: routes.assets },
       };
