@@ -1,10 +1,10 @@
 # GitHub 업로드 파일 목록
 
-기준일: 2026-12-02. 최종 기준은 첨부된 파란 도토리·흰 C 원본이며 원형 배경이 없다.
+기준일: 2026-12-02. 최종 기준은 `assets/catchu-symbol-blue.png`의 파란 도토리·흰 C이며 원형 배경이 없다.
 
 저장소 기준 경로: `docs/design/2026-12-02-mobile-proposal/`
 
-전체 28개: **8,108,147 bytes · 8.108147 MB · 7.732532 MiB**
+전체 28개: **8,110,133 bytes · 8.110133 MB · 7.734426 MiB**
 
 실행·라이선스 19개 + 안내 문서 2개 + 캡처 7개. `docs/README.md` 안내 수정은 이 합계에서 제외한다.
 
@@ -12,9 +12,9 @@ MB = bytes / 1,000,000, MiB = bytes / 1,048,576. 소수점 여섯 자리 반올�
 
 | 상대 경로 | bytes |
 |---|---:|
-| `README.md` | 17,835 |
+| `README.md` | 19,803 |
 | `START.html` | 1,391 |
-| `UPLOAD_FILES.md` | 2,165 |
+| `UPLOAD_FILES.md` | 2,183 |
 | `assets/Pretendard-OFL.txt` | 4,510 |
 | `assets/PretendardVariable.woff2` | 2,057,688 |
 | `assets/catchu-icon-blue-16.png` | 682 |
