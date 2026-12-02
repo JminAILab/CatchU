@@ -28,7 +28,7 @@
 
 .contact {
   margin: 0 0 1rem;
-  font-size: 0.875rem;
+  font-size: max(0.875rem, var(--font-min));
   color: var(--color-muted);
   word-break: break-all;
 }
@@ -72,6 +72,6 @@
 
 .noticeLine {
   margin: 0.25rem 0;
-  font-size: 0.8125rem;
+  font-size: max(0.8125rem, var(--font-min));
   color: var(--color-muted);
 }

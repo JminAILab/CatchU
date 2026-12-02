@@ -13,7 +13,7 @@ export function SiteFooter() {
       <div className="shell">
         <div className="footer-grid">
           <div>
-            <Image alt="CatchU" className="brand-image" height={354} src="/landing/catchu-logo-light.png" unoptimized width={1600} />
+            <Image alt="CatchU" className="brand-image" height={177} src="/brand/catchu-logo-blue-light.png" unoptimized width={800} />
             <p className="brand-copy">
               GitHub의 작업 기록을,
               <br />

@@ -7,7 +7,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="shell header-inner">
         <a aria-label="CatchU 처음으로" href="#top">
-          <Image alt="CatchU" className="brand-image" height={354} priority src="/landing/catchu-logo.png" unoptimized width={1600} />
+          <Image alt="CatchU" className="brand-image" height={177} priority src="/brand/catchu-logo-blue.png" unoptimized width={800} />
         </a>
         <StartLink />
       </div>

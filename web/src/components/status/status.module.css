@@ -2,7 +2,7 @@
 .failed {
   padding: 28px 24px;
   border: 1px solid var(--color-line);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--color-surface);
   text-align: center;
 }
@@ -14,7 +14,7 @@
 
 .title {
   margin: 0 0 4px;
-  font-size: 16px;
+  font-size: max(16px, var(--font-min));
   font-weight: 700;
 }
 
@@ -24,7 +24,7 @@
 
 .text {
   margin: 0;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   color: var(--color-muted);
 }
 
@@ -32,7 +32,7 @@
   margin-top: 16px;
   padding: 8px 16px;
   border: 1px solid var(--color-line);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-ink);
   cursor: pointer;

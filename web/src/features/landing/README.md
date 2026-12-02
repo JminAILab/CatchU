@@ -2,6 +2,8 @@
 
 비로그인 사용자가 처음 보는 소개 화면이다. 서비스 안내, 합성 시연, 가상 Catch 예시, 로그인 진입을 보여 준다.
 
+공통 브랜드·글꼴·PC 글자 크기는 [공통 스타일](../../components/README.md)을 따른다. 화면별 구조·시연 제어·문구는 별도 작업이다.
+
 ## 근거
 
 - 디자인과 동작은 2026-11-24에 확정한 디자인 검토본(60번)을 옮긴 것이다. 문구·배치·색·재생 규칙의 기준이 그 판본이고, 이 폴더의 코드가 서비스 쪽 정본이다.
@@ -21,7 +23,7 @@
 | Catch 예시 | 가상 예시 카드 4종이 한 줄로 흐른다. [일시정지]/[재생] | `sections/catch-gallery.tsx` |
 | 기능 1~4 | 파란 영역 하나를 고정해 두고 스크롤로 13단계(4·3·2·4)를 고른다. 바로가기 버튼 4개 | `sections/story.tsx`, `demos/*-demo.tsx` |
 | 면접관 화면 | 받은 사람의 화면 6단계를 같은 방식으로 고른다 | `sections/recipient.tsx`, `demos/recipient-demo.tsx` |
-| 마지막 안내 | 원형 U 심벌, 문구, [Google로 시작하기], 가입 순서 한 줄 | `sections/ending.tsx` |
+| 마지막 안내 | 파란 도토리 심벌, 문구, [Google로 시작하기], 가입 순서 한 줄 | `sections/ending.tsx` |
 | 푸터 | 남색. 메뉴 네 묶음(700px 이하 2열), [개인정보 처리방침](→ `/privacy`, #496), 가상 예시 고지 | `sections/site-footer.tsx` |
 
 - 소개의 헤더는 이 화면이 그린다. 공통 `GuestHeader`는 `/`에서만 생략하고 로그인·콜백 화면에서는 기존 헤더를 유지한다.
@@ -80,9 +82,9 @@ Next의 CSS 처리기는 선택자 목록(`A, B { }`)을 `:is(A, B)`로 묶어 �
 - [Google로 시작하기] 두 곳만 다른 화면으로 가는 버튼이고 `/login`으로만 간다. 로그인·분석·동의·공개·발행·질문·복사를 이 화면에서 실행하지 않는다.
 - 시연 속 버튼·입력·탭은 그림(`span`)이다. 클릭 이벤트를 달지 않고 서버 호출·클립보드·새 탭 열기에 연결하지 않는다. 「자동 시연 · 가상 예시」「합성 시연」 같은 표시와 안내 문구를 지우지 않는다.
 - 가상 예시는 고정 문구이며 실제 사용자·저장소·커밋 주소를 쓰지 않는다.
-- 서버 조회·브라우저 저장·외부 서비스 자원을 쓰지 않는다. 글꼴과 로고는 `public/landing/`에서 같은 출처로 내려 준다(글꼴의 SIL OFL 라이선스는 `Pretendard-OFL.txt`).
+- 서버 조회·브라우저 저장·외부 서비스 자원을 쓰지 않는다. Paperlogy는 `public/fonts/paperlogy/`에서, 로고·심벌은 `public/brand/`에서 같은 출처로 내려 준다. Paperlogy의 SIL OFL 라이선스는 `public/fonts/paperlogy/Paperlogy-OFL.txt`다. 소개의 대체 글꼴 Pretendard와 라이선스는 `public/landing/PretendardVariable.woff2`·`Pretendard-OFL.txt`에 유지한다.
 - HTML 문자열을 주입하지 않는다(`dangerouslySetInnerHTML` 없음). 마크업은 JSX로 쓴다.
-- 소개 전용 색·폭·글꼴은 `landing.module.css`의 `.page` 범위에 두고, 다른 화면의 `globals.css` 공통 테마는 바꾸지 않는다.
+- 소개 전용 색·폭은 `landing.module.css`의 `.page` 범위에 둔다. Paperlogy와 PC 글자 크기 하한은 `globals.css`의 공통 정책을 따르고, 소개에서는 Pretendard를 대체 글꼴로 유지한다.
 - 첫 제목의 `id="landing-title"`은 실행 확인과 운영 이미지 검사가 이 화면을 알아보는 표식이다. 지우지 않는다.
 
 ## 검사

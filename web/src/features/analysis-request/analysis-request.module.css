@@ -1,10 +1,10 @@
 /* 분석 안내·동의와 요청(#154), 주소 등록(#424). 저장소 관리(#665)의 동의 모달과 「URL로 추가」 탭 안쪽에 들어간다. 색만으로 결과를 구분하지 않고 글로 알린다. */
 .section { display: grid; gap: 12px; }
-.fieldLabel { font-size: 14px; font-weight: 600; }
+.fieldLabel { font-size: max(14px, var(--font-min)); font-weight: 600; }
 .urlInput { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-surface); color: var(--color-ink); font: inherit; }
 .urlInput:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
-.muted { margin: 0; color: var(--color-muted); font-size: 14px; }
+.muted { margin: 0; color: var(--color-muted); font-size: max(14px, var(--font-min)); }
 
 .primaryButton,
 .secondaryButton {
@@ -13,7 +13,7 @@
   justify-content: center;
   padding: 8px 16px;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   cursor: pointer;
 }
 .primaryButton { border: 1px solid var(--color-accent); background: var(--color-accent); color: #ffffff; }
@@ -27,10 +27,10 @@
 .inlineLink:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* 모달 대상 저장소 한 줄. 선택 단계 없이 연 행의 저장소다. */
-.target { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.target { margin: 0; font-size: max(14px, var(--font-min)); overflow-wrap: anywhere; }
 
 .notice { display: grid; gap: 6px; }
-.notice h3 { margin: 0; font-size: 14px; }
+.notice h3 { margin: 0; font-size: max(14px, var(--font-min)); }
 .noticeText {
   max-height: 220px;
   overflow-y: auto;
@@ -38,7 +38,7 @@
   border: 1px solid var(--color-line);
   border-radius: 8px;
   background: var(--color-background);
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   line-height: 1.6;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -52,10 +52,10 @@
   border: 1px solid var(--color-line);
   border-radius: 8px;
 }
-.lookupFailed p { margin: 0; font-size: 14px; }
+.lookupFailed p { margin: 0; font-size: max(14px, var(--font-min)); }
 
-.pending { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
-.revision { margin: 0; color: var(--color-muted); font-size: 12px; overflow-wrap: anywhere; }
+.pending { margin: 0; font-size: max(14px, var(--font-min)); overflow-wrap: anywhere; }
+.revision { margin: 0; color: var(--color-muted); font-size: max(12px, var(--font-min)); overflow-wrap: anywhere; }
 
 .messageInfo,
 .messageSuccess,
@@ -67,7 +67,7 @@
   border: 1px solid var(--color-line);
   border-left-width: 4px;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
 }
 .messageInfo p,
 .messageSuccess p,
