@@ -240,7 +240,7 @@ function fakeScreen() {
   const switches = { mismatch: element(), visibility: element() };
   const others = { record: element(), retry: element() };
   const root = { querySelector: (selector) => switches[/catch-(\w+)-switch/.exec(selector)?.[1]]
-    ?? (selector === 'section[aria-label="Catch 기록과 초안"]' ? others.record : selector === '[data-testid="catch-detail-retry"]' ? others.retry : null) };
+    ?? (selector === 'section[aria-label="캐치카드 기록과 초안"]' ? others.record : selector === '[data-testid="catch-detail-retry"]' ? others.retry : null) };
   return { body, switches, others, root };
 }
 

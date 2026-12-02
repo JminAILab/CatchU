@@ -120,7 +120,7 @@ function RegisteredBody({ registered, rows, total, page, expanded, connection, i
 
 /**
  * 한 행. 이력이 있으면 이름·상태가 펼침 버튼이고, 이력이 없으면 「분석 전」과 [분석 요청]을 둔다. 행동 버튼은 지금 판정 그대로다:
- * [Catch 보기]는 `canShowCatches`(재분석이 진행 중이면 최신 요청이 아직 준비 전이라 보이지 않는다), [다시 분석]은 서버 `retry.allowed`.
+ * [캐치카드 보기]는 `canShowCatches`(재분석이 진행 중이면 최신 요청이 아직 준비 전이라 보이지 않는다), [다시 분석]은 서버 `retry.allowed`.
  * 같은 이름의 버튼이 행마다 있으므로 화면 낭독기에는 저장소 이름을 앞에 붙여 읽힌다.
  */
 function RegisteredItem({ row, open, detailId, onToggle, onRequest, onRetry, onShowCatches }: {
@@ -151,7 +151,7 @@ function RegisteredItem({ row, open, detailId, onToggle, onRequest, onRetry, onS
         )}
         <div className={styles.rowActions}>
           {latest && canShowCatches(latest) && (
-            <button type="button" className={styles.linkButton} data-control="catches" onClick={() => onShowCatches(row.repositoryId)}>{who}Catch 보기</button>
+            <button type="button" className={styles.linkButton} data-control="catches" onClick={() => onShowCatches(row.repositoryId)}>{who}캐치카드 보기</button>
           )}
           {latest?.retryAllowed && (
             <button type="button" className={styles.linkButton} data-control="retry" onClick={() => onRetry(row.repositoryId)}>{who}다시 분석</button>

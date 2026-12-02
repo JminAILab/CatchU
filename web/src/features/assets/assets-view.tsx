@@ -10,14 +10,14 @@ export type LoadState = "ready" | "loading" | "error";
 // 공개 상태 걸러 보기는 목록 자료의 visibility만 쓴다. 빈 값은 전체다.
 export type VisibilityFilter = "" | CatchAsset["visibility"];
 const visibilityLabels: Record<CatchAsset["visibility"], string> = { PUBLIC: "공개 설정", PRIVATE: "미공개" };
-const emptyVisibilityTitles: Record<CatchAsset["visibility"], string> = { PUBLIC: "공개 설정한 Catch가 없습니다", PRIVATE: "미공개 Catch가 없습니다" };
+const emptyVisibilityTitles: Record<CatchAsset["visibility"], string> = { PUBLIC: "공개 설정한 캐치카드가 없습니다", PRIVATE: "미공개 캐치카드가 없습니다" };
 export function parseVisibilityFilter(value: string | null): VisibilityFilter {
   return value === "PUBLIC" || value === "PRIVATE" ? value : "";
 }
 // 작성자 설명 걸러 보기(새 Catch BR5.4). 저장소처럼 목록 요청 조건으로 서버에서 거르고, 주소 매개변수의 그 밖 값은 전체다.
 const authorDescriptionLabels: Record<AuthorDescriptionFilter, string> = { all: "전체", written: "씀", unwritten: "안 씀" };
 const emptyAuthorDescriptionTitles: Record<Exclude<AuthorDescriptionFilter, "all">, string> = {
-  written: "작성자 설명을 쓴 Catch가 없습니다", unwritten: "작성자 설명을 쓰지 않은 Catch가 없습니다",
+  written: "작성자 설명을 쓴 캐치카드가 없습니다", unwritten: "작성자 설명을 쓰지 않은 캐치카드가 없습니다",
 };
 export function parseAuthorDescriptionFilter(value: string | null): AuthorDescriptionFilter {
   return value === "written" || value === "unwritten" ? value : "all";
@@ -62,7 +62,7 @@ type AssetsViewProps = {
 /** 목록 카드와 상세의 상태 표지. 확인 표지는 없다. 내용 확인을 공개에 합쳐 공개 표지가 그 뜻을 함께 가진다(#635). */
 function StatusBadges({ item }: { item: CatchAsset }) {
   return (
-    <div className={styles.badges} aria-label="Catch 상태">
+    <div className={styles.badges} aria-label="캐치카드 상태">
       <span className={item.visibility === "PUBLIC" ? styles.publicBadge : styles.badge}>
         {visibilityLabels[item.visibility]}
       </span>
@@ -140,7 +140,7 @@ export function AssetsView(props: AssetsViewProps) {
       <section className={styles.listSection} aria-labelledby="catch-list-title">
         <div className={styles.listOverview}>
           <div className={styles.listHeading}>
-            <div><h2 id="catch-list-title">내 Catch</h2><p>카드를 눌러 설명과 근거를 자세히 살펴보세요.</p></div>
+            <div><h2 id="catch-list-title">내 캐치카드</h2><p>카드를 눌러 설명과 근거를 자세히 살펴보세요.</p></div>
             <div className={styles.filters}>
               <label className={styles.filter}>저장소
                 <select value={repositoryId} onChange={(event) => props.onRepositoryChange(event.target.value)}>
@@ -169,30 +169,30 @@ export function AssetsView(props: AssetsViewProps) {
           {props.repositoryNotice}
         </div>
         {listState === "loading" ? (
-          <StateMessage title="Catch를 불러오고 있습니다">목록을 확인하고 있어요. 잠시만 기다려 주세요.</StateMessage>
+          <StateMessage title="캐치카드를 불러오고 있습니다">목록을 확인하고 있어요. 잠시만 기다려 주세요.</StateMessage>
         ) : listState === "error" ? (
-          <StateMessage title="Catch 목록을 불러오지 못했습니다" retry={props.onRetryList}>
-            {props.listMessage ?? "조회에 문제가 생겼습니다. Catch가 없다는 뜻은 아닙니다."}
+          <StateMessage title="캐치카드 목록을 불러오지 못했습니다" retry={props.onRetryList}>
+            {props.listMessage ?? "조회에 문제가 생겼습니다. 캐치카드가 없다는 뜻은 아닙니다."}
           </StateMessage>
         ) : props.dataMode !== "api" && repositoryId && !selectedRepository ? (
           <StateMessage title="저장소를 찾을 수 없습니다">필터에서 다른 저장소를 선택해 주세요.</StateMessage>
         ) : authorDescription !== "all" && filteredItems.length === 0 ? (
-          // BR5.5: 작성자 설명 조건으로 거른 결과가 비면 「아직 표시할 Catch가 없습니다」보다 먼저 보이고 저장소 연결 문구는 붙이지 않는다.
+          // BR5.5: 작성자 설명 조건으로 거른 결과가 비면 「아직 표시할 캐치카드가 없습니다」보다 먼저 보이고 저장소 연결 문구는 붙이지 않는다.
           <StateMessage title={`${repositoryId ? "이 저장소에 " : ""}${emptyAuthorDescriptionTitles[authorDescription]}`}>
-            작성자 설명을 전체로 바꾸면 다른 Catch를 볼 수 있습니다.
+            작성자 설명을 전체로 바꾸면 다른 캐치카드를 볼 수 있습니다.
           </StateMessage>
         ) : repositoryItems.length === 0 ? (
-          <StateMessage title={repositoryId ? "이 저장소에서 표시할 Catch가 없습니다" : "아직 표시할 Catch가 없습니다"}>
+          <StateMessage title={repositoryId ? "이 저장소에서 표시할 캐치카드가 없습니다" : "아직 표시할 캐치카드가 없습니다"}>
             저장소 등록과 분석 상태는 위쪽 저장소 관리에서 확인할 수 있습니다.
           </StateMessage>
         ) : visibility && visibleItems.length === 0 ? (
           <StateMessage title={`${repositoryId ? "이 저장소에 " : ""}${emptyVisibilityTitles[visibility]}`}>
-            {props.hasMore ? "불러온 Catch 중에는 없습니다. 더 보기로 이어서 불러오거나 공개 상태를 전체로 바꿔 보세요."
-              : "공개 상태를 전체로 바꾸면 다른 Catch를 볼 수 있습니다."}
+            {props.hasMore ? "불러온 캐치카드 중에는 없습니다. 더 보기로 이어서 불러오거나 공개 상태를 전체로 바꿔 보세요."
+              : "공개 상태를 전체로 바꾸면 다른 캐치카드를 볼 수 있습니다."}
           </StateMessage>
         ) : (
           <>
-            <p className={styles.count} aria-live="polite">{props.dataMode === "api" ? "불러온 " : ""}{visibleItems.length}개의 Catch</p>
+            <p className={styles.count} aria-live="polite">{props.dataMode === "api" ? "불러온 " : ""}{visibleItems.length}개의 캐치카드</p>
             <ul className={styles.grid}>
               {visibleItems.map((item) => (
                 <li key={item.catchId} className={styles.card}>
@@ -235,7 +235,7 @@ export function AssetsView(props: AssetsViewProps) {
 }
 
 /** 기록 칸의 구역 이름. 화면 낭독기에만 읽히고, 다시 읽은 뒤 초점을 둘 칸을 찾는 데도 쓴다(#666). */
-export const RECORD_COLUMN_LABEL = "Catch 기록과 초안";
+export const RECORD_COLUMN_LABEL = "캐치카드 기록과 초안";
 /** 쓰기 칸의 구역 이름. 화면 낭독기에만 읽히고, 다시 읽은 뒤 스크롤 위치를 되돌릴 칸을 찾는 데도 쓴다(#667). */
 export const WRITE_COLUMN_LABEL = "질문과 작성자 설명";
 
@@ -283,14 +283,14 @@ function CatchDetail({ item, state, repositoryName, onClose, onRetry, dataMode =
       onCancel={(event) => { event.preventDefault(); onClose(); }}>
       {/* 머리말은 스크롤해도 위에 붙으므로 안내도 그 안 둘째 줄에 둔다. 재인증 안내의 초점 여백은 이 머리말 전체 높이로 잡는다. */}
       <div className={styles.dialogHeading} data-reauth-sticky-container="">
-        <div className={styles.headingTitle}><p className={styles.eyebrow}>CATCH DETAIL{dataMode === "preview" ? " · 임시 데이터" : ""}</p><h2 id="catch-detail-title">Catch 상세</h2></div>
+        <div className={styles.headingTitle}><p className={styles.eyebrow}>CATCHCARD DETAIL{dataMode === "preview" ? " · 임시 데이터" : ""}</p><h2 id="catch-detail-title">캐치카드 상세</h2></div>
         <button className={styles.secondaryButton} autoFocus onClick={onClose}>닫기</button>
         {notice && <div className={styles.headingNotice}>{notice}</div>}
       </div>
       {!ready ? <div className={styles.detailState}>
         {state === "loading" ? <StateMessage title="상세 내용을 불러오고 있습니다">근거와 설명을 확인하고 있어요.</StateMessage>
           : state === "error" ? <StateMessage title="상세 내용을 불러오지 못했습니다" retry={onRetry} retryTestId="catch-detail-retry">{errorMessage ?? "현재는 결과를 확인할 수 없습니다. 다시 불러와 주세요."}</StateMessage>
-          : <StateMessage title="이 Catch를 열 수 없습니다">목록으로 돌아가 확인할 Catch를 다시 선택해 주세요.</StateMessage>}
+          : <StateMessage title="이 캐치카드를 열 수 없습니다">목록으로 돌아가 확인할 캐치카드를 다시 선택해 주세요.</StateMessage>}
       </div> : <div className={styles.detailBody}>
         {/* 기록 칸. 누를 것이 없는 Catch도 키보드로 내릴 수 있게 두 칸 배치에서만 초점을 받는다. 구역 이름은 낭독기에만 읽힌다.
             읽지 못했던 상세를 다시 읽은 뒤에는 배치와 상관없이 이 칸으로 초점을 옮긴다(#666, `assets-connected.tsx`). */}
@@ -300,7 +300,7 @@ function CatchDetail({ item, state, repositoryName, onClose, onRetry, dataMode =
           <StatusBadges item={item} />
           <GeneratedContentNotice item={item} />
           {(dataMode === "preview" || item.sourceMode === "MOCK") && <p className={styles.readOnlyNotice}>
-            {dataMode === "preview" ? "예시 자료입니다. 불일치·공개 설정은 바뀌지 않습니다." : "합성 자료로 생성된 Catch입니다. 실제 분석 결과와 구분해 확인해 주세요."}</p>}
+            {dataMode === "preview" ? "예시 자료입니다. 불일치·공개 설정은 바뀌지 않습니다." : "합성 자료로 생성된 캐치카드입니다. 실제 분석 결과와 구분해 확인해 주세요."}</p>}
           <div className={styles.factGrid}>
             <section className={styles.factPanel}><h3>작업에서 확인된 사실</h3>
               {item.workFacts.length ? <ul>{item.workFacts.map((fact, index) => <li key={index}>{fact}</li>)}</ul> : <p>제공된 작업 사실이 없습니다.</p>}
@@ -328,11 +328,11 @@ function CatchDetail({ item, state, repositoryName, onClose, onRetry, dataMode =
               );
             })}
           </section>
-          {/* 새 Catch BR4.1: 근거 → 다시 볼 곳(NC3) → Catch 설명 초안 → 생각해 볼 질문 → 작성자 설명. 초안과 질문을 보고 쓰기 칸에 쓴다. */}
+          {/* 새 Catch BR4.1: 근거 → 다시 볼 곳(NC3) → 캐치카드 설명 초안 → 생각해 볼 질문 → 작성자 설명. 초안과 질문을 보고 쓰기 칸에 쓴다. */}
           {/* NC3 BR9.1: 사실이 없으면 칸을 그리지 않는다. 저장소 이름은 이 상세가 이미 불러온 값이다(새 요청 없음). */}
           <RevisitFacts item={item} dataMode={dataMode} repositoryName={repositoryName} />
           {/* CR3 BR7.1: 설명 초안이 NOT_GENERATED면 칸(제목·안내 글)을 그리지 않는다. FAILED·GENERATED는 그대로다. */}
-          {item.draft.status !== "NOT_GENERATED" && <section className={styles.detailSection}><h3>Catch 설명 초안</h3>
+          {item.draft.status !== "NOT_GENERATED" && <section className={styles.detailSection}><h3>캐치카드 설명 초안</h3>
             {hasGeneratedDraft(item) ? <p className={styles.draft}>{item.draft.content}</p>
               : <p>{item.draft.status === "FAILED" ? "설명 초안을 생성하지 못했습니다. 위의 사실과 근거는 확인할 수 있습니다." : "생성된 설명 초안이 없습니다."}</p>}
           </section>}

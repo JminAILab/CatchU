@@ -33,6 +33,6 @@ export const FIXED_COPY_NOTICE = "이 발행본은 발행 시각의 자료를 �
 /** 저장소 비공개 전환 안내(BR7.3). */
 export const SOURCE_PRIVATE_NOTICE = "원본 저장소를 비공개로 바꿔도 이 발행본은 남습니다. 제공을 끝내려면 링크를 중지하거나 발행본을 삭제하세요.";
 /** 비공개 Catch를 고를 때의 안내(BR4.4). 실제 전환은 발행 트랜잭션 안에서만 일어난다. */
-export const PRIVATE_CATCH_NOTICE = "발행하면 이 Catch는 공개로 바뀝니다";
+export const PRIVATE_CATCH_NOTICE = "발행하면 이 캐치카드는 공개로 바뀝니다";
 /** 확인 단계의 만료 안내(BR4.6). */
 export const EXPIRY_NOTICE = "링크는 발행 시각부터 90일 뒤 만료되며 연장할 수 없습니다.";

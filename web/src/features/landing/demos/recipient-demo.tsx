@@ -35,11 +35,11 @@ export function RecipientDemo() {
         <div aria-hidden="true" className="frame14" data-scene="1">
           <div className="app-window">
             <WindowChrome>
-              받은 사람 · 공유된 Catch / 가상 예시
+              받은 사람 · 공유된 캐치카드 / 가상 예시
             </WindowChrome>
             <div className="app-content">
               <h3>request-handler.ts 코드 수정</h3>
-              <span className="badge">Catch</span>
+              <span className="badge">캐치카드</span>
               <div className="fact">
                 <span className="inline-label">기록에서 확인한 내용</span>
                 <p>요청 처리 파일과 테스트 파일의 변경이 기록돼 있습니다.</p>

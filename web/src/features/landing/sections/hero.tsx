@@ -34,17 +34,17 @@ export function Hero() {
         </svg>
       </h1>
       <p className="hero-definition">
-        {"GitHub 저장소를 분석해 Catch를 만들고, "}
+        {"GitHub 저장소를 분석해 캐치카드를 만들고, "}
         <br />
         직접 확인한 것만 선택해 면접관에게 링크로 공유합니다.
       </p>
       <p className="hero-catch52">
         <span className="catch-wide53">
-          {"Catch는 작업 기록을 작업 단위로 묶어, "}
+          {"CatchU가 작업 기록에서 한 일과 그 근거를 캐치해, "}
           <br />
-          한 일과 그 근거를 함께 보여주는 카드입니다.
+          작업마다 캐치카드 한 장으로 보여줍니다.
         </span>
-        <span className="catch-narrow53">Catch는 작업별 내용과 근거를 담은 카드입니다.</span>
+        <span className="catch-narrow53">CatchU가 작업마다 한 일과 근거를 캐치해 캐치카드로 보여줍니다.</span>
       </p>
       <a className="explore demo-link53" href="#hero-demo">
         {"대표 시연 보기 "}
@@ -54,7 +54,7 @@ export function Hero() {
         <HeroDemo />
       </div>
       <a className="explore" href="#catch-examples">
-        {"Catch 예시 살펴보기 "}
+        {"캐치카드 예시 살펴보기 "}
         <span>↓</span>
       </a>
     </section>

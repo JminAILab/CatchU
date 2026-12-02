@@ -7,7 +7,7 @@ import type { PublicationItemKind } from "./publications-api.ts";
 // 이 파일은 프리셋 편집 화면의 「담을 자료 고르기」(`features/presets/`)가 쓴다.
 
 /** 10월 화면 표기(`assets-view.tsx`·`share-links-screen.tsx`)와 같이 제목이 없는 Catch는 이 이름으로 보인다. */
-export const UNTITLED_CATCH = "제목 없는 Catch";
+export const UNTITLED_CATCH = "제목 없는 캐치카드";
 
 /**
  * 고를 수 없는 Catch의 이유(BR4.2). 화면 표시는 10월 확인 상태·보호 상태로 하고 최종 판정은 발행 트랜잭션이 한다.
@@ -54,7 +54,7 @@ export function pdfSourceOf(item: PdfMaterialItem): PdfSource {
 
 /** 고른 항목의 종류 표지. */
 export const ITEM_KIND_LABELS: Readonly<Record<PublicationItemKind, string>> = Object.freeze({
-  CATCH: "Catch", TEXT_MATERIAL: "텍스트 자료", PDF_MATERIAL: "PDF 자료",
+  CATCH: "캐치카드", TEXT_MATERIAL: "텍스트 자료", PDF_MATERIAL: "PDF 자료",
 });
 
 export type SourceList<T> = {

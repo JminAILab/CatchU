@@ -92,7 +92,7 @@ export function catchErrorText(error: CatchFailure | null, context: "catch" | "l
     if (error.status === 401) return "로그인이 필요합니다. 다시 로그인한 뒤 확인해 주세요.";
     if (error.code === "RESOURCE_UNAVAILABLE") return context === "list"
       ? "목록을 불러올 수 없습니다. 다시 불러와 주세요."
-      : "이 Catch를 열 수 없습니다. 목록으로 돌아가 주세요.";
+      : "이 캐치카드를 열 수 없습니다. 목록으로 돌아가 주세요.";
     if (error.code === "CONFIRMATION_REQUIRED") return "작업 사실과 나의 기여를 먼저 확인해 주세요.";
     if (error.code === "SOURCE_RESTRICTED") return "원본 저장소가 보호되어 지금은 공개할 수 없습니다.";
   }

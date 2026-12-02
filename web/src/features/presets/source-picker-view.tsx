@@ -17,7 +17,7 @@ export type SourcePickerViewProps = {
   /** 안 담긴 자료를 막는 이유(20개·60,000자, BR3.4). 없으면 null. */
   blockReason: (kind: PresetItemKind, sourceId: string) => string | null;
   disabled: boolean;
-  /** 「작성자 설명을 쓴 Catch만 보기」(지금 발행 화면 그대로). */
+  /** 「작성자 설명을 쓴 캐치카드만 보기」(지금 발행 화면 그대로). */
   writtenOnly: boolean;
   /** 저장소 이름을 찾을 목록. 못 불러왔거나 이름이 없으면 작은 줄에서 이름만 빠진다. */
   repositories: readonly RepositoryOption[];
@@ -62,20 +62,20 @@ export function SourcePickerView(props: SourcePickerViewProps) {
         </div>
       )}
       <div className={styles.groupHead}>
-        <h3>내 Catch</h3>
+        <h3>내 캐치카드</h3>
         <label className={styles.check}>
           <input type="checkbox" data-testid="preset-written-only" checked={props.writtenOnly} disabled={props.disabled}
             onChange={(event) => props.onWrittenOnly(event.target.checked)} />
-          작성자 설명을 쓴 Catch만 보기
+          작성자 설명을 쓴 캐치카드만 보기
         </label>
       </div>
-      <p className={styles.small} data-testid="preset-catches-note">공개한 Catch 중에서 선택</p>
-      {props.catches.state === "loading" ? <p role="status">Catch 목록을 불러오고 있습니다.</p>
+      <p className={styles.small} data-testid="preset-catches-note">공개한 캐치카드 중에서 선택</p>
+      {props.catches.state === "loading" ? <p role="status">캐치카드 목록을 불러오고 있습니다.</p>
         : props.catches.state === "ready" && props.catches.items.length === 0
-          ? props.writtenOnly ? <p data-testid="preset-catches-written-empty">작성자 설명을 쓴 Catch가 없습니다</p>
-            : <p data-testid="preset-catches-empty">고를 수 있는 Catch가 없습니다.</p>
+          ? props.writtenOnly ? <p data-testid="preset-catches-written-empty">작성자 설명을 쓴 캐치카드가 없습니다</p>
+            : <p data-testid="preset-catches-empty">고를 수 있는 캐치카드가 없습니다.</p>
         : props.catches.state === "ready" && <>
-          <p className={styles.small} aria-live="polite" data-testid="preset-catches-count">불러온 {props.catches.items.length}개의 Catch</p>
+          <p className={styles.small} aria-live="polite" data-testid="preset-catches-count">불러온 {props.catches.items.length}개의 캐치카드</p>
           <ul className={styles.picks}>
             {props.catches.items.map((item) => {
               const option = toggle("CATCH", item.catchId, item.eligible ? null : item.reason);

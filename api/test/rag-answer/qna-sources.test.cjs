@@ -3,6 +3,8 @@
 // S16만 실제 게이트(CheckedAiGenerationGate)에 기록한 응답을 시험용 fetch로 넘긴다(실제 Claude를 부르지 않는다).
 require('reflect-metadata');
 const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
 const { test } = require('node:test');
 const { buildQnaSources, buildItemContexts, itemTag, QNA_ITEM_TAGS, replaceItemTags, sanitizeItemContextLine } = require('../../dist/rag-answer/qna-sources');
 const {
@@ -348,7 +350,7 @@ test('S16 모델이 머리글의 고정 글자를 인용 항목·AI 해석 항�
 // ---- #653 답 글의 표 글자를 화면의 자료 종류 표시로 바꾸기 ------------------------------------------------------------------
 // 먼저 정한 시나리오(이슈 #653 완료 기준, 2026-11-28 팀장 결정 「답 글 후처리」):
 // - 이슈와 같은 구성(첫 탭 PDF·Catch, 둘째 탭 같은 Catch의 겹친 사본·텍스트 자료)에서 모델이 「「다」 텍스트 자료」·「가」처럼 쓴다.
-// - 기대: 받은 사람이 받는 글에는 보낸 표 글자가 없고, 그 자리에 화면의 종류 표시(텍스트 자료·PDF 자료·Catch)가 들어간다. 조사는 그대로 맞는다.
+// - 기대: 받은 사람이 받는 글에는 보낸 표 글자가 없고, 그 자리에 화면의 종류 표시(텍스트 자료·PDF 자료·캐치카드)가 들어간다. 조사는 그대로 맞는다.
 //         항목 종류·인용·개수는 그대로이고, 보내지 않은 표 글자와 그 밖의 「…」 글은 바꾸지 않는다.
 // - 실패 조건: 「다」가 남음, 다른 따옴표 글을 바꿈, 인용·종류가 바뀜, 바꿔 넣은 영어 표기 때문에 항목이 버려짐.
 
@@ -400,6 +402,11 @@ test('#653 이슈 구성: 보낸 머리글의 표 글자만 itemTags에 들고, 
   for (const [before, after] of cases) assert.equal(replaceItemTags(answerItem(before), itemTags).text, after, before);
 });
 
+test('#677 답 글이 부르는 종류 이름(캐치카드·텍스트 자료·PDF 자료)은 받은 사람 화면의 종류 표지(web snapshot-view.tsx KIND_LABELS)와 같다', () => {
+  const web = readFileSync(join(__dirname, '..', '..', '..', 'web', 'src', 'features', 'publications', 'snapshot-view.tsx'), 'utf8');
+  assert.ok(web.includes('{ CATCH: "캐치카드", TEXT_MATERIAL: "텍스트 자료", PDF_MATERIAL: "PDF 자료" }'), '화면 표지가 이 파일의 답 글 기대값과 같다');
+});
+
 test('#653 Catch 꼴: 둘째 줄 없는 Catch의 「작업(기록 제목 없음)」은 받침 꼴 그대로 「Catch 작업」, 그 밖은 「Catch」이고, Catch가 여럿이면 순서말을 붙인다', () => {
   const untitled = catchItem(61, 1, { workFacts: ['한 줄뿐이다'] });
   const sameA = catchItem(62, 2, { workFacts: ['첫 줄', '같은 둘째 줄'] });
@@ -409,9 +416,9 @@ test('#653 Catch 꼴: 둘째 줄 없는 Catch의 「작업(기록 제목 없음)
   assert.deepEqual([...itemTags], [['가', { form: 'CATCH_UNTITLED', ordinal: '첫째' }], ['나', { form: 'CATCH_SHARED_SECOND', ordinal: '둘째' }],
     ['다', { form: 'CATCH_SHARED_SECOND', ordinal: '셋째' }]]);
   const cases = [
-    ['「가」 작업(기록 제목 없음)을 보면 알림을 고쳤다', '첫째 Catch 작업을 보면 알림을 고쳤다'],
-    ['「가」 작업에서 고쳤다', '첫째 Catch 작업에서 고쳤다'],
-    ['「나」 같은 둘째 줄과 「다」는 이름이 같다', '둘째 Catch 같은 둘째 줄과 셋째 Catch는 이름이 같다'],
+    ['「가」 작업(기록 제목 없음)을 보면 알림을 고쳤다', '첫째 캐치카드 작업을 보면 알림을 고쳤다'],
+    ['「가」 작업에서 고쳤다', '첫째 캐치카드 작업에서 고쳤다'],
+    ['「나」 같은 둘째 줄과 「다」는 이름이 같다', '둘째 캐치카드 같은 둘째 줄과 셋째 캐치카드는 이름이 같다'],
   ];
   for (const [before, after] of cases) assert.equal(replaceItemTags(answerItem(before), itemTags).text, after, before);
 });
@@ -486,7 +493,7 @@ test('#653 바꾸기는 글만 바꾸고 종류·인용·jdRole은 그대로다.
   const output = await createCheckedAiGenerationGate({ apiKey: FAKE_KEY, fetch }).generate(request);
   assert.equal(output.droppedCount, 0);
   const shown = output.items.map((item) => replaceItemTags(item, itemTags));
-  assert.deepEqual(shown.map((item) => item.text), ['Catch 작업에서 알림 목록을 고쳤다', '텍스트 자료와 PDF 자료는 따로 적은 자료로 보인다']);
+  assert.deepEqual(shown.map((item) => item.text), ['캐치카드 작업에서 알림 목록을 고쳤다', '텍스트 자료와 PDF 자료는 따로 적은 자료로 보인다']);
   const withoutText = (item) => ({ ...item, text: null });
   assert.deepEqual(shown.map(withoutText), output.items.map(withoutText), '글 밖의 칸(종류·인용·jdRole)은 그대로다');
   assert.ok(!shown.some((item) => TAG_IN_BRACKETS.test(item.text)), '받은 사람이 받는 글에 표 글자가 없다');

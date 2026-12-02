@@ -158,7 +158,7 @@ const isApplicationDeadline = (failure: AnalysisFailure) =>
 const CLOSED_UNAPPLIED_TEXT = "결과를 서비스에 반영하지 못하고 요청이 종료되었습니다. 분석 실패와는 다른 상태입니다.";
 const APPLICATION_DEADLINE_TEXT = "종료 사유: 정해진 처리 시간 안에 결과를 반영하지 못했습니다.";
 
-/** [Catch 보기]는 서버가 본인 열람 준비를 알리고 등록된 Catch가 있을 때만 보인다(W3). */
+/** [캐치카드 보기]는 서버가 본인 열람 준비를 알리고 등록된 Catch가 있을 때만 보인다(W3). */
 export function canShowCatches(status: Pick<AnalysisSummary, "ownerResultsReady" | "registeredCatchIds">): boolean {
   return status.ownerResultsReady && status.registeredCatchIds.length > 0;
 }
@@ -219,10 +219,10 @@ export function statusDetails(status: AnalysisSummary): string[] {
       }
       if (status.processing === "PARTIAL_FAILED") {
         lines.push(catchCount > 0
-          ? `일부 결과만 제공되었습니다. 준비된 Catch ${catchCount}개를 볼 수 있습니다.`
-          : "일부 결과만 제공되었고, 볼 수 있는 Catch는 없습니다.");
+          ? `일부 결과만 제공되었습니다. 준비된 캐치카드 ${catchCount}개를 볼 수 있습니다.`
+          : "일부 결과만 제공되었고, 볼 수 있는 캐치카드는 없습니다.");
       } else {
-        lines.push(catchCount > 0 ? `분석을 마쳤습니다. Catch ${catchCount}개가 준비되었습니다.` : "분석을 마쳤습니다. 검토할 Catch가 없습니다.");
+        lines.push(catchCount > 0 ? `분석을 마쳤습니다. 캐치카드 ${catchCount}개가 준비되었습니다.` : "분석을 마쳤습니다. 검토할 캐치카드가 없습니다.");
       }
     }
   }
