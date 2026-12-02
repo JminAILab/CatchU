@@ -10,6 +10,7 @@ import { AssetsConnected } from "./assets-connected";
 import { AssetsMemberBoundary } from "./assets-member-boundary";
 import { createCatchApi } from "./catch-api";
 import { createAuthorDescriptionApi } from "./author-description-api";
+import { withRepositoryNameRefresh } from "./repository-management-bindings";
 import { createRepositoryOptionsStore } from "./repository-options-store";
 
 // api.member가 기준 주소·Bearer·401을 담당한다. 렌더마다 호출 객체를 새로 만들지 않는다.
@@ -27,7 +28,7 @@ export function AssetsMemberPage() {
 }
 
 function MemberAssets() {
-  // 회원별 저장소 이름·Catch 자료·D 모달을 모두 같은 회원 경계 안에 둔다.
+  // 회원별 저장소 이름·Catch 자료·D 저장소 관리를 모두 같은 회원 경계 안에 둔다.
   const options = useMemo(() => createRepositoryOptionsStore(repositories), []);
   const snapshot = useSyncExternalStore(options.subscribe, options.getSnapshot, options.getSnapshot);
   useEffect(() => {
@@ -46,17 +47,7 @@ function MemberAssets() {
   return (
     <AssetsConnected api={catches} descriptionApi={descriptions} repositories={snapshot.repositories} repositoryNotice={repositoryNotice}
       repositoryManagement={(bindings) => (
-        <RepositoryManagement api={repositories} bindings={{
-          onOpen: bindings.onOpen,
-          onClosed() {
-            bindings.onClosed();
-            void options.refresh();
-          },
-          onShowRepository(repositoryId) {
-            bindings.onShowRepository(repositoryId);
-            void options.refresh();
-          },
-        }} />
+        <RepositoryManagement api={repositories} bindings={withRepositoryNameRefresh(bindings, () => { void options.refresh(); })} />
       )} />
   );
 }

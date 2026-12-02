@@ -16,11 +16,14 @@ import type { RepositoryOption } from "./types";
 import styles from "./assets.module.css";
 
 export type RepositoryManagementBindings = {
-  /** D 모달을 열기 직전에 호출: Catch 모달을 먼저 닫는다. */
+  /** 저장소 관리(D)의 동의 모달을 열기 직전에 호출: Catch 모달을 먼저 닫는다. */
   onOpen: () => void;
+  /** 동의 모달을 닫을 때 한 번. */
   onClosed: () => void;
-  /** 이 콜백으로 닫는 경우 onClosed를 중복 호출하지 않는다. */
+  /** 「등록된 저장소」의 [Catch 보기]. 모달 밖에서 부르므로 onClosed를 함께 부르지 않는다. */
   onShowRepository: (repositoryId: string) => void;
+  /** 「URL로 추가」 등록 성공(#665). 저장소 이름만 다시 읽고 걸러 보기·Catch 목록·열린 상세는 바꾸지 않는다. */
+  onRepositoryRegistered?: (repositoryId: string) => void;
 };
 
 type Props = {

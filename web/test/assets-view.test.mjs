@@ -206,7 +206,7 @@ test("AC4.1.3 「씀」인데 서버가 빈 목록을 주면 그 조건의 안�
   const empty = listMarkup({ dataMode: "api", items: [], authorDescription: "written" });
   assert.ok(empty.includes("<h3>작성자 설명을 쓴 Catch가 없습니다</h3>"));
   assert.ok(empty.includes("작성자 설명을 전체로 바꾸면 다른 Catch를 볼 수 있습니다."));
-  assert.doesNotMatch(empty, /아직 표시할 Catch가 없습니다|저장소 연결과 분석 상태|개의 Catch</);
+  assert.doesNotMatch(empty, /아직 표시할 Catch가 없습니다|저장소 등록과 분석 상태|개의 Catch</);
   const inRepository = listMarkup({ dataMode: "api", items: [], authorDescription: "written", repositoryId: "demo-api" });
   assert.ok(inRepository.includes("<h3>이 저장소에 작성자 설명을 쓴 Catch가 없습니다</h3>"));
   // 공개 상태 칸이 함께 켜져 있어도 서버 빈 목록이면 작성자 설명 안내가 먼저다.
@@ -219,6 +219,8 @@ test("「안 씀」 빈 결과는 같은 꼴의 안내이고, 걸러 보기가 �
   assert.ok(unwritten.includes("작성자 설명을 전체로 바꾸면 다른 Catch를 볼 수 있습니다."));
   const allEmpty = listMarkup({ dataMode: "api", items: [], authorDescription: "all" });
   assert.ok(allEmpty.includes("<h3>아직 표시할 Catch가 없습니다</h3>"));
+  // #665: 위쪽 영역 이름이 「저장소 관리」로 바뀌어 빈 목록 안내도 그 이름을 가리킨다.
+  assert.ok(allEmpty.includes("저장소 등록과 분석 상태는 위쪽 저장소 관리에서 확인할 수 있습니다."));
   const privateOnly = previewCatches.filter((item) => item.visibility === "PRIVATE");
   assert.ok(listMarkup({ dataMode: "api", items: privateOnly, authorDescription: "unwritten", visibility: "PUBLIC" }).includes("<h3>공개 설정한 Catch가 없습니다</h3>"));
 });
