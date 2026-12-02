@@ -62,10 +62,11 @@ python -m http.server 5610 --bind 127.0.0.1
 - 폰트 파일과 라이선스는 `assets/fonts/`에 함께 있다(`Paperlogy-OFL.txt`). 인터넷 연결이나 폰트 설치 없이 같은 모습으로 열린다. 폴더를 옮길 때 `assets/`를 함께 옮긴다.
 - PDF [파일 선택] 버튼은 보조 버튼 모양이고, 고른 파일 이름이 버튼 아래에 보인다.
 - 소개 화면은 제작·검토용 문구(시연 방식, 진행 번호, 편집 설명)를 뺐고, 오해 방지 문구는 페이지 전체에서 대표 시연 위에 「이해를 돕기 위한 가상 예시입니다」 한 번만 있다(예시 구역·바닥글·시연 안의 중복 안내는 뺐다).
-- 대표 캡처는 아래 5장만 업로드한다. 서로 다른 수정 단계의 기록이므로 모두를 최종본 전체 검증으로 해석하지 않는다.
+- 대표 캡처는 아래 7장만 업로드한다. 서로 다른 수정 단계의 기록이므로 모두를 최종본 전체 검증으로 해석하지 않는다.
 
 
-- A안 도토리 로고: 뚜껑·꼭지 `#A76748`, 몸통 `#785039`, C 흰색, 배경 투명. 네 HTML의 탭 아이콘 포함.
+- 최종 로고는 이번 첨부 원본의 **원형 배경 없는 파란 도토리·흰 C**다. `assets/catchu-symbol-blue.png`는 1254×1254 RGBA 원본의 바이트를 그대로 보존했다. 검게 표시될 수 있는 바깥 영역은 투명 픽셀이다. 검은 배경·파란 원을 추가하지 않았다.
+- 머리글·바닥글은 원본 PNG와 기존 CatchU 글자 부분을 내장한 SVG로 구성해 글자·색상·비율을 유지한다. 네 HTML은 16·32 크기의 SVG 아이콘과 `shortcut icon`을 참조한다. 실제 탭 렌더링은 미검증이다.
 - Google 버튼이 새로고침 직후 파란색으로 보이던 문제 수정(이전 작업자 보고).
 - `START.html`은 바로가기 안내이며, Paperlogy·PC 17px 적용 설명의 대상은 `index.html`, `preset.html`, `intro.html`이다.
 
@@ -74,12 +75,14 @@ python -m http.server 5610 --bind 127.0.0.1
 - [compare-pdf-1280.png](captures/font17/compare-pdf-1280.png): PC Paperlogy·17px 및 PDF 파일 선택 버튼 전후. 로고 교체 이전 캡처.
 - [compare-login-390.png](captures/font17/compare-login-390.png): 모바일 글꼴 전후·기존 글자 크기 유지. 옛 로고 포함; 새로고침 직후 동작의 증거는 아님.
 - [intro-sections-1280.png](captures/font17/intro-sections-1280.png): 소개 구역 문구 정리 후 모습. 페이지 전체의 중복 문구 제거를 단독으로 증명하지 않음.
-- [compare-logo-brown-390.png](captures/font17/compare-logo-brown-390.png): 갈색 도토리 로고의 머리글·소개·바닥글 전후.
-- [tab-icons-brown.png](captures/font17/tab-icons-brown.png): 기존 분리 Edge 캡처: START·index·preset·intro의 탭 아이콘.
+- [logo-blue-home-390.png](captures/font17/logo-blue-home-390.png): 파란 도토리 교체 후 홈 머리글, 390px. 이전 턴에 생성한 대표 캡처이며 이번 턴에 재촬영하지 않았다.
+- [logo-blue-home-1280.png](captures/font17/logo-blue-home-1280.png): 파란 도토리 교체 후 홈 머리글, 1280px. 이전 턴에 생성한 대표 캡처이며 이번 턴에 재촬영하지 않았다.
+- [logo-blue-footer-390.png](captures/font17/logo-blue-footer-390.png): 파란 도토리 교체 후 소개 바닥글, 390px. 이전 턴에 생성한 대표 캡처이며 이번 턴에 재촬영하지 않았다.
+- [logo-blue-footer-1280.png](captures/font17/logo-blue-footer-1280.png): 파란 도토리 교체 후 소개 바닥글, 1280px. 이전 턴에 생성한 대표 캡처이며 이번 턴에 재촬영하지 않았다.
 
 ## 검증 출처와 한계
 
-**이전 작업자 보고 — 이번에 재실행하지 않음**
+**이전 작업자 보고 — 파란 로고 정정 전 판본이며 이번에 재실행하지 않음**
 
 - 주요 화면·상태를 360·390·430·760·1280px에서 검사.
 - 마지막 로고·문구 변경 뒤에는 대표 화면만 확인.
@@ -89,10 +92,13 @@ python -m http.server 5610 --bind 127.0.0.1
 **이번 자료 공유에서 직접 확인**
 
 - 실행 HTML의 로컬 assets 참조와 파일 존재, 업로드 목록별 바이트 합계 대조.
-- 대표 캡처 5장의 기존 이미지 내용 확인. 새 화면 캡처나 브라우저 동작 검사는 하지 않음.
+- 이전 턴의 분리 Edge에서 390·1280px 홈·프리셋·소개 대표 화면의 로고 로딩과 가로 넘침을 확인했다. 홈·소개 바닥글 캡처에서 파란 로고와 CatchU 글자를 확인했다. 소개 하단 심벌의 전체 모습은 캡처만으로 확인되지 않았다.
+- 이전 턴의 소개 화면 초기 진입·새로고침 후 프레임 표본에서 Google 버튼 배경은 흰색이었다. 로그인 화면 버튼의 초기 표시는 별도 확인하지 못했다. CSS·스크립트는 이번 로고 교체로 변경하지 않았다.
+- 이번 턴은 브라우저 검증을 재시도하지 않고 네 HTML 아이콘 참조·파일 존재, 원본 PNG 및 SVG 내장 PNG 바이트, 문서 링크·용량·변경 범위만 정적으로 확인했다.
 
 **미검증·제외**
 
+- **새 파란 로고의 실제 탭 모습·식별성·잘림은 미검증**이다. Computer Use가 현재 URL을 판별하지 못해 중단되었고 사용자 요청에 따라 재시도하지 않았다. `tab-icons-blue.jpg`는 올바른 대상 증거가 아니므로 업로드에서 제외했다.
 - 실제 휴대 기기·사용자 Chrome·화면 낭독기는 미검증.
 - 전체 화면 검사를 반복하지 않았으며 실제 인증·저장·발행·API 연결·서비스 구현·배포는 별도.
 - 보류한 JD 열기 실패 개선 시안은 포함하지 않음.
@@ -102,10 +108,8 @@ python -m http.server 5610 --bind 127.0.0.1
 
 MB는 1,000,000 bytes, MiB는 1,048,576 bytes 기준이며 소수점 여섯 자리로 반올림한다. 정확한 정수 바이트 합계가 기준이다.
 
-- 실행 필수 19개: **9,457,902 bytes · 9.457902 MB · 9.019758 MiB**
-- 대표 캡처 5개: **752,993 bytes · 0.752993 MB · 0.718110 MiB**
 - 안내 문서를 포함한 전체 업로드 합계와 파일별 정확한 경로는 [UPLOAD_FILES.md](UPLOAD_FILES.md)에 기록한다.
-- 제외·로컬 보존: 옛 로고 `assets/catchu-logo.png`, `assets/CatchU-acorn-B-circle-1024.png`, 미선정 캡처, `COMPARE.html`, `MOBILE_DESIGN_NOTES.md`, `MOBILE_DESIGN_LOG.md`, `PR_DESCRIPTION_DRAFT.md`. 과거 기록의 캡처 링크와 기존 검증 표현은 원본 그대로 보존한다.
+- 제외·로컬 보존: 갈색 로고·기존 탭 캡처·미확인 로그인 캡처, 옛 로고 `assets/catchu-logo.png`, `assets/CatchU-acorn-B-circle-1024.png`, 미선정 캡처, `COMPARE.html`, `MOBILE_DESIGN_NOTES.md`, `MOBILE_DESIGN_LOG.md`, `PR_DESCRIPTION_DRAFT.md`. 과거 기록의 캡처 링크와 기존 검증 표현은 원본 그대로 보존한다.
 - 폴더 밖 생성기·백업·임시 검사 파일·ZIP·최종 보관 폴더·`pc-reference`·서비스 코드는 업로드 목록에서 제외한다. 삭제하거나 변경하지 않는다.
 - `COMPARE.html`은 미선정 캡처에 의존하므로 이번 최소 업로드에 넣지 않는다. PC 기준 비교는 기존 로컬 자료에서만 별도로 본다.
 - 다른 위치에 복사했다면 서버 명령의 폴더 경로만 실제 위치로 바꾼다. 종료는 서버 터미널에서 `Ctrl+C`.

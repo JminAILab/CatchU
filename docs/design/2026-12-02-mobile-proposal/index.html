@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>텍스트 자료·PDF 자료·발행본·JD 관리 검토안 (조작용)</title><link rel="icon" type="image/png" sizes="32x32" href="assets/catchu-icon-brown-32.png"><link rel="icon" type="image/png" sizes="16x16" href="assets/catchu-icon-brown-16.png">
+<title>텍스트 자료·PDF 자료·발행본·JD 관리 검토안 (조작용)</title><link rel="icon" type="image/svg+xml" sizes="32x32" href="assets/catchu-icon-blue-32.svg"><link rel="icon" type="image/svg+xml" sizes="16x16" href="assets/catchu-icon-blue-16.svg"><link rel="shortcut icon" type="image/svg+xml" href="assets/catchu-icon-blue-32.svg">
 <style>
 /* ══════════ Paperlogy v1.000(2026-12-02). 폰트 파일과 라이선스는 assets/fonts/. SIL Open Font License 1.1 ══════════ */
 @font-face { font-family: "Paperlogy"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/fonts/Paperlogy-4Regular.ttf) format("truetype"); }
@@ -2250,7 +2250,7 @@ textarea, select, button, input { font-family: inherit; }
 <div class="member-scroll"><div class="member">
   <header class="site-header"><div class="shell header-inner">
     <span class="brand brand-static" id="rc-brand"></span>
-    <a href="#/home" class="brand" data-nav aria-label="CatchU 홈"><img src="assets/catchu-logo-brown.png" alt="CatchU" width="1600" height="354"></a>
+    <a href="#/home" class="brand" data-nav aria-label="CatchU 홈"><img src="assets/catchu-logo-blue.svg" alt="CatchU" width="1600" height="354"></a>
     <nav class="nav" aria-label="주 메뉴">
       <a href="#/assets" data-nav data-page="assets">내 자산</a><a href="#/materials" data-nav data-page="materials">텍스트 자료</a><a href="preset.html" data-nav>프리셋</a><a href="#/publications" data-nav data-page="publications">발행본</a><a href="#/jd" data-nav data-page="jd">JD 관리</a>
     </nav>
@@ -2400,7 +2400,7 @@ textarea, select, button, input { font-family: inherit; }
     if (pbOn()) { if (!S.pb) pbStart(); } else if (S.pb) { clearInterval(S.pb.timer); S.pb = null; }
     if (p.name === 'publications' && p.id && p.id !== 'new') { if (!S.dt || S.dt.id !== p.id) dtLoad(p.id); } else S.dt = null;
     document.body.dataset.route = rcv ? 's' : p.name === 'out' ? 'out' : (p.name === 'login' || p.name === 'google' || p.name === 'privacy' || unknownPage(p)) ? 'guest' : 'member';
-    $('#rc-brand').innerHTML = cfg.rcLogo === 'prop' ? '<img src="assets/catchu-logo-brown.png" alt="CatchU" width="1600" height="354">' : 'CatchU';
+    $('#rc-brand').innerHTML = cfg.rcLogo === 'prop' ? '<img src="assets/catchu-logo-blue.svg" alt="CatchU" width="1600" height="354">' : 'CatchU';
     if (p.name === 'privacy' || unknownPage(p)) $('#rc-brand').innerHTML = `<a href="index.html" aria-label="CatchU 처음으로" data-k="guest-home">${$('#rc-brand').innerHTML}</a>`;   // 손님 화면의 로고는 처음 화면으로(서비스: /)
     const rn = $('#review-nav'); rn.hidden = !rcv; if (rcv) rn.innerHTML = `검토용 이동(서비스 화면에는 없음): <a href="#/publications/${p.id}" data-nav>작성자 화면의 발행본 상세로</a> · <a href="#/publications" data-nav>발행본 목록으로</a>`;
     if (rcv) { try { sessionStorage.setItem('catchu-review-last-s', p.id); } catch (e) { /* 무시 */ } }
