@@ -18,7 +18,7 @@ type ClaudeConnectionViewProps = {
 /** 연결 관리 화면(BR7.1·BR7.2·BR7.5). 상태를 갖지 않는 표시 부분이다. 서버 값은 React 텍스트로만 그린다. */
 export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy, onOpen, onConfirm, onCancel, onRetry }: ClaudeConnectionViewProps) {
   return (
-    <main className={authStyles.page}>
+    <main className={`${authStyles.page} ${authStyles.accountPage}`}>
       <div className={authStyles.panel} data-testid="claude-connection">
         <h1 className={authStyles.title}>{CONNECTION_TEXT.title}</h1>
         <p className={authStyles.lead}>{CONNECTION_TEXT.lead}</p>
@@ -26,11 +26,13 @@ export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy
         {lookup?.kind === "failed" && <LookupFailedState title={CONNECTION_TEXT.lookupFailed} onRetry={onRetry} />}
         {lookup?.kind === "loaded" && (
           <>
-            <p className={styles.notice} data-testid="claude-connection-state">{CONNECTION_TEXT.state[lookup.status.state]}</p>
-            {lookup.status.expiresAt && (
-              <p className={styles.notice} data-testid="claude-connection-expires">{CONNECTION_TEXT.expiresAt}: {formatExpiresAt(lookup.status.expiresAt)}</p>
-            )}
-            <p className={styles.notice}>{CONNECTION_TEXT.url}: <code className={styles.url} data-testid="claude-connection-url">{lookup.status.mcpUrl}</code></p>
+            <div className={styles.status}>
+              <p className={styles.notice} data-testid="claude-connection-state">{CONNECTION_TEXT.state[lookup.status.state]}</p>
+              {lookup.status.expiresAt && (
+                <p className={styles.notice} data-testid="claude-connection-expires">{CONNECTION_TEXT.expiresAt}: {formatExpiresAt(lookup.status.expiresAt)}</p>
+              )}
+              <p className={styles.notice}>{CONNECTION_TEXT.url}: <code className={styles.url} data-testid="claude-connection-url">{lookup.status.mcpUrl}</code></p>
+            </div>
             <div className={styles.actions}>
               <button type="button" className={styles.secondary} onClick={onCopy} data-testid="claude-connection-copy-button">{CONNECTION_TEXT.copy}</button>
             </div>

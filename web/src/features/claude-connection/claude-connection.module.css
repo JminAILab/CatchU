@@ -79,3 +79,12 @@
   margin: 0.75rem 0 0;
   color: var(--color-danger);
 }
+
+/* 연결 상태·주소 묶음은 PC에서만 시안의 테두리 상자로 구분한다. */
+@media (min-width: 760px) {
+  .status { margin: 16px 0 18px; padding: 12px 14px; border: 1px solid var(--color-line); border-radius: var(--radius-control); }
+  .status .notice { margin: 0; }
+  .status .notice + .notice { margin-top: 4px; }
+  .primary, .secondary, .danger { border-radius: var(--radius-control); padding: 10px 16px; }
+  .confirm, .warning { background: #fff3f2; }
+}

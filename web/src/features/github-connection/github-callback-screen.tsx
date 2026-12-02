@@ -40,7 +40,7 @@ export function GitHubCallbackScreen() {
 
   if (view.phase === "panel") return <GitHubConnectionPanel notice={view.notice} />;
   return (
-    <main className={authStyles.page}>
+    <main className={`${authStyles.page} ${authStyles.accountPage}`}>
       <div className={authStyles.panel}>
         <h1 className={authStyles.title}>GitHub 연결</h1>
         <LoadingState>{view.phase === "checking" ? githubConnectionMessages.checking : githubConnectionMessages.connected}</LoadingState>

@@ -64,7 +64,7 @@ function LegacyLoginPanel() {
   }
 
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${styles.accountPage}`}>
       <div className={styles.panel}>
         <h1 className={styles.title}>CatchU 시작하기</h1>
         <p className={styles.lead}>로그인하면 내 GitHub 기록으로 Catch를 만들 수 있습니다.</p>

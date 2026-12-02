@@ -31,7 +31,7 @@ function devLoginErrorMessage(result: Exclude<ApiResult, { kind: "success" }>): 
  * 인증 상태는 공통 인증(#286)을 따른다. 들어오면 세션 복원을 한 번 시작하고, 로그인 상태가 확인되면 #261 흐름대로 이동한다.
  */
 export function SessionLoginPanel() {
-  return <Suspense fallback={<main className={styles.page}><LoadingState>로그인 상태를 확인하고 있습니다.</LoadingState></main>}>
+  return <Suspense fallback={<main className={`${styles.page} ${styles.accountPage}`}><LoadingState>로그인 상태를 확인하고 있습니다.</LoadingState></main>}>
     <SessionLoginContents />
   </Suspense>;
 }
@@ -83,7 +83,7 @@ function SessionLoginContents() {
   }
 
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${styles.accountPage}`}>
       <div className={styles.panel}>
         <h1 className={styles.title}>CatchU 시작하기</h1>
         {recipientReturn ? <div className={styles.recipientLead}>

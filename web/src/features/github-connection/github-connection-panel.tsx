@@ -74,7 +74,7 @@ export function GitHubConnectionPanel({ notice = null }: { notice?: GitHubNotice
   const nextStep = shownNotice ? noticeNextStep(shownNotice, status) : null;
 
   return (
-    <main className={authStyles.page}>
+    <main className={`${authStyles.page} ${authStyles.accountPage}`}>
       <div className={authStyles.panel}>
         <h1 className={authStyles.title}>GitHub 연결</h1>
         <p className={authStyles.lead}>{githubConnectionMessages.lead} {githubConnectionMessages.leadNote}</p>

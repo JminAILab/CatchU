@@ -16,7 +16,7 @@ type ClaudeAuthorizeViewProps = {
 /** 승인 화면(BR3.2~BR3.5, NFR1.8). 상태를 갖지 않는 표시 부분이다. 서버·쿼리 값은 React 텍스트로만 그리고 clientName은 없다. */
 export function ClaudeAuthorizeView({ view, sending, message, onApprove, onDeny, onRetry }: ClaudeAuthorizeViewProps) {
   return (
-    <main className={authStyles.page}>
+    <main className={`${authStyles.page} ${authStyles.accountPage}`}>
       <div className={authStyles.panel} data-testid="claude-authorize">
         <h1 className={authStyles.title}>{AUTHORIZE_TEXT.title}</h1>
         {view.kind === "loading" && <LoadingState>{AUTHORIZE_TEXT.loading}</LoadingState>}

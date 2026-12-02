@@ -84,3 +84,9 @@
 - 연동 성공 뒤 저장소 관리의 동의 모달은 자동으로 열지 않는다. 쿼리 없는 `/assets`로만 가고 이전 필터·Catch 상세를 복원하지 않는다([D 답변](https://github.com/JminAILab/CatchU/pull/409#issuecomment-6432457026)·[B 답변](https://github.com/JminAILab/CatchU/pull/409#issuecomment-6433912541)).
 - 외부 인증은 같은 탭 전체 이동으로 D와 합의했다(위 D 답변). 복귀 초점은 `/assets` 화면의 기본 초점을 따른다.
 - 이미 승인한 OAuth 앱이면 `/assets`에서 뒤로 가기로 GitHub 인증 주소에 돌아갔을 때 GitHub가 곧바로 다시 콜백으로 보낼 수 있다. 이미 쓴 state라 서버가 거부하므로 'GitHub 계정을 연결하지 못했습니다. 기존 연결은 그대로입니다.'와 현재 상태(연결됨)가 함께 보인다.
+
+## PC 후속 디자인 — #680
+
+PC(760px 이상)에만 시안의 최대 720px 카드와 상태 상자·줄바꿈 가능한 행동 묶음을 적용한다. 기존 연결 상태·콜백·재조회 초점·시작 차단은 유지한다. 모바일의 기존 한 열과 회원 최소 폭은 그대로다.
+
+기준은 [디자인 자료](../../../../docs/design/2026-12-02-mobile-proposal/README.md)다. 실제 기기·Mac Safari 검증은 화면 폭 모의 검사와 구분하며 적용 PR에 결과를 남긴다.
