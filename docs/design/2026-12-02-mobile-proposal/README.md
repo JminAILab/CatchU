@@ -94,6 +94,14 @@ python -m http.server 5610 --bind 127.0.0.1
 - Google 버튼이 새로고침 직후 파란색으로 보이던 문제 수정(이전 작업자 보고).
 - `START.html`은 바로가기 안내이며, Paperlogy·PC 17px 적용 설명의 대상은 `index.html`, `preset.html`, `intro.html`이다.
 
+### 소개 화면 폰트 중복 제거
+
+`intro.html`의 Pretendard base64 내장을 `url(assets/PretendardVariable.woff2)` 상대 경로로 변경했다. 내장 데이터를 디코딩한 결과 기존 WOFF2 파일과 바이트가 동일함을 확인했다. Paperlogy 우선 적용, 폰트 굵기·표시 설정과 나머지 디자인·동작 코드는 유지했다. Pretendard 라이선스는 [assets/Pretendard-OFL.txt](assets/Pretendard-OFL.txt)(SIL OFL 1.1), Paperlogy 라이선스는 `assets/fonts/Paperlogy-OFL.txt`에 함께 포함한다.
+
+- `intro.html`: 3,033,531 → 289,953 bytes (3.033531 → 0.289953 MB, 2.893001 → 0.276521 MiB).
+- 감소량: 2,743,578 bytes (90.44%). 기존 외부 폰트 파일은 추가·변경하지 않았다.
+- 폰트 상대 경로·파일 존재·라이선스와 단일 선언 변경을 정적으로 확인했다. 브라우저 중단 지시에 따라 로딩·렌더링 검증 및 전체 검사는 재실행하지 않았다. 기존 캡처는 이 변경 전 기록이다.
+
 ### 로고 파일 용량 최적화
 
 | 파일 | 변경 전 SVG bytes | 변경 후 PNG bytes | 픽셀 크기 |
