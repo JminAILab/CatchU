@@ -22,7 +22,7 @@
   margin: 0;
   color: var(--ink);
   background: #fff;
-  font-family: "CatchU UI", Pretendard, 'Malgun Gothic', sans-serif;
+  font-family: "Paperlogy", "CatchU UI", Pretendard, 'Malgun Gothic', sans-serif;
   -webkit-font-smoothing: antialiased;
   line-height: 1.65;
 }
@@ -67,7 +67,7 @@
   border-radius: 9px;
   background: var(--blue);
   color: white;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   font-weight: 650;
   text-decoration: none;
   box-shadow: 0 4px 10px #36557812;
@@ -78,7 +78,7 @@
   font-weight: 700;
 }
 .page :global(.eyebrow) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   font-weight: 740;
   letter-spacing: .12em;
   color: var(--blue);
@@ -117,7 +117,7 @@
   gap: 14px;
   align-items: center;
   text-decoration: none;
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   margin: 32px auto 0;
   color: #53647a;
 }
@@ -133,13 +133,13 @@
   border-bottom: 0;
 }
 .page :global(.feature-copy .eyebrow) {
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
   letter-spacing: .075em;
 }
 .page :global(.chapter-number) {
   display: inline-block;
   margin-right: 10px;
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
 }
 .page :global(.feature-copy h2) {
   margin-top: 19px;
@@ -147,7 +147,7 @@
   word-break: keep-all;
 }
 .page :global(.feature-copy p:not(.eyebrow)) {
-  font-size: 16px;
+  font-size: max(16px, var(--font-min));
   color: #59677d;
   line-height: 1.85;
   margin-top: 22px;
@@ -175,7 +175,7 @@
   border-bottom: 1px solid #e4e9ef;
   color: #4b5b70;
   background: #fcfdfe;
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
 }
 .page :global(.chrome-dots) {
   display: flex;
@@ -193,7 +193,7 @@
 }
 .page :global(.app-content) {
   padding: 23px;
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   line-height: 1.65;
   min-width: 0;
 }
@@ -205,16 +205,16 @@
   margin-bottom: 12px;
 }
 .page :global(.app-content h4) {
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   margin-bottom: 8px;
 }
 .page :global(.app-content p) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   line-height: 1.75;
   color: #526176;
 }
 .page :global(.app-content .subtle) {
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
   margin-top: 7px;
 }
 .page :global(.app-panel) {
@@ -227,7 +227,7 @@
   margin-top: 14px;
 }
 .page :global(.panel-title) {
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   font-weight: 650;
   margin-bottom: 9px;
 }
@@ -236,10 +236,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
 }
 .page :global(.badge) {
-  font-size: 10px;
+  font-size: max(10px, var(--font-min));
   display: inline-block;
   background: #edf3f8;
   color: #37577b;
@@ -261,13 +261,13 @@
   align-items: start;
 }
 .page :global(.work-row b) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
 }
 .page :global(.work-row .commit) {
-  font-size: 10px;
+  font-size: max(10px, var(--font-min));
 }
 .page :global(.file-line) {
-  font-size: 10px;
+  font-size: max(10px, var(--font-min));
   margin-top: 3px;
   overflow-wrap: anywhere;
 }
@@ -275,12 +275,12 @@
   background: #f3f6f9;
   border-radius: 6px;
   padding: 10px 12px;
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
   margin-top: 14px;
 }
 .page :global(.inline-label) {
   display: block;
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
   color: #627389;
   margin-bottom: 6px;
 }
@@ -290,7 +290,7 @@
   margin-top: 12px;
 }
 .page :global(.fact p) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
 }
 .page :global(.evidence-row) {
   display: flex;
@@ -300,18 +300,18 @@
   padding: 11px;
   border-radius: 7px;
   margin-top: 8px;
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
   gap: 8px;
 }
 .page :global(.checkrow) {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   margin: 10px 0;
 }
 .page :global(.review-note) {
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
   line-height: 1.7;
   color: #746133;
   padding: 10px 0 0;
@@ -332,14 +332,14 @@
   word-break: keep-all;
 }
 .page :global(.recipient-head p) {
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
   margin-top: 14px;
   word-break: keep-all;
 }
 .page :global(.recipient-head .review-note) {
   margin-top: 0;
   padding-top: 0;
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
   margin-bottom: 12px;
 }
 .page :global(.recipient-demo) {
@@ -350,7 +350,7 @@
   border-radius: 7px;
   padding: 12px;
   background: #f5f8fc;
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   color: #244373;
   margin-bottom: 14px;
 }
@@ -362,10 +362,10 @@
 }
 .page :global(.answer p) {
   color: #35465d;
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
 }
 .page :global(.answer .answer-kicker) {
-  font-size: 10px;
+  font-size: max(10px, var(--font-min));
   margin-bottom: 6px;
 }
 .page :global(.ending) {
@@ -380,14 +380,14 @@
 }
 .page :global(.ending p:not(.eyebrow)) {
   color: #617085;
-  font-size: 16px;
+  font-size: max(16px, var(--font-min));
   line-height: 1.8;
   margin-top: 20px;
 }
 .page :global(.ending .cta) {
   margin-top: 28px;
   padding: 14px 22px;
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
 }
 .page :global(.footer) {
   border-top: 1px solid var(--line);
@@ -399,7 +399,7 @@
   gap: 34px;
 }
 .page :global(.brand-copy) {
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   line-height: 1.8;
   color: #65748a;
   margin-top: 9px;
@@ -408,11 +408,11 @@
 }
 .page :global(.copyright) {
   color: #8b97a8;
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
   margin-top: 24px;
 }
 .page :global(.footer h3) {
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   font-weight: 650;
   margin: 6px 0 18px;
 }
@@ -424,7 +424,7 @@
   gap: 12px;
 }
 .page :global(.footer li) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   line-height: 1.7;
 }
 .page :global(.footer a) {
@@ -437,7 +437,7 @@
   border-top: 1px solid #e9edf2;
   margin-top: 37px;
   padding-top: 20px;
-  font-size: 10px;
+  font-size: max(10px, var(--font-min));
   display: flex;
   justify-content: space-between;
   gap: 15px;
@@ -462,15 +462,15 @@
     height: 72px;
   }
   .page :global(.header-inner .cta) {
-    font-size: 11px;
+    font-size: max(11px, var(--font-min));
     padding: 10px 12px;
     gap: 7px;
   }
   .page :global(.google) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
   }
   .page :global(.hero .eyebrow) {
-    font-size: 10px;
+    font-size: max(10px, var(--font-min));
     letter-spacing: .09em;
   }
   .page :global(.hero h1) {
@@ -479,7 +479,7 @@
     margin-top: 17px;
   }
   .page :global(.hero-definition) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
     line-height: 1.8;
     margin-top: 20px;
     word-break: keep-all;
@@ -488,11 +488,11 @@
     display: none;
   }
   .page :global(.explore) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
     margin-top: 23px;
   }
   .page :global(.feature-copy .eyebrow) {
-    font-size: 10px;
+    font-size: max(10px, var(--font-min));
     letter-spacing: .05em;
   }
   .page :global(.feature-copy h2) {
@@ -502,7 +502,7 @@
     display: none;
   }
   .page :global(.feature-copy p:not(.eyebrow)) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
     line-height: 1.85;
     margin-top: 16px;
   }
@@ -519,7 +519,7 @@
     padding: 13px;
   }
   .page :global(.app-content p) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
   }
   .page :global(.work-row) {
     grid-template-columns: 19px 1fr;
@@ -530,7 +530,7 @@
   }
   .page :global(.app-chrome) {
     padding: 10px 12px;
-    font-size: 10px;
+    font-size: max(10px, var(--font-min));
   }
   .page :global(.recipient-head) {
     text-align: left;
@@ -542,25 +542,25 @@
     letter-spacing: -1px;
   }
   .page :global(.recipient-head p) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
     line-height: 1.8;
   }
   .page :global(.qa-question) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
   }
   .page :global(.answer p) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
   }
   .page :global(.ending h2) {
     font-size: 39px;
     letter-spacing: -1.1px;
   }
   .page :global(.ending p:not(.eyebrow)) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
     line-height: 1.9;
   }
   .page :global(.ending .cta) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
     padding: 13px 20px;
   }
   .page :global(.footer) {
@@ -568,16 +568,16 @@
   }
   .page :global(.footer h3) {
     margin: 0 0 13px;
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
   }
   .page :global(.footer li) {
-    font-size: 13px;
+    font-size: max(13px, var(--font-min));
   }
   .page :global(.footer ul) {
     gap: 11px;
   }
   .page :global(.brand-copy) {
-    font-size: 13px;
+    font-size: max(13px, var(--font-min));
     max-width: none;
   }
   .page :global(.copyright) {
@@ -585,7 +585,7 @@
   }
   .page :global(.footer-bottom) {
     margin-top: 30px;
-    font-size: 10px;
+    font-size: max(10px, var(--font-min));
     line-height: 1.8;
   }
 }
@@ -701,7 +701,7 @@
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
   color: #65748a;
   margin-bottom: 11px;
 }
@@ -761,12 +761,12 @@
   border-radius: 12px;
 }
 .page :global(.demo14 .app-chrome) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   padding: 11px 16px;
 }
 .page :global(.demo14 .app-content) {
   padding: 22px;
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
   line-height: 1.65;
 }
 .page :global(.demo14 .app-content h3) {
@@ -776,26 +776,26 @@
   margin-bottom: 16px;
 }
 .page :global(.demo14 .app-content p) {
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
   line-height: 1.75;
 }
 .page :global(.demo14 .app-content .subtle) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
 }
 .page :global(.demo14 .app-panel) {
   padding: 14px;
 }
 .page :global(.demo14 .panel-title) {
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
 }
 .page :global(.demo14 .row-meta) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
 }
 .page :global(.demo14 .badge) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
 }
 .page :global(.demo14 .file-line) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
 }
 .page :global(.demo14 .work-row) {
   padding: 13px 10px;
@@ -805,30 +805,30 @@
   grid-template-columns: 24px 1fr auto;
 }
 .page :global(.demo14 .work-row b) {
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
 }
 .page :global(.demo14 .commit) {
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
 }
 .page :global(.demo14 .repo-heading) {
   margin: 20px 0 8px;
 }
 .page :global(.demo14 .evidence-row) {
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   padding: 12px;
 }
 .page :global(.demo14 .evidence-title) {
   margin-top: 18px;
 }
 .page :global(.demo14 .inline-label) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
 }
 .page :global(.demo14 .note-strip) {
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   line-height: 1.65;
 }
 .page :global(.demo14 .checkrow) {
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
 }
 .page :global(.catch-block),
 .page :global(.public-block) {
@@ -867,14 +867,14 @@
 }
 .page :global(.cut-note14) {
   text-align: center;
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   margin-top: 18px;
 }
 .page :global(.caption14) {
   text-align: center;
   min-height: 28px;
   margin-top: 14px;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   color: #536780;
   line-height: 1.6;
   word-break: keep-all;
@@ -886,10 +886,10 @@
   font-size: 19px;
 }
 .page :global(.hero14 .file-line) {
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
 }
 .page :global(.hero14 .app-chrome) {
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
 }
 .page :global(.summary-trio) {
   display: grid;
@@ -902,14 +902,14 @@
   min-width: 0;
 }
 .page :global(.hero14 .summary-trio b) {
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
   overflow-wrap: anywhere;
 }
 .page :global(.hero14 .summary-trio p) {
   margin-top: 14px;
 }
 .page :global(.summary-trio .app-chrome) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
 }
 .page :global(.recipient-area) {
   background: #244b93;
@@ -960,13 +960,13 @@
   color: #e5edff;
 }
 .page :global(.recipient14 .qa-question) {
-  font-size: 16px;
+  font-size: max(16px, var(--font-min));
 }
 .page :global(.recipient14 .answer p) {
-  font-size: 16px;
+  font-size: max(16px, var(--font-min));
 }
 .page :global(.recipient14 .answer-kicker) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
 }
 .page :global(.recipient-area>.shell>.review-note) {
   display: none;
@@ -1022,7 +1022,7 @@
     letter-spacing: -1.3px;
   }
   .page :global(.hero-definition) {
-    font-size: 15px;
+    font-size: max(15px, var(--font-min));
   }
   .page :global(.hero-product) {
     margin-top: 32px;
@@ -1039,18 +1039,18 @@
     letter-spacing: -.9px;
   }
   .page :global(.feature-copy p:not(.eyebrow)) {
-    font-size: 15px;
+    font-size: max(15px, var(--font-min));
     max-width: 560px;
   }
   .page :global(.feature-copy .eyebrow) {
-    font-size: 10px;
+    font-size: max(10px, var(--font-min));
   }
   .page :global(.title-line) {
     display: block;
     white-space: nowrap;
   }
   .page :global(.demo-label14) {
-    font-size: 10px;
+    font-size: max(10px, var(--font-min));
     gap: 3px;
   }
   .page :global(.stage14) {
@@ -1068,14 +1068,14 @@
     font-size: 21px;
   }
   .page :global(.demo14 .app-content p) {
-    font-size: 15px;
+    font-size: max(15px, var(--font-min));
   }
   .page :global(.demo14 .app-chrome) {
-    font-size: 11px;
+    font-size: max(11px, var(--font-min));
     padding: 10px 12px;
   }
   .page :global(.demo14 .panel-title) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
   }
   .page :global(.demo14 .work-row) {
     grid-template-columns: 20px 1fr;
@@ -1086,35 +1086,35 @@
     margin-top: 0;
   }
   .page :global(.demo14 .work-row b) {
-    font-size: 15px;
+    font-size: max(15px, var(--font-min));
   }
   .page :global(.demo14 .file-line) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
   }
   .page :global(.demo14 .row-meta) {
-    font-size: 11px;
+    font-size: max(11px, var(--font-min));
     align-items: start;
   }
   .page :global(.demo14 .note-strip) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
   }
   .page :global(.demo14 .evidence-row) {
-    font-size: 13px;
+    font-size: max(13px, var(--font-min));
   }
   .page :global(.demo14 .checkrow) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
   }
   .page :global(.catch-block),
   .page :global(.public-block) {
     padding: 14px;
   }
   .page :global(.caption14) {
-    font-size: 13px;
+    font-size: max(13px, var(--font-min));
     min-height: 42px;
     margin-top: 12px;
   }
   .page :global(.hero14 .work-row b) {
-    font-size: 16px;
+    font-size: max(16px, var(--font-min));
   }
   .page :global(.summary-trio) {
     grid-template-columns: 1fr;
@@ -1124,7 +1124,7 @@
     margin-bottom: 5px;
   }
   .page :global(.hero14 .summary-trio b) {
-    font-size: 13px;
+    font-size: max(13px, var(--font-min));
   }
   .page :global(.hero14 .summary-trio p) {
     line-height: 1.5;
@@ -1135,7 +1135,7 @@
   }
   .page :global(.summary-trio .app-chrome) {
     padding: 7px 12px;
-    font-size: 11px;
+    font-size: max(11px, var(--font-min));
   }
   .page :global(.recipient-area) {
     padding: 58px 0;
@@ -1148,23 +1148,23 @@
     font-size: 30px;
   }
   .page :global(.recipient-head p) {
-    font-size: 15px;
+    font-size: max(15px, var(--font-min));
   }
   .page :global(.recipient14 .frame14),
   .page :global(.recipient14 .summary14) {
     inset: 0;
   }
   .page :global(.recipient14 .qa-question) {
-    font-size: 15px;
+    font-size: max(15px, var(--font-min));
   }
   .page :global(.recipient14 .answer p) {
-    font-size: 15px;
+    font-size: max(15px, var(--font-min));
   }
   .page :global(.perspective14) {
     font-size: 20px;
   }
   .page :global(.cut-note14) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
   }
   .page :global(.ending h2) {
     font-size: 38px;
@@ -1185,14 +1185,14 @@
     font-size: 20px;
   }
   .page :global(.demo14 .app-chrome) {
-    font-size: 10px;
+    font-size: max(10px, var(--font-min));
   }
   .page :global(.demo-label14) {
-    font-size: 9px;
+    font-size: max(9px, var(--font-min));
   }
   .page :global(.header-inner .cta) {
     padding: 9px 10px;
-    font-size: 10px;
+    font-size: max(10px, var(--font-min));
   }
   .page :global(.site-header .brand-image) {
     width: 118px;
@@ -1276,7 +1276,7 @@
   color: #fff !important;
   border: 1px solid #244ea3;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
   font-weight: 650;
   line-height: 1.45;
   opacity: 1;
@@ -1335,7 +1335,7 @@
   display: flex;
 }
 .page :global(.input-label16) {
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   font-weight: 650;
   margin-bottom: 8px;
   color: #334660;
@@ -1359,7 +1359,7 @@
   font-size: 14px !important;
 }
 .page :global(.url16) {
-  font: 13px/1.7 Consolas, monospace;
+  font: max(13px, var(--font-min))/1.7 Consolas, monospace;
   background: #f2f5f9;
   border-radius: 6px;
   padding: 13px;
@@ -1368,7 +1368,7 @@
 .page :global(.copied16) {
   margin-top: 14px;
   color: #37664d;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   font-weight: 600;
 }
 .page :global(.order16) {
@@ -1380,14 +1380,14 @@
   padding: 12px 17px;
   color: #465b76;
   background: #f7f9fc;
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
 }
 .page :global(.evidence-mark16) {
   display: block;
   padding: 16px;
   background: #fff4ce;
   color: #3f381e;
-  font-size: 16px;
+  font-size: max(16px, var(--font-min));
   line-height: 1.8;
   border-radius: 6px;
 }
@@ -1462,21 +1462,21 @@
   }
   .page :global(.action16) {
     min-height: 48px;
-    font-size: 15px;
+    font-size: max(15px, var(--font-min));
     padding: 11px 17px;
   }
   .page :global(.input16) {
-    font-size: 16px;
+    font-size: max(16px, var(--font-min));
     min-height: 106px;
   }
   .page :global(.demo16 .public-block) {
     min-height: 190px;
   }
   .page :global(.demo16 .checkrow) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
   }
   .page :global(.demo16 .note-strip) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
   }
   .page :global(.demo16 .app-content) {
     padding: 18px;
@@ -1491,11 +1491,11 @@
     height: 630px;
   }
   .page :global(.quote16) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
     padding: 12px;
   }
   .page :global(.evidence-mark16) {
-    font-size: 15px;
+    font-size: max(15px, var(--font-min));
   }
   .page :global(.ending .start-symbol) {
     width: 44px;
@@ -1520,7 +1520,7 @@
     height: 630px;
   }
   .page :global(.action16) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1547,7 +1547,7 @@
 }
 .page :global(.demo16[data-player="records"] .radio19) {
   border-radius: 50%;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
 }
 .page :global(.demo16[data-player="records"] .title-action18) {
   display: block;
@@ -1591,7 +1591,7 @@
 }
 .page :global(.hero14 .action16),
 .page :global(.hero14 .secondary16) {
-  font-size: 16px;
+  font-size: max(16px, var(--font-min));
   min-height: 44px;
 }
 .page :global(.hero14 .app-panel) {
@@ -1629,14 +1629,14 @@
     font-size: 24px;
   }
   .page :global(.hero14 .app-content p) {
-    font-size: 16px;
+    font-size: max(16px, var(--font-min));
   }
   .page :global(.hero14 .app-panel) {
     padding: 14px;
   }
   .page :global(.hero14 .action16),
   .page :global(.hero14 .secondary16) {
-    font-size: 15px;
+    font-size: max(15px, var(--font-min));
   }
   .page :global(.hero14 .summary-trio .app-content) {
     padding: 14px 18px;
@@ -1645,7 +1645,7 @@
     font-size: 20px;
   }
   .page :global(.hero14 .summary-trio p) {
-    font-size: 15px;
+    font-size: max(15px, var(--font-min));
   }
 }
 @media (max-width: 360px) {
@@ -1693,7 +1693,7 @@
 .page :global(.analysis-heading21 .secondary16) {
   margin: 0;
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   line-height: 1.4;
   min-height: 42px;
   display: inline-flex;
@@ -1743,7 +1743,7 @@
 .page :global(.selection-note21) {
   margin-left: auto;
   color: #244ea3;
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
 }
 .page :global(.request-reserve21) {
   height: 280px;
@@ -1785,7 +1785,7 @@
   border: 1px solid transparent;
   border-radius: 6px;
   color: #244ea3;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   font-weight: 650;
   line-height: 1.4;
   min-height: 40px;
@@ -1801,7 +1801,7 @@
   min-width: 0;
 }
 .page :global(.source-row21 .file-line) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
 }
 .page :global(.demo16:not(.recipient14) .aim16:not(.input16)) {
   outline: 0;
@@ -1847,7 +1847,7 @@
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   margin-top: 18px;
   padding: 10px 12px;
   border: 1px solid #dce4ee;
@@ -1856,7 +1856,7 @@
   background: #f8fafc;
 }
 .page :global(.source-file21 span) {
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
 }
 .page :global(.code-window21) {
   --code-read: 0;
@@ -1891,7 +1891,7 @@
   padding: 10px 13px;
   border-left: 3px solid #c6a852;
   background: #fffae9;
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
 }
 .page :global(.source-relationship21 p) {
   font-size: 14px !important;
@@ -1911,7 +1911,7 @@
 .page :global(.order-empty21) {
   position: absolute;
   inset: 8px 0 auto;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
 }
 .page:global(.motion16-ready) :global(.feature-copy[data-reveal16]) {
   opacity: 1;
@@ -1969,7 +1969,7 @@
     gap: 8px;
   }
   .page :global(.analysis-heading21 .secondary16) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
     padding: 8px;
   }
   .page :global(.demo16[data-player="records"] .app-window) {
@@ -2010,7 +2010,7 @@
     gap: 8px;
   }
   .page :global(.analysis-heading21 .secondary16) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
     padding: 8px 9px;
     min-height: 42px;
   }
@@ -2037,7 +2037,7 @@
     height: 108px;
   }
   .page :global(.small-action21) {
-    font-size: 13px;
+    font-size: max(13px, var(--font-min));
     padding: 9px 8px;
     min-height: 44px;
   }
@@ -2100,7 +2100,7 @@
     height: 425px;
   }
   .page :global(.analysis-heading21 .secondary16) {
-    font-size: 11px;
+    font-size: max(11px, var(--font-min));
   }
   .page :global(.demo16 .analysis-heading21 h3) {
     font-size: 20px;
@@ -2138,7 +2138,7 @@
   fill: none;
 }
 .page :global(.detail-label22) {
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   color: #718095;
 }
 .page :global(.hero14 .summary-trio .mini-product22) {
@@ -2153,16 +2153,16 @@
   flex-wrap: wrap;
 }
 .page :global(.hero14 .mini-product22 b) {
-  font-size: 16px;
+  font-size: max(16px, var(--font-min));
   line-height: 1.45;
 }
 .page :global(.hero14 .mini-product22 p) {
   margin: 10px 0;
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
   line-height: 1.65;
 }
 .page :global(.hero14 .mini-product22 .mini-caption22) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   color: #61738b;
 }
 .page :global(.mini-record22) {
@@ -2175,14 +2175,14 @@
 }
 .page :global(.mini-record22 span:not(.record-icon22)) {
   display: block;
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   line-height: 1.6;
   color: #526580;
   margin-top: 5px;
 }
 .page :global(.mini-evidence22 span) {
   display: block;
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   line-height: 1.6;
   color: #526580;
   margin-top: 5px;
@@ -2241,7 +2241,7 @@
   padding: 10px;
 }
 .page :global(.code-focus22 .code-line21) {
-  font-size: 16px;
+  font-size: max(16px, var(--font-min));
   line-height: 1.65;
   padding: 4px 8px;
 }
@@ -2250,7 +2250,7 @@
   padding: 8px 12px;
 }
 .page :global(.source-window22 .note-strip) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   margin-top: 12px;
   padding: 10px 12px;
 }
@@ -2292,7 +2292,7 @@
   margin-top: 5px;
 }
 .page :global(.publication-pane22 .editorial22) {
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
   line-height: 1.5;
   margin: 11px 0 0;
 }
@@ -2307,7 +2307,7 @@
 }
 .page :global(.done-actions22 .secondary16) {
   margin-top: 16px;
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
   padding: 11px 14px;
   min-height: 46px;
   display: inline-flex;
@@ -2356,12 +2356,12 @@
   margin-top: 3px;
 }
 .page :global(.source-label22) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   color: #244ea3;
   flex-shrink: 0;
 }
 .page :global(.recipient14 .editorial22) {
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   line-height: 1.5;
   color: #61738b;
   margin-top: 10px;
@@ -2370,7 +2370,7 @@
   min-height: 128px;
 }
 .page :global(.recipient14 .status16) {
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
 }
 .page :global(.recipient14 .evidence-mark16) {
   line-height: 1.8;
@@ -2384,13 +2384,13 @@
     padding: 14px;
   }
   .page :global(.hero14 .mini-product22 b) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
   }
   .page :global(.hero14 .mini-product22 p) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
   }
   .page :global(.code-focus22 .code-line21) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
   }
   .page :global(.code-slot22) {
     height: 260px;
@@ -2404,11 +2404,11 @@
     padding: 9px 13px;
   }
   .page :global(.hero14 .mini-product22 b) {
-    font-size: 13px;
+    font-size: max(13px, var(--font-min));
     line-height: 1.35;
   }
   .page :global(.hero14 .mini-product22 p) {
-    font-size: 13px;
+    font-size: max(13px, var(--font-min));
     line-height: 1.45;
     margin: 5px 0;
   }
@@ -2417,11 +2417,11 @@
     gap: 4px;
   }
   .page :global(.mini-head22 .badge) {
-    font-size: 10px;
+    font-size: max(10px, var(--font-min));
     padding: 2px 6px;
   }
   .page :global(.hero14 .mini-product22 .mini-caption22) {
-    font-size: 11px;
+    font-size: max(11px, var(--font-min));
     line-height: 1.4;
     margin: 3px 0;
   }
@@ -2440,19 +2440,19 @@
     height: 20px;
   }
   .page :global(.mini-record22 span:not(.record-icon22)) {
-    font-size: 11px;
+    font-size: max(11px, var(--font-min));
     line-height: 1.4;
     margin-top: 2px;
   }
   .page :global(.mini-evidence22 span) {
-    font-size: 11px;
+    font-size: max(11px, var(--font-min));
     line-height: 1.4;
     margin-top: 2px;
   }
   .page :global(.hero14 .mini-fact22) {
     padding: 4px 7px;
     margin: 5px 0;
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
   }
   .page :global(.mini-evidence22) {
     padding: 4px 7px;
@@ -2466,13 +2466,13 @@
     border-radius: 0;
   }
   .page :global(.hero14 .mini-product22 .mini-evidence22 b) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
   }
   .page :global(.mini-evidence22 span) {
     margin-top: 0;
   }
   .page :global(.hero14 .mini-product22 .mini-definition22) {
-    font-size: 10px;
+    font-size: max(10px, var(--font-min));
     line-height: 1.25;
     margin: 3px 0;
   }
@@ -2490,7 +2490,7 @@
     margin-top: 10px;
   }
   .page :global(.code-focus22 .code-line21) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
     padding: 5px 4px;
     overflow-wrap: anywhere;
   }
@@ -2502,14 +2502,14 @@
     margin-top: 8px;
   }
   .page :global(.source-window22 .note-strip) {
-    font-size: 11px;
+    font-size: max(11px, var(--font-min));
   }
   .page :global(.source-file21) {
     padding: 8px;
     gap: 3px;
   }
   .page :global(.source-file21 span) {
-    font-size: 10px;
+    font-size: max(10px, var(--font-min));
   }
   .page :global(.demo16[data-player="publication"] .frame14) {
     inset: 12px 8px;
@@ -2529,7 +2529,7 @@
     gap: 10px;
   }
   .page :global(.done-actions22 .secondary16) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
   }
   .page :global(.recipient14 .app-content) {
     padding: 20px;
@@ -2544,13 +2544,13 @@
   .page :global(.source-label22) {
     display: block;
     margin-top: 4px;
-    font-size: 11px;
+    font-size: max(11px, var(--font-min));
   }
   .page :global(.recipient14 .input16) {
     min-height: 145px;
   }
   .page :global(.recipient14 .editorial22) {
-    font-size: 11px;
+    font-size: max(11px, var(--font-min));
   }
 }
 @media (max-width: 360px) {
@@ -2568,7 +2568,7 @@
     padding: 14px;
   }
   .page :global(.code-focus22 .code-line21) {
-    font-size: 13px;
+    font-size: max(13px, var(--font-min));
   }
   .page :global(.recipient14 .app-content) {
     padding: 16px;
@@ -2607,7 +2607,7 @@
   background: #fff;
   color: #244ea3;
   line-height: 1;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   font-weight: 750;
 }
 .page :global(.demo16 .checkrow) {
@@ -2744,7 +2744,7 @@
   }
 }
 .page :global(.hero14 .brief-note27) {
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   line-height: 1.6;
   text-align: left;
   color: #53647b;
@@ -2771,7 +2771,7 @@
 }
 .page :global(.hero14 .selection-result27) {
   min-height: 40px;
-  font-size: 16px;
+  font-size: max(16px, var(--font-min));
 }
 .page :global(.hero14 .selection-result27 p) {
   margin: 6px 0;
@@ -2792,7 +2792,7 @@
 }
 @media (max-width: 760px) {
   .page :global(.hero14 .brief-note27) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
     padding: 0;
     margin-bottom: 10px;
   }
@@ -2806,7 +2806,7 @@
     margin-top: 22px;
   }
   .page :global(.hero14 .selection-result27) {
-    font-size: 15px;
+    font-size: max(15px, var(--font-min));
   }
 }
 .page :global(.hero14 .detail-action28) {
@@ -2816,7 +2816,7 @@
   padding: 7px 10px;
   min-height: 34px;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   color: var(--blue);
 }
 .page :global(.hero14 .detail-action28.aim16) {
@@ -3090,7 +3090,7 @@
   margin: 0;
 }
 .page :global(.ending .catch-gallery-heading34 p) {
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   line-height: 1.6;
   color: #61738b;
   margin: 8px 0 0;
@@ -3104,7 +3104,7 @@
   color: #244ea3;
   background: #fff;
   font: inherit;
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   cursor: pointer;
 }
 .page :global(.catch-gallery-pause34:hover) {
@@ -3116,7 +3116,7 @@
 }
 .page :global(.catch-gallery-static34) {
   display: none;
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   color: #61738b;
 }
 .page :global(.catch-gallery-viewport34) {
@@ -3148,7 +3148,7 @@
   text-align: left;
 }
 .page :global(.ending .catch-example34 .example-type34) {
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
   line-height: 1.5;
   letter-spacing: .02em;
   color: #61738b;
@@ -3164,7 +3164,7 @@
   overflow-wrap: anywhere;
 }
 .page :global(.ending .catch-example34 .example-description34) {
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   line-height: 1.75;
   color: #445874;
   margin: 0 0 18px;
@@ -3173,7 +3173,7 @@
 .page :global(.example-evidence34) {
   border-top: 1px solid #e1e8f2;
   padding-top: 13px;
-  font-size: 12px;
+  font-size: max(12px, var(--font-min));
   line-height: 1.8;
   color: #5b6f8c;
   overflow-wrap: anywhere;
@@ -3224,7 +3224,7 @@
     word-break: keep-all;
   }
   .page :global(.catch-gallery-pause34) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
     padding: 7px 10px;
   }
   .page :global(.catch-gallery-group34) {
@@ -3361,7 +3361,7 @@
   gap: 8px;
 }
 .page :global(#story .demo-label14 span:last-child) {
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
   text-align: right;
 }
 .page :global(#story .caption14) {
@@ -3447,14 +3447,14 @@
   color: #1b2a48;
 }
 .page :global(.examples36 .catch-example34 .example-type34) {
-  font-size: 11px;
+  font-size: max(11px, var(--font-min));
   line-height: 1.5;
   letter-spacing: .02em;
   color: #61738b;
   margin: 0 0 12px;
 }
 .page :global(.examples36 .catch-example34 .example-description34) {
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   line-height: 1.75;
   color: #445874;
   margin: 0 0 18px;
@@ -3468,10 +3468,10 @@
     --sticky-top36: 76px;
   }
   .page :global(#story .demo-label14) {
-    font-size: 10px;
+    font-size: max(10px, var(--font-min));
   }
   .page :global(#story .demo-label14 span:last-child) {
-    font-size: 10px;
+    font-size: max(10px, var(--font-min));
   }
   .page :global(.examples36) {
     padding: 52px 18px 30px;
@@ -3576,7 +3576,7 @@
 }
 .page :global(#story .feature-copy>.caption-copy38) {
   color: #E5EDFA;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   line-height: 1.6;
   text-align: left;
   margin-top: 16px;
@@ -3943,7 +3943,7 @@
   border-radius: 8px;
   background: #244B93;
   color: #fff;
-  font: 650 13px/1.4 "CatchU UI", sans-serif;
+  font: 650 max(13px, var(--font-min))/1.4 "Paperlogy", "CatchU UI", sans-serif;
   white-space: nowrap;
   cursor: pointer;
   text-align: left;
@@ -3993,7 +3993,7 @@
     gap: 20px;
   }
   .page :global(#story .feature-jump42) {
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
     padding-left: 6px;
     padding-right: 6px;
   }
@@ -4016,7 +4016,7 @@
     gap: 4px;
     min-height: 36px;
     padding: 6px 3px;
-    font-size: 12px;
+    font-size: max(12px, var(--font-min));
     border-radius: 6px;
   }
   .page :global(#story .story-stack36>.feature) {
@@ -4416,7 +4416,7 @@
   border-top: 1px solid #ffffff40;
   background: #244B93;
   color: #fff;
-  font: 650 12px/1.5 "CatchU UI", Pretendard, 'Malgun Gothic', sans-serif;
+  font: 650 max(12px, var(--font-min))/1.5 "Paperlogy", "CatchU UI", Pretendard, 'Malgun Gothic', sans-serif;
   text-align: center;
   word-break: keep-all;
 }
@@ -4518,13 +4518,13 @@
 }
 .page :global(.examples36 .catch-gallery-heading34 p) {
   color: #fff;
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
   line-height: 1.6;
   word-break: keep-all;
 }
 @media (max-width: 760px) {
   .page :global(.examples36 .catch-gallery-heading34 p) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
   }
 }
 .page :global(.row-meta) {
@@ -4547,14 +4547,14 @@
 }
 .page :global(.hero-catch52) {
   margin: 14px auto 0;
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
   line-height: 1.75;
   color: #34445b;
   word-break: keep-all;
 }
 @media (max-width: 700px) {
   .page :global(.hero-catch52) {
-    font-size: 14px;
+    font-size: max(14px, var(--font-min));
     margin-top: 12px;
   }
   .page :global(.hero-catch52 br) {
@@ -4586,7 +4586,7 @@
 }
 .page :global(.ending .ending-pin45 .start-note52) {
   margin-top: 14px;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   line-height: 1.7;
   color: #5a687b;
   word-break: keep-all;
@@ -4758,7 +4758,7 @@
   gap: 10px;
   margin-top: 12px;
   color: #243d60;
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   font-weight: 650;
 }
 .page :global(.switch-target) {
@@ -4815,3 +4815,8 @@
     opacity: 1;
   }
 }
+
+/* Google 전용 버튼은 첫 서버 렌더부터 흰 바탕과 컬러 G를 사용한다. */
+.page :global(.cta) { background: #fff; color: #1f1f1f; border: 1px solid #747775; border-radius: 4px; box-shadow: none; }
+.page :global(.cta:hover) { background: #f8faff; }
+.page :global(.google-logo) { flex-shrink: 0; }

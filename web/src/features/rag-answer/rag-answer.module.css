@@ -8,7 +8,7 @@
 
 .heading {
   margin: 0 0 0.75rem;
-  font-size: 1rem;
+  font-size: max(1rem, var(--font-min));
 }
 
 .notice {
@@ -43,14 +43,14 @@
 
 .label {
   margin-left: 0.5rem;
-  font-size: 0.8125rem;
+  font-size: max(0.8125rem, var(--font-min));
   color: var(--color-muted);
 }
 
 /* 출처 단추 뒤의 발행 항목 제목(#559 FR4). 보이는 글자이고 Tab 순서 밖이다. */
 .itemTitle {
   margin-left: 0.5rem;
-  font-size: 0.8125rem;
+  font-size: max(0.8125rem, var(--font-min));
   color: var(--color-muted);
   overflow-wrap: anywhere;
 }
@@ -92,7 +92,7 @@
 
 .qnaDescription {
   margin: 0.25rem 0 0;
-  font-size: 0.875rem;
+  font-size: max(0.875rem, var(--font-min));
   line-height: 1.5;
   color: var(--color-muted);
 }
@@ -110,7 +110,7 @@
 }
 
 .qnaLabel {
-  font-size: 0.9375rem;
+  font-size: max(0.9375rem, var(--font-min));
   font-weight: 600;
 }
 

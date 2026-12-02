@@ -244,7 +244,7 @@ test("BR1.1·BR1.2 메뉴는 「내 자산 · 텍스트 자료 · 프리셋 · �
     globalThis.__presetsNav.pathname = pathname;
     const html = renderToStaticMarkup(createElement(MemberHeader, {}));
     const nav = /<nav[^>]*aria-label="주요 메뉴"[^>]*>(.*?)<\/nav>/s.exec(html)[1];
-    return [...nav.matchAll(/<a([^>]*)>([^<]*)<\/a>/g)].slice(1).map(([, attributes, label]) => [label, /aria-current="page"/.test(attributes)]);
+    return [...nav.matchAll(/<a([^>]*)>([^<]*)<\/a>/g)].map(([, attributes, label]) => [label, /aria-current="page"/.test(attributes)]);
   };
   for (const pathname of ["/presets", "/presets/new", `/presets/${P1}`]) {
     assert.deepEqual(menu(pathname), [["내 자산", false], ["텍스트 자료", false], ["프리셋", true], ["발행본", false], ["JD 관리", false]], pathname);

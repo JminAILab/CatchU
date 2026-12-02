@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { routes } from "@/lib/routes";
@@ -18,7 +20,7 @@ export function GuestHeader() {
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link href={routes.landing} className={styles.brand}>
-          CatchU
+          <Image src="/brand/catchu-logo-blue.png" alt="CatchU" width={800} height={177} className={styles.brandImage} unoptimized />
         </Link>
         {/* 로그인 진입(/login). 실제 Google 로그인 연결은 A 담당(OQ-A1)이다. */}
         <Link href={routes.login} className={styles.startButton}>

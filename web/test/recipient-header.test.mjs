@@ -85,7 +85,7 @@ const { default: RecipientLayout } = await load("app/s/layout.tsx");
 const { MemberHeader } = await load("components/header/member-header.tsx");
 const { ProfileMenu } = await load("components/header/profile-menu.tsx");
 const html = (component, props = {}) => renderToStaticMarkup(createElement(component, props));
-const plain = (markup) => markup.replace(/<[^>]*>/g, "");
+const plain = (markup) => markup.replace(/<img[^>]*alt="([^"]*)"[^>]*>/g, "$1").replace(/<[^>]*>/g, "");
 let h;
 
 beforeEach(() => {
@@ -264,7 +264,7 @@ test("로그아웃 기억은 완료와 결과 없는 즉시 정리에만 남고,
 
 test("수신자 표시 부품은 작성자 메뉴·대화 초기화 안내 없이 기존 menuItem과 이동 없는 브랜드를 쓴다", () => {
   const markup = html(RecipientHeaderView, { status: "signed-out", onLogin() {} });
-  assert.match(markup, /<span class="brandStatic">CatchU<\/span>/);
+  assert.match(markup, /<span class="brandStatic"><img[^>]*src="\/brand\/catchu-logo-blue.png"[^>]*alt="CatchU"[^>]*\/><\/span>/);
   assert.match(markup, /<button type="button" class="menuItem">로그인<\/button>/);
   for (const excluded of ["내 자산", "텍스트 자료", "프리셋", "발행본", "JD 관리", "새로 시작"]) {
     assert.ok(!markup.includes(excluded), excluded);

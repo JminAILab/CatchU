@@ -7,12 +7,12 @@
 .detail dt {
   margin: 0 0 4px;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
 }
 
 .detail dd {
   margin: 0;
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
   overflow-wrap: anywhere;
 }
 
@@ -34,13 +34,13 @@
   border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-surface);
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
 }
 
 .note {
   margin: 0 0 24px;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
 }
 
 .actions {
@@ -55,7 +55,7 @@
   display: inline-block;
   padding: 10px 16px;
   border-radius: 6px;
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -100,7 +100,7 @@
 .skillLabel {
   display: block;
   margin-bottom: 6px;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
 }
 
 .skillEntry {
@@ -121,7 +121,7 @@
   border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-accent);
-  font-size: 15px;
+  font-size: max(15px, var(--font-min));
   font-weight: 600;
   cursor: pointer;
 }
@@ -139,13 +139,13 @@
 .skillMessage {
   margin: 8px 0 0;
   color: var(--color-danger);
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
 }
 
 .skillHint {
   margin: 8px 0;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
 }
 
 .skillBox {
@@ -187,7 +187,7 @@
   background: none;
   color: var(--color-ink);
   font: inherit;
-  font-size: 14px;
+  font-size: max(14px, var(--font-min));
   text-align: left;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -228,5 +228,5 @@
 
 .skillEmpty {
   margin: 4px 2px;
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
 }

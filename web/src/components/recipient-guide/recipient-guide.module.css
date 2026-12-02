@@ -8,7 +8,7 @@
 
 .title {
   margin: 0;
-  font-size: 1rem;
+  font-size: max(1rem, var(--font-min));
 }
 
 /* 제목 단추: 글자 모양은 제목 그대로 두고, 누를 수 있는 자리는 제목 줄 전체다. */

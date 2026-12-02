@@ -8,7 +8,7 @@
 
 .title {
   margin: 0 0 0.75rem;
-  font-size: 1rem;
+  font-size: max(1rem, var(--font-min));
 }
 
 .steps {
@@ -31,5 +31,5 @@
 
 .stepLink {
   color: var(--color-accent);
-  font-size: 0.875rem;
+  font-size: max(0.875rem, var(--font-min));
 }

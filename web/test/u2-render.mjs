@@ -8,6 +8,7 @@ import ts from "typescript";
 
 const srcRoot = new URL("../src/", import.meta.url).href;
 const linkStub = new URL("./u2-next-link-stub.mjs", import.meta.url).href;
+const imageStub = new URL("./common-next-image-stub.mjs", import.meta.url).href;
 
 function withExtension(url) {
   if (/\.(tsx?|mjs|js|css|json)$/.test(new URL(url).pathname)) return url;
@@ -20,6 +21,7 @@ function withExtension(url) {
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "next/link") return { url: linkStub, shortCircuit: true, format: "module" };
+    if (specifier === "next/image") return { url: imageStub, shortCircuit: true, format: "module" };
     if (specifier.startsWith("@/")) return { url: withExtension(new URL(specifier.slice(2), srcRoot).href), shortCircuit: true };
     if ((specifier.startsWith("./") || specifier.startsWith("../")) && context.parentURL?.startsWith(srcRoot)) {
       return { url: withExtension(new URL(specifier, context.parentURL).href), shortCircuit: true };

@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useLayoutEffect, useRef } from "react";
 import type { LogoutRequestResult } from "@/lib/member-session-screen";
 import { ProfileMenu } from "./profile-menu";
@@ -81,7 +83,7 @@ export function RecipientHeaderView({ status, onLogin, onLogout, logoutPending =
   return (
     <header ref={headerRef} className={styles.header}>
       <div className={styles.inner}>
-        <span className={styles.brandStatic}>CatchU</span>
+        <span className={styles.brandStatic}><Image src="/brand/catchu-logo-blue.png" alt="CatchU" width={800} height={177} className={styles.brandImage} unoptimized /></span>
         <div className={styles.group}>
           {status === "signed-out" && <button ref={loginRef} type="button" className={styles.menuItem} onClick={onLogin}>로그인</button>}
           {status === "signed-in" && <ProfileMenu onLogout={onLogout} logoutPending={logoutPending} logoutDisabled={logoutDisabled} />}
