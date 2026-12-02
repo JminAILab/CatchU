@@ -4,7 +4,7 @@
 
 저장소 기준 경로: `docs/design/2026-12-02-mobile-proposal/`
 
-전체 28개: **14,614,599 bytes · 14.614599 MB · 13.937568 MiB**
+전체 28개: **14,619,524 bytes · 14.619524 MB · 13.942265 MiB**
 
 실행·라이선스 19개 + 안내 문서 2개 + 캡처 7개. `docs/README.md` 안내 수정은 이 합계에서 제외한다.
 
@@ -12,7 +12,7 @@ MB = bytes / 1,000,000, MiB = bytes / 1,048,576. 소수점 여섯 자리 반올�
 
 | 상대 경로 | bytes |
 |---|---:|
-| `README.md` | 10,628 |
+| `README.md` | 15,553 |
 | `START.html` | 1,403 |
 | `UPLOAD_FILES.md` | 2,178 |
 | `assets/Pretendard-OFL.txt` | 4,510 |
