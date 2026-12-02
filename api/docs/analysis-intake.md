@@ -8,7 +8,7 @@
 
 ### 고지 v3 — Catch 개편 CR3
 
-v3 판본은 `catchu-real-analysis-notice-v3`다(현재 판본은 아래 「고지 v4 — #663」의 v4). CR3(AI 쪽 판정)가 FR10 확인을 넘어 v2의 2·3·4절만 바꿨다(기능 설계 `aidlc/spaces/default/intents/261103-catch-redesign/construction/cr3-ai-drafts/functional-design/rules.md`의 BR8.2). 1·5절과 머리 문단은 v2 그대로이고 빈 줄 6개는 유지, 줄 수는 35줄이다(아래 NC3 한 줄로 36줄).
+v3 판본은 `catchu-real-analysis-notice-v3`다(현재 판본은 아래 「고지 v5 — #677」의 v5). CR3(AI 쪽 판정)가 FR10 확인을 넘어 v2의 2·3·4절만 바꿨다(기능 설계 `aidlc/spaces/default/intents/261103-catch-redesign/construction/cr3-ai-drafts/functional-design/rules.md`의 BR8.2). 1·5절과 머리 문단은 v2 그대로이고 빈 줄 6개는 유지, 줄 수는 35줄이다(아래 NC3 한 줄로 36줄).
 
 - 2절: 「설명과 질문은 정해진 문장으로 만든다」를 「AI가 바뀐 줄만 보고 쓰고, 다른 AI 서비스가 그 글과 본인 PR 제목·커밋 메시지 첫 줄이 실제 변경과 맞는지 확인해 남긴다」로 바꿨다. CR3 판에 남았던 「질문은 정해진 문장으로 만듭니다」는 [#487](https://github.com/JminAILab/CatchU/issues/487)에서 질문을 AI가 쓰게 되면서 뺐다. v3가 배포되기 전이라 판본은 올리지 않았다(2026-11-09 팀장 결정). 3절은 이미 질문에 Anthropic을 쓴다고 적는다.
 - 3절: 확인에 쓰는 OpenAI OpCo, LLC(미국)와 보내는 것(바뀐 줄·경로, 기록의 글 하나, AI가 쓴 후보·문장, 큰 작업의 파일별 경로·상태·줄 수·앞 5줄), 확인을 Anthropic에 맡길 때의 경우, OpenAI 처리 위치(미국 지역 주소)·보관(남용 감시 기록 최대 30일, 요청마다 끄는 설정 없음)·연락처를 더했다. v2의 「보내지 않는 것: 커밋 메시지, PR과 이슈의 글」은 PR 본문·이슈 글·커밋 메시지 둘째 줄부터로 좁혔다.
@@ -19,11 +19,18 @@ v3 판본은 `catchu-real-analysis-notice-v3`다(현재 판본은 아래 「고�
 
 ### 고지 v4 — #663
 
-현재 `REAL_NOTICE`는 `catchu-real-analysis-notice-v4`다. v3 4절 셋째 줄의 「미공개 Catch도 발행할 때 고를 수 있고, 고르면 공개로 바뀝니다.」 한 문장만 [#663](https://github.com/JminAILab/CatchU/issues/663)에서 2026-11-30 팀장이 확정한 「미공개 Catch는 발행할 수 없습니다.」로 바꿨다. 같은 줄의 다른 문장과 나머지 줄은 v3 그대로이고 36줄·빈 줄 6개도 같다. 시험의 SHA-256과 판본 기대값을 함께 갱신했다.
+v4 판본은 `catchu-real-analysis-notice-v4`다(현재 판본은 아래 「고지 v5 — #677」의 v5). v3 4절 셋째 줄의 「미공개 Catch도 발행할 때 고를 수 있고, 고르면 공개로 바뀝니다.」 한 문장만 [#663](https://github.com/JminAILab/CatchU/issues/663)에서 2026-11-30 팀장이 확정한 「미공개 Catch는 발행할 수 없습니다.」로 바꿨다. 같은 줄의 다른 문장과 나머지 줄은 v3 그대로이고 36줄·빈 줄 6개도 같다. 시험의 SHA-256과 판본 기대값을 함께 갱신했다.
 
 - 근거는 [발행 프리셋 요구사항](../../aidlc/spaces/default/intents/261118-publication-presets/inception/requirements-analysis/requirements.md) FR2.9와 [U1 기능 설계](../../aidlc/spaces/default/intents/261118-publication-presets/construction/u1-preset-contract/functional-design/rules.md) BR3.6이다. 2026-11-19 팀장 결정으로 발행할 때 비공개 Catch를 공개로 바꾸는 동작을 없앴다. 고지는 12월 공개판 기준이므로 현재 구현이 아니라 이 결정에 맞춰 고쳤다.
 - 동의는 분석 요청마다 받으므로 v3에 동의한 회원에게 따로 다시 동의를 받지 않는다. 다음 분석 요청부터 v4에 동의하고, v3 동의의 새 접수·실패 재요청은 `403 CONSENT_REQUIRED`다(아래 「실제 회원의 접수 — #323」).
 - #663 반영 PR의 팀장 승인이 v4의 승인 기록이다.
+
+### 고지 v5 — #677
+
+현재 `REAL_NOTICE`는 `catchu-real-analysis-notice-v5`다. [#677](https://github.com/JminAILab/CatchU/issues/677)에서 결과물 이름을 「Catch」에서 「캐치카드」로 바꾸면서, 고지는 이름만 바꾼 문구로 2026-12-02 팀장이 확정했다. v4에서 Catch가 든 여덟 줄(2절 한 줄, 3절의 「동의하지 않으면」 줄, 4절 여섯 줄)의 Catch만 캐치카드로 바꿨고 다른 글자는 v4 그대로다. 「캐치카드」는 받침이 없어 뒤 조사도 그대로이고, 36줄·빈 줄 6개도 같다. 시험의 SHA-256과 판본 기대값을 함께 갱신했다.
+
+- 동의는 분석 요청마다 받으므로 v4에 동의한 회원에게 따로 다시 동의를 받지 않는다. 다음 분석 요청부터 v5에 동의하고, v4 동의의 새 접수·실패 재요청은 `403 CONSENT_REQUIRED`다(아래 「실제 회원의 접수 — #323」).
+- #677 반영 PR의 팀장 승인이 v5의 승인 기록이다.
 
 ## 기준과 검증 범위
 
@@ -43,7 +50,7 @@ v3 판본은 `catchu-real-analysis-notice-v3`다(현재 판본은 아래 「고�
 
 ## 실제 자료용 고지와 고지 선택 — #322
 
-[#322](https://github.com/JminAILab/CatchU/issues/322)의 2026-10-17 팀장 확정 원문에서 #424의 확정 네 줄(v2), CR3의 2·3·4절(v3, 위 「고지 v3」), #663의 4절 한 문장(v4, 위 「고지 v4」)을 차례로 바꾼 문구를 `src/analysis-intake/analysis-notice.ts`의 `REAL_NOTICE`에 판본 `catchu-real-analysis-notice-v4`로 싣는다. 합성 판본 `catchu-synthetic-analysis-notice-v1`과 다른 값이다. 문구는 12월 공개판 기준이며 설명하는 기능의 현재 구현 여부에 맞춰 고치지 않는다. 배열 한 원소가 한 줄, 빈 원소가 문단 사이 빈 줄이고 응답 `text`는 이를 LF(`\n`)로 이은 일반 텍스트다(HTML·마크다운 아님). 화면 표시는 [#154](https://github.com/JminAILab/CatchU/issues/154)가 맡아 이 문단·줄바꿈에 맞춘다.
+[#322](https://github.com/JminAILab/CatchU/issues/322)의 2026-10-17 팀장 확정 원문에서 #424의 확정 네 줄(v2), CR3의 2·3·4절(v3, 위 「고지 v3」), #663의 4절 한 문장(v4, 위 「고지 v4」), #677의 결과물 이름(v5, 위 「고지 v5」)을 차례로 바꾼 문구를 `src/analysis-intake/analysis-notice.ts`의 `REAL_NOTICE`에 판본 `catchu-real-analysis-notice-v5`로 싣는다. 합성 판본 `catchu-synthetic-analysis-notice-v1`과 다른 값이다. 문구는 12월 공개판 기준이며 설명하는 기능의 현재 구현 여부에 맞춰 고치지 않는다. 배열 한 원소가 한 줄, 빈 원소가 문단 사이 빈 줄이고 응답 `text`는 이를 LF(`\n`)로 이은 일반 텍스트다(HTML·마크다운 아님). 화면 표시는 [#154](https://github.com/JminAILab/CatchU/issues/154)가 맡아 이 문단·줄바꿈에 맞춘다.
 
 `GET /v1/analysis-notice`는 [공통 회원 구분](member-analysis.md#실제개발-회원-구분--322)으로 고지를 고르며 GitHub 연결 상태·공급 방식은 보지 않는다. 응답 두 필드·no-store·인증 조건은 그대로다.
 

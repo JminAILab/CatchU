@@ -38,7 +38,7 @@ export function RecordsDemo() {
                       <div className="app-panel">
                         <div className="panel-title">분석 안내 · 일부 발췌</div>
                         <p>이 동의는 지금 요청하는 분석 한 번에만 쓰입니다.</p>
-                        <p>읽은 기록에서 본인 작업을 묶고 근거 링크를 붙여 Catch로 만듭니다.</p>
+                        <p>읽은 기록에서 본인 작업을 묶고 근거 링크를 붙여 캐치카드로 만듭니다.</p>
                       </div>
                       <p className="subtle">[동의하고 분석 요청]을 누르면 위 안내에 동의하고 선택한 저장소의 분석을 요청합니다.</p>
                     </div>
