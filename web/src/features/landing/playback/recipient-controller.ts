@@ -81,7 +81,6 @@ export function mountRecipient(page: HTMLElement, scope: Scope, motion: MotionPr
     const head = need(area, ".recipient-head");
     const demo = need(area, ".recipient-demo");
     const player = createScenePlayer(root);
-    const stepNote = root.querySelector(".demo-label14 span:last-child");
     const steps: Step[] = STEP_DEFS.map(([label, segments]) => ({ label, segments, duration: segments.reduce((sum, segment) => sum + segment[3], 0), elapsed: 0, done: false }));
     const reduced = () => motion.reduced;
     const positionOf = (step: Step): ScenePosition => mapStep(step, (scene) => sceneOffset(player.config, scene));
@@ -414,7 +413,6 @@ export function mountRecipient(page: HTMLElement, scope: Scope, motion: MotionPr
       const position = positionOf(step);
       render(position);
       setCaption(player.config.captions[position.scene], inner !== "end" ? "" : !step.done ? "이 영역의 끝입니다" : index < steps.length - 1 ? "이 영역의 끝입니다 · 페이지를 내려 다음 단계로" : "이 영역의 끝입니다 · 아래로 이어집니다");
-      if (stepNote) setText(stepNote, inner === "more" ? `${index + 1}/${steps.length} · 아래에 내용이 더 있습니다` : `${index + 1}/${steps.length} — 스크롤로 다음 단계`);
       if ((area.dataset.inner57 || "") !== inner) area.dataset.inner57 = inner;
       Object.assign(root.dataset, {
         step: String(index),

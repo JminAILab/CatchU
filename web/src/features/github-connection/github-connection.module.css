@@ -98,3 +98,11 @@
   text-align: center;
   text-decoration: none;
 }
+
+/* PC 시안의 상태 상자와 한 줄 행동 묶음. 모바일 한 열은 보존한다. */
+@media (min-width: 760px) {
+  .status { padding: 12px 14px; border-radius: var(--radius-control); }
+  .actions { display: flex; flex-wrap: wrap; margin-top: 18px; }
+  .startButton, .primaryLink, .unavailableButton, .backLink { width: auto; border-radius: var(--radius-control); }
+  .unavailableReason { flex-basis: 100%; }
+}

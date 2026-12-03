@@ -9,17 +9,13 @@ import { DemoPointer, WindowChrome } from "./demo-parts";
 export function VerificationDemo() {
   return (
     <section aria-label="기능 03 스크롤 시연" className="demo14 demo16 scroll-demo36" data-player="verification">
-      <div className="demo-label14">
-        <span>스크롤 시연 · 가상 예시</span>
-        <span>스크롤로 단계 이동 · 결과 유지</span>
-      </div>
       <div className="stage14">
         <div aria-hidden="true" className="frame14" data-scene="0">
           <div className="app-window">
             <WindowChrome>
               <span className="tab49 on49">CatchU</span>
               <span className="tab49">GitHub 새 탭</span>
-              가상 예시
+
             </WindowChrome>
             <div className="app-content">
               <h3>request-handler.ts 코드 수정</h3>
@@ -54,7 +50,7 @@ export function VerificationDemo() {
             <WindowChrome>
               <span className="tab49 on49">CatchU</span>
               <span className="tab49">GitHub 새 탭</span>
-              가상 예시
+
             </WindowChrome>
             <div className="app-content">
               <h3>request-handler.ts 코드 수정</h3>

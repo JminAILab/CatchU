@@ -83,7 +83,7 @@ export function ProfileEdit() {
   }
 
   if (!profile) {
-    return <main className={authStyles.page}>
+    return <main className={`${authStyles.page} ${authStyles.accountPage}`}>
       {failed
         ? <>
           <LookupFailedState title="프로필을 불러오지 못했습니다" onRetry={() => { setFailed(false); setAttempt(n => n + 1); }} />
@@ -92,7 +92,7 @@ export function ProfileEdit() {
         : <LoadingState>프로필을 불러오고 있습니다.</LoadingState>}
     </main>;
   }
-  return <main className={authStyles.page}><div className={authStyles.panel}>
+  return <main className={`${authStyles.page} ${authStyles.accountPage}`}><div className={authStyles.panel}>
     <h1 className={authStyles.title}>프로필 수정</h1>
     <p className={authStyles.lead}>서비스에 저장된 프로필을 불러왔습니다. 표시 이름만 필수입니다.</p>
     <form onSubmit={event => { event.preventDefault(); void submit(); }} noValidate>

@@ -74,10 +74,10 @@ export function GitHubConnectionPanel({ notice = null }: { notice?: GitHubNotice
   const nextStep = shownNotice ? noticeNextStep(shownNotice, status) : null;
 
   return (
-    <main className={authStyles.page}>
+    <main className={`${authStyles.page} ${authStyles.accountPage}`}>
       <div className={authStyles.panel}>
         <h1 className={authStyles.title}>GitHub 연결</h1>
-        <p className={authStyles.lead}>{githubConnectionMessages.lead} {githubConnectionMessages.leadNote}</p>
+        <p className={authStyles.lead}>{status ? (status.github === "CONNECTED" ? githubConnectionMessages.connectedLead : status.github === "REAUTH_REQUIRED" ? githubConnectionMessages.reauthLead : githubConnectionMessages.lead) : null} {githubConnectionMessages.leadNote}</p>
         {shownNotice && (
           <p className={`${styles.notice} ${shownNotice.tone === "error" ? styles.noticeError : ""}`}>
             {/* 결과만 알림 영역에 둔다. 다음 행동은 상태를 읽은 뒤 덧붙으므로 밖에 두어 같은 안내를 다시 읽히지 않는다. */}
@@ -95,7 +95,7 @@ export function GitHubConnectionPanel({ notice = null }: { notice?: GitHubNotice
         {status && (
           <>
             <div ref={statusRef} className={styles.status} tabIndex={-1}>
-              <p className={styles.statusLabel}>상태: {status.label}</p>
+              <p className={styles.statusLabel}><span className={`${authStyles.connectionBadge} ${status.github === "CONNECTED" ? authStyles.connectionActive : status.github === "REAUTH_REQUIRED" ? authStyles.connectionWarning : authStyles.connectionInactive}`}><span className={authStyles.connectionIcon} aria-hidden="true">{status.github === "CONNECTED" ? "✓" : status.github === "REAUTH_REQUIRED" ? "!" : "−"}</span>{status.label}</span></p>
               {status.account && <p className={styles.account}>GitHub 계정: {status.account}</p>}
               {status.description && <p className={styles.description}>{status.description}</p>}
             </div>

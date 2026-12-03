@@ -84,9 +84,9 @@ export function ProfileSetup() {
       }
     } finally { if (current()) setBusy(false); }
   }
-  if (failed && !profile) return <main className={styles.page}><LookupFailedState title="프로필을 불러오지 못했습니다" onRetry={() => { setFailed(false); setAttempt(n => n + 1); }} /></main>;
-  if (!profile) return <main className={styles.page}><LoadingState /></main>;
-  return <main className={styles.page}><div className={styles.panel}>
+  if (failed && !profile) return <main className={`${styles.page} ${styles.accountPage}`}><LookupFailedState title="프로필을 불러오지 못했습니다" onRetry={() => { setFailed(false); setAttempt(n => n + 1); }} /></main>;
+  if (!profile) return <main className={`${styles.page} ${styles.accountPage}`}><LoadingState /></main>;
+  return <main className={`${styles.page} ${styles.accountPage}`}><div className={styles.panel}>
     <h1 className={styles.title}>최초 프로필 입력</h1>
     <p className={styles.lead}>표시 이름을 입력해 주세요. 나머지 항목은 선택 사항입니다.</p>
     {recipientReturn && <p>저장하면 보던 받은 링크로 돌아갑니다. 표시 이름만 넣고 나머지는 비워 두어도 됩니다.</p>}

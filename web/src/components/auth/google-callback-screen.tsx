@@ -45,7 +45,7 @@ export function GoogleCallbackScreen({ readGoogleCallback, completeGoogleLogin, 
   }, [view, router]);
 
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${styles.accountPage}`}>
       <div className={styles.panel}>
         <h1 className={styles.title}>Google 로그인</h1>
         {view.phase === "checking" && <LoadingState>{authScreenMessages.callbackChecking}</LoadingState>}

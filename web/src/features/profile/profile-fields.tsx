@@ -63,11 +63,11 @@ export function ProfileFields({ profile, disabled, onChange, skillEditor, onSkil
   }
 
   return <fieldset disabled={disabled} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-    <label className={styles.field}>표시 이름 (필수, 최대 50자)<input className={styles.input} value={profile.displayName} onChange={e => edit("displayName", e.target.value)} autoComplete="nickname" /></label>
-    <label className={styles.field}>한 줄 소개 (최대 200자)<input className={styles.input} value={profile.introduction} onChange={e => edit("introduction", e.target.value)} /></label>
-    <label className={styles.field}>희망 직무 (최대 100자)<input className={styles.input} value={profile.desiredRole} onChange={e => edit("desiredRole", e.target.value)} /></label>
+    <label className={styles.field}><span className={profileStyles.fieldLabel}><span className={profileStyles.fieldName}>표시 이름</span> (필수, 최대 50자)</span><input className={styles.input} value={profile.displayName} onChange={e => edit("displayName", e.target.value)} autoComplete="nickname" /></label>
+    <label className={styles.field}><span className={profileStyles.fieldLabel}><span className={profileStyles.fieldName}>한 줄 소개</span> (최대 200자)</span><input className={styles.input} value={profile.introduction} onChange={e => edit("introduction", e.target.value)} /></label>
+    <label className={styles.field}><span className={profileStyles.fieldLabel}><span className={profileStyles.fieldName}>희망 직무</span> (최대 100자)</span><input className={styles.input} value={profile.desiredRole} onChange={e => edit("desiredRole", e.target.value)} /></label>
     <div className={profileStyles.skillField}>
-      <label className={profileStyles.skillLabel} htmlFor={`${id}-skill`}>기술 (최대 {PROFILE_SKILL_LIMITS.count}개, 각 {PROFILE_SKILL_LIMITS.length}자)</label>
+      <label className={profileStyles.skillLabel} htmlFor={`${id}-skill`}><span className={profileStyles.fieldName}>기술</span> (최대 {PROFILE_SKILL_LIMITS.count}개, 각 {PROFILE_SKILL_LIMITS.length}자)</label>
       <div className={profileStyles.skillEntry}>
         <input id={`${id}-skill`} ref={skillInput} className={styles.input} value={skillEditor.draft} autoComplete="off"
           aria-describedby={skillMessage ? `${id}-skill-message` : undefined}

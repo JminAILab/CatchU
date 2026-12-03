@@ -3,13 +3,13 @@
 [#680](https://github.com/JminAILab/CatchU/issues/680)의 첫 적용 범위다. [PR #676의 시안](../../../docs/design/2026-12-02-mobile-proposal/README.md)에서 브랜드 자산과 글꼴을 가져오고 기존 서비스 컴포넌트에 연결한다. 시안의 모의 인증·저장·발행 코드는 사용하지 않는다.
 
 - `app/globals.css`: Paperlogy 400·500·600·700·800과 PC 글자 크기 하한을 정의한다. 라이선스는 `public/fonts/paperlogy/Paperlogy-OFL.txt`다. 로컬 파일을 사용하며 `font-display: swap`으로 다운로드 중에도 기존 대체 글꼴을 표시한다.
-- `--font-min`: 760px 이상에서 17px, 그 미만에서 0px다. 각 CSS의 `max(기존 크기, var(--font-min))`가 하한만 올린다. 제목의 큰 크기·굵기·행간은 유지한다. 새 크기를 지정할 때도 이 규칙을 사용한다. 화면별 CSS 변경은 이 공통 정책 연결에 한정한다.
+- `--font-min`: 760px 이상에서 17px, 그 미만에서 0px다. 각 CSS의 `max(기존 크기, var(--font-min))`가 하한만 올린다. 제목의 큰 크기·굵기·행간은 유지한다. 새 크기를 지정할 때도 이 규칙을 사용한다. 화면별 디자인은 각 기능의 CSS Modules에서 이 정책을 재사용한다.
 - `public/brand/`: 파란 도토리·흰 C·투명 배경 로고. 800×177 워드마크, 256×256 심벌, 16·32px 탭 아이콘이다. 머리글·바닥글은 원본 비율로 표시한다. 아이콘 링크의 정본은 `app/layout.tsx`의 `metadata.icons` 한 곳이다. 운영 HTML은 `/brand/catchu-icon-blue-16.png`·`/brand/catchu-icon-blue-32.png`를 참조하며 shortcut도 16px PNG를 사용한다. 자동 아이콘 파일(`app/favicon.ico`·`app/icon.png`)은 두지 않는다.
 - `header/`: 기존 링크·수신자 비링크 브랜드·프로필 메뉴 동작을 유지한다. PC 760~900px에서만 메뉴 간격을 줄여 커진 글자가 서로 침범하지 않게 한다.
 - `auth/`: Google 전용 4색 G와 흰 버튼은 첫 렌더부터 CSS로 적용한다. 로그인 제어·진행 중 차단·실패 안내의 동작과 의미는 바꾸지 않는다.
 - `status/`: 로딩·빈 목록·조회 실패를 구분하는 기존 역할과 재시도 콜백을 유지한다. 오류의 붉은 색과 `role="alert"`, 로딩의 `role="status"`를 보존한다.
 
-소개 화면도 공통 브랜드·글꼴·PC 크기와 Google 버튼을 사용한다. 화면별 구조·시연 제어·문구, PDF 전용 선택 버튼, 모바일 전용 배치는 후속 작업이다. #677의 문구 작업과 중복하지 않는다.
+소개 화면도 공통 브랜드·글꼴·PC 크기와 Google 버튼을 사용한다. 계정 화면의 PC 카드·입력 배치는 `auth.module.css`의 `.accountPage` 아래에서만 적용한다. 소개 시연 제어·문구, PDF 전용 선택 버튼, 모바일 전용 배치는 바꾸지 않는다. #677의 문구 작업과 중복하지 않는다.
 
 ## 로컬 확인
 

@@ -1,5 +1,6 @@
 import { WITHDRAWAL_TEXT, type WithdrawalPhase } from "./withdrawal";
 import styles from "./withdrawal.module.css";
+import authStyles from "@/components/auth/auth.module.css";
 
 type WithdrawalViewProps = {
   phase: WithdrawalPhase;
@@ -13,7 +14,9 @@ type WithdrawalViewProps = {
 /** 회원 정보 화면의 [탈퇴] → 확인창 → [탈퇴하기](12월 intent U2 BR7.1). 상태를 갖지 않는 표시 부분이다. */
 export function WithdrawalView({ phase, message, onOpen, onConfirm, onCancel }: WithdrawalViewProps) {
   return (
-    <section className={styles.section} data-testid="withdrawal-section">
+    <section className={`${styles.section} ${authStyles.accountDanger}`} data-testid="withdrawal-section" aria-labelledby="withdrawal-title">
+      <h2 id="withdrawal-title" className={authStyles.accountDangerTitle}>회원 탈퇴</h2>
+      <p className={authStyles.accountDangerDescription}>탈퇴하면 계정과 자료가 삭제되며 되돌릴 수 없습니다.</p>
       {phase === "idle" && (
         <button type="button" className={styles.danger} onClick={onOpen} data-testid="withdrawal-open-button">{WITHDRAWAL_TEXT.button}</button>
       )}

@@ -78,14 +78,10 @@ test("시연 속 버튼·입력은 그림이다: 시연 안에 링크·버튼·�
 
 test("가상 예시·합성 시연 안내가 남아 있다", () => {
   const text = plainText(html);
-  for (const kept of [
-    "자동 시연 · 가상 예시",
-    "이용 흐름을 간략히 표현한 시연입니다.",
-    "합성 시연 · 실제 동의나 분석 요청을 보내지 않습니다.",
-    "가상 예시 · 실제 분석 시간을 나타내지 않습니다.",
-    "아래는 이해를 돕기 위해 내용을 간추린 가상 예시입니다.",
-    "화면의 작업·계정은 설명을 위한 가상 예시이며 실제 분석 결과가 아닙니다.",
-  ]) assert.ok(text.includes(kept), `${kept} 없음`);
+  assert.equal(text.split("이해를 돕기 위한 가상 예시입니다").length - 1, 1);
+  for (const removed of ["자동 시연 · 가상 예시", "3회 후 마지막 화면 유지", "가상 예시 ·", "링크를 받은 사람의 화면"]) assert.ok(!text.includes(removed));
+  assert.ok(text.includes("공유한 자료는 면접관에게 이렇게 보입니다."));
+  assert.ok(text.includes("자료를 읽고 질문하면 AI가 공유된 자료로 답합니다."));
   assert.equal(text.split("https://catchu.dev/s/[예시 토큰]").length - 1, 3, "예시 주소는 토큰 자리가 글자로 적힌 가짜 주소다");
 });
 
@@ -93,7 +89,7 @@ test("검토용 요소가 없고, 아직 없는 메뉴는 링크가 아니다", 
   const text = plainText(html);
   for (const gone of ["로컬 시연 검토", "로컬 검토", "검토용", "검증 전용", "모션 감소 미리보기", "로컬 시안에서는 연결하지 않음"]) assert.ok(!text.includes(gone) && !html.includes(gone), `${gone}이 남아 있다`);
   for (const gone of ["review-ribbon", "inspection14", "status-note", "local-cta", "reduce14"]) assert.ok(!html.includes(gone), `${gone}이 남아 있다`);
-  for (const planned of ["팀 소개", "이용 가이드", "자주 묻는 질문", "이용약관"]) assert.ok(html.includes(`<span class="planned">${planned}</span>`), `${planned}은 누를 수 없는 글자여야 한다`);
+  for (const planned of ["팀 소개", "이용 가이드", "자주 묻는 질문", "이용약관"]) assert.ok(!html.includes(planned), `${planned}은 제공 전 메뉴다`);
 });
 
 test("확정 문구: 제목·기능 제목·면접관·마지막 안내", () => {
@@ -139,7 +135,7 @@ test("스크립트가 꺼진 화면: 기능 네 개에 설명과 결과 화면�
     assert.match(feature, /class="copy-paragraph21 mobile-copy39"/);
     const summary = feature.split('class="summary14"')[1] ?? "";
     assert.match(summary, /class="app-window[ "]/, "결과 화면이 없다");
-    assert.match(plainText(summary), /가상 예시/, "결과 화면에 가상 예시 표시가 없다");
+    assert.ok(plainText(summary).length > 0, "정적 결과 화면의 내용이 없다");
   }
 
   // 작업 사본의 줄바꿈이 CRLF여도(Windows, core.autocrlf=true) 같은 규칙을 찾도록 LF로 맞춘 뒤 본다.
@@ -179,14 +175,23 @@ test("낭독 순서: 고정 배치에서 지금 기능이 아닌 것도 제목�
   assert.doesNotMatch(controller, /feature\.setAttribute\("aria-hidden"/);
 });
 
-// [일시정지]의 초점 테두리(#641): 파란 구역 위에서 기능 바로가기 버튼과 같은 테두리를 쓴다.
-// 실패 조건: 파란 구역용 규칙이 없어져 배경과 거의 같은 기본 테두리(#244ea3)로 돌아감, 바로가기와 값이 달라짐.
-test("초점 테두리: 파란 구역의 [일시정지]는 기능 바로가기와 같은 테두리를 쓴다", () => {
+// #680: 메모지 구역은 흰 배경, 기능 구역은 파란 배경이다. 두 초점 테두리 모두 배경과 3:1 이상 구분되어야 한다.
+test("초점 테두리: 예시 카드와 기능 구역의 배경에서 3:1 이상 구분된다", () => {
   const css = readFileSync(new URL("../src/features/landing/landing.module.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   const rule = (selector) => css.split(`.page :global(${selector}) {\n`)[1]?.split("\n}")[0] ?? "";
+  const luminance = (hex) => {
+    const rgb = hex.length === 3 ? [...hex].map(c => c + c).join("") : hex;
+    const linear = rgb.match(/../g).map(c => parseInt(c, 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    return linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
+  };
   const pause = rule(".examples36 .catch-gallery-pause34:focus-visible");
-  assert.match(pause, /outline: 2px solid #FFD77E;/);
-  assert.equal(pause, rule("#story .feature-jump42:focus-visible"));
+  const focusColor = pause.match(/outline: [23]px solid #([a-f0-9]+);/i)?.[1];
+  const background = rule(".examples36").match(/background: #([a-f0-9]+);/i)?.[1];
+  assert.ok(focusColor && background, "배경과 초점 색이 명시되어야 한다");
+  const values = [luminance(focusColor), luminance(background)].sort((a, b) => b - a);
+  assert.ok((values[0] + .05) / (values[1] + .05) >= 3, "초점 대비가 3:1 미만이다");
+  assert.match(pause, /outline-offset: 3px;/);
+  assert.match(rule("#story .feature-jump42:focus-visible"), /outline: 2px solid #FFD77E;/);
 });
 
 test("대표 시연 시계: 보일 때만 흐르고 3회 뒤 요약으로 바뀌어 멈춘다", () => {

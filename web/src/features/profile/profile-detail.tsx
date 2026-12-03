@@ -32,14 +32,14 @@ export function ProfileDetail() {
   }, [attempt]);
 
   if (!profile) {
-    return <main className={authStyles.page}>
+    return <main className={`${authStyles.page} ${authStyles.accountPage}`}>
       {failed
         ? <LookupFailedState title="프로필을 불러오지 못했습니다" onRetry={() => { setFailed(false); setAttempt(n => n + 1); }} />
         : <LoadingState>프로필을 불러오고 있습니다.</LoadingState>}
     </main>;
   }
   const text = (value: string) => value === "" ? <span className={styles.empty}>입력하지 않았습니다</span> : value;
-  return <main className={authStyles.page}><div className={authStyles.panel}>
+  return <main className={`${authStyles.page} ${authStyles.accountPage}`}><div className={authStyles.panel}>
     <h1 className={authStyles.title}>프로필</h1>
     <p className={authStyles.lead}>서비스에 저장된 내 프로필입니다.</p>
     <dl className={styles.detail}>

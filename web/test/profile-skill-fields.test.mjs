@@ -40,7 +40,7 @@ const chipNames = html => [...html.matchAll(/<button class="skillChipName"[^>]*>
 
 test('입력칸과 [추가]가 위, 안내 문구, 칩 상자 순서로 놓인다', () => {
   const html = render(['TS']);
-  const positions = ['기술 (최대 20개, 각 50자)</label>', '<input id=', '>추가</button>', '기술 칩을 클릭하면 수정할 수 있습니다.', 'class="skillBox"']
+  const positions = ['기술</span> (최대 20개, 각 50자)</label>', '<input id=', '>추가</button>', '기술 칩을 클릭하면 수정할 수 있습니다.', 'class="skillBox"']
     .map(part => html.indexOf(part));
   assert.ok(positions.every(position => position >= 0), `빠진 부분: ${positions}`);
   assert.deepEqual([...positions].sort((a, b) => a - b), positions);
