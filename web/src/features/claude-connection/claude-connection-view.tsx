@@ -19,6 +19,7 @@ type ClaudeConnectionViewProps = {
 export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy, onOpen, onConfirm, onCancel, onRetry }: ClaudeConnectionViewProps) {
   return (
     <main className={`${authStyles.page} ${authStyles.accountPage}`}>
+      <div className={authStyles.accountStack}>
       <div className={authStyles.panel} data-testid="claude-connection">
         <h1 className={authStyles.title}>{CONNECTION_TEXT.title}</h1>
         <p className={authStyles.lead}>{CONNECTION_TEXT.lead}</p>
@@ -27,7 +28,8 @@ export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy
         {lookup?.kind === "loaded" && (
           <>
             <div className={styles.status}>
-              <p className={styles.notice} data-testid="claude-connection-state"><span className={`${authStyles.connectionBadge} ${lookup.status.state === "ACTIVE" ? authStyles.connectionActive : lookup.status.state === "EXPIRED" ? authStyles.connectionWarning : authStyles.connectionInactive}`}><span className={authStyles.connectionIcon} aria-hidden="true">{lookup.status.state === "ACTIVE" ? "✓" : lookup.status.state === "EXPIRED" ? "!" : "−"}</span>{CONNECTION_TEXT.state[lookup.status.state]}</span></p>
+              <p className={styles.notice} data-testid="claude-connection-state"><span className={`${authStyles.connectionBadge} ${lookup.status.state === "ACTIVE" ? authStyles.connectionActive : lookup.status.state === "EXPIRED" ? authStyles.connectionWarning : authStyles.connectionInactive}`}><span className={authStyles.connectionIcon} aria-hidden="true">{lookup.status.state === "ACTIVE" ? "✓" : lookup.status.state === "EXPIRED" ? "!" : "−"}</span><span className={styles.stateLong}>{CONNECTION_TEXT.state[lookup.status.state]}</span><span className={styles.stateShort}>{lookup.status.state === "ACTIVE" ? "연결됨" : lookup.status.state === "EXPIRED" ? "만료됨" : "연결 없음"}</span></span></p>
+              <p className={authStyles.connectionSummary}>{CONNECTION_TEXT.state[lookup.status.state]}</p>
               {lookup.status.expiresAt && (
                 <p className={styles.notice} data-testid="claude-connection-expires">{CONNECTION_TEXT.expiresAt}: {formatExpiresAt(lookup.status.expiresAt)}</p>
               )}
@@ -38,6 +40,11 @@ export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy
             </div>
             {copyResult === "copied" && <p className={styles.pending} role="status" data-testid="claude-connection-copied">{CONNECTION_TEXT.copied}</p>}
             {copyResult === "failed" && <p className={styles.error} role="alert" data-testid="claude-connection-copy-failed">{CONNECTION_TEXT.copyFailed}</p>}
+          </>
+        )}
+
+      </div>
+      {lookup?.kind === "loaded" && (
             <section className={`${styles.section} ${authStyles.accountDanger}`} aria-labelledby="claude-disconnect-title">
               <h2 id="claude-disconnect-title" className={authStyles.accountDangerTitle}>Claude 연결 해제</h2>
               <p className={authStyles.accountDangerDescription}>이 계정의 Claude 연결을 모두 해제합니다. 캐치카드와 자료는 삭제되지 않습니다.</p>
@@ -57,8 +64,7 @@ export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy
                 </div>
               )}
             </section>
-          </>
-        )}
+      )}
         {notice && (
           <p className={notice.tone === "error" ? styles.error : styles.pending} role={notice.tone === "error" ? "alert" : "status"}
             data-testid="claude-connection-notice">{notice.text}</p>
