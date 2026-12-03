@@ -27,7 +27,7 @@ export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy
         {lookup?.kind === "loaded" && (
           <>
             <div className={styles.status}>
-              <p className={styles.notice} data-testid="claude-connection-state">{CONNECTION_TEXT.state[lookup.status.state]}</p>
+              <p className={styles.notice} data-testid="claude-connection-state"><span className={`${authStyles.connectionBadge} ${lookup.status.state === "ACTIVE" ? authStyles.connectionActive : lookup.status.state === "EXPIRED" ? authStyles.connectionWarning : authStyles.connectionInactive}`}><span className={authStyles.connectionIcon} aria-hidden="true">{lookup.status.state === "ACTIVE" ? "✓" : lookup.status.state === "EXPIRED" ? "!" : "−"}</span>{CONNECTION_TEXT.state[lookup.status.state]}</span></p>
               {lookup.status.expiresAt && (
                 <p className={styles.notice} data-testid="claude-connection-expires">{CONNECTION_TEXT.expiresAt}: {formatExpiresAt(lookup.status.expiresAt)}</p>
               )}
@@ -38,7 +38,9 @@ export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy
             </div>
             {copyResult === "copied" && <p className={styles.pending} role="status" data-testid="claude-connection-copied">{CONNECTION_TEXT.copied}</p>}
             {copyResult === "failed" && <p className={styles.error} role="alert" data-testid="claude-connection-copy-failed">{CONNECTION_TEXT.copyFailed}</p>}
-            <section className={styles.section}>
+            <section className={`${styles.section} ${authStyles.accountDanger}`} aria-labelledby="claude-disconnect-title">
+              <h2 id="claude-disconnect-title" className={authStyles.accountDangerTitle}>Claude 연결 해제</h2>
+              <p className={authStyles.accountDangerDescription}>이 계정의 Claude 연결을 모두 해제합니다. 캐치카드와 자료는 삭제되지 않습니다.</p>
               {phase === "idle" && (
                 <button type="button" className={styles.danger} onClick={onOpen} data-testid="claude-connection-disconnect-button">{CONNECTION_TEXT.disconnect}</button>
               )}

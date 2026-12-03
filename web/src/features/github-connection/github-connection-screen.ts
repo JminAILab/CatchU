@@ -30,6 +30,8 @@ export type GitHubNotice = { tone: "info" | "error"; text: string };
 
 export const githubConnectionMessages = {
   lead: "분석을 요청하려면 GitHub 계정을 연결해 주세요.",
+  connectedLead: "GitHub 계정이 연결되어 있습니다.",
+  reauthLead: "분석을 요청하려면 GitHub 계정을 다시 연결해 주세요.",
   leadNote: "연결만으로 저장소 분석이 시작되지 않습니다.",
   loading: "GitHub 연결 상태를 확인하고 있습니다.",
   lookupFailed: "연결 상태를 확인하지 못했습니다",
