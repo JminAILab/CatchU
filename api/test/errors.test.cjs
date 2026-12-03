@@ -198,7 +198,7 @@ test('발행 거부의 details.blockedSources는 UUID·정해진 kind인 줄의 
   const { request } = await start(t);
   const res = await request('/v1/__test/blocked');
   const blocked = assertErrorShape(res, 409, 'CATCH_PRIVATE');
-  assert.equal(blocked.message, '비공개 Catch는 발행할 수 없습니다.');
+  assert.equal(blocked.message, '비공개 캐치카드는 발행할 수 없습니다.');
   assert.deepEqual(blocked.details, { blockedSources: [{ presetId: BLOCKED_PRESET, kind: 'CATCH', sourceId: BLOCKED_SOURCE }] });
   assert.equal(res.text.includes(FAKE_SECRET), false, '줄의 다른 속성(이름 등)은 응답에 담지 않는다');
   const limit = assertErrorShape(await request('/v1/__test/api-error/PRESET_LIMIT_REACHED'), 409, 'PRESET_LIMIT_REACHED');

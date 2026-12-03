@@ -14,7 +14,7 @@
 // S4 공개 Catch 2 + 텍스트 1 발행 (US4.1, BR4.1·BR5.1·BR5.3·BR5.4·BR5.5)
 //   - 기대: 201 { publicationId, url, state: ACTIVE, publishedAt, expiresAt(=발행+2160시간), passwordProtected }. url에만 토큰이 있고
 //           다른 칸·로그에는 없다. published_item 3개가 프리셋 안 순서대로 position 1..3, Catch 사본은 workFacts·subjectContribution·
-//           evidence(position 순)·authorDescription·aiDraft(GENERATED일 때만)·mismatch를 구분해 담고 제목이 없으면 '제목 없는 Catch'.
+//           evidence(position 순)·authorDescription·aiDraft(GENERATED일 때만)·mismatch를 구분해 담고 제목이 없으면 '제목 없는 캐치카드'.
 //           프리셋 순번 1·이름이 항목마다 복사된다. chunkInTransaction 가짜는 발행 트랜잭션의 manager(트랜잭션 활성)로 불리고 그 시점에 밖에서는
 //           발행본이 보이지 않는다. 커밋 뒤 EMBED_PUBLICATION-{id}·BASE_SUMMARY-{id} 두 작업이 { publicationId }로 등록된다(등록 시점에 밖에서
 //           발행본이 보인다). 비밀번호를 주면 scrypt 검증값이 저장되고 원문은 저장·응답·로그에 없다.
@@ -125,7 +125,7 @@ test('S4: 공개 Catch 둘·텍스트 자료를 프리셋 안 순서대로 사�
 
   const stored = await items(row.publication_id);
   assert.deepEqual(stored.map((item) => [item.position, item.item_kind, item.source_id, item.title, item.pdf_copy_key, item.preset_ordinal, item.preset_name]), [
-    [1, 'CATCH', publicCatch, '제목 없는 Catch', null, 1, '[합성] 프리셋'],
+    [1, 'CATCH', publicCatch, '제목 없는 캐치카드', null, 1, '[합성] 프리셋'],
     [2, 'CATCH', privateCatch, '[합성] 둘째 Catch', null, 1, '[합성] 프리셋'],
     [3, 'TEXT_MATERIAL', materialId, '[합성] 자료', null, 1, '[합성] 프리셋'],
   ]);
@@ -282,7 +282,7 @@ test('S5: 미확인 409 CONFIRMATION_REQUIRED → 보호 409 SOURCE_RESTRICTED �
   const hidden = await presetBody(db, a.memberId, [textItem(materialId), catchItem(keptPrivate)]);
   const privateRejected = await publish(a.token, hidden);
   expectError(privateRejected, 409, 'CATCH_PRIVATE');
-  assert.deepEqual(privateRejected.body, { code: 'CATCH_PRIVATE', message: '비공개 Catch는 발행할 수 없습니다.',
+  assert.deepEqual(privateRejected.body, { code: 'CATCH_PRIVATE', message: '비공개 캐치카드는 발행할 수 없습니다.',
     details: { blockedSources: [line(hidden.presetIds[0], keptPrivate)] } });
   assert.deepEqual(await publications(), []);
   assert.equal(await visibility(keptPrivate), 'PRIVATE');

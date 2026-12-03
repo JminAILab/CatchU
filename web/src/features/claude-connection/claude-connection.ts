@@ -17,7 +17,7 @@ export const AUTHORIZE_TEXT = {
   invalid: "연결 요청을 확인할 수 없습니다. Claude에서 다시 시작해 주세요.",
   host: "승인하면 돌아갈 곳",
   warning: "직접 시작한 연결이 아니면 취소하세요",
-  consent: "승인하면 Claude가 내 공개·비공개 Catch와 지금 있는 텍스트 자료, 앞으로 저장할 텍스트 자료를 읽게 됩니다.",
+  consent: "승인하면 Claude가 내 공개·비공개 캐치카드와 지금 있는 텍스트 자료, 앞으로 저장할 텍스트 자료를 읽게 됩니다.",
   reapprove: "전에 동의한 Claude 연결을 다시 승인합니다. 승인해야 Claude가 자료를 읽을 수 있습니다.",
   approveWithConsent: "동의하고 승인",
   approve: "승인",
@@ -30,7 +30,7 @@ export const AUTHORIZE_TEXT = {
 
 export const CONNECTION_TEXT = {
   title: "Claude 연결",
-  lead: "이 주소를 Claude의 연결 설정에 넣으면 Claude에서 내 Catch와 텍스트 자료를 읽을 수 있습니다.",
+  lead: "이 주소를 Claude의 연결 설정에 넣으면 Claude에서 내 캐치카드와 텍스트 자료를 읽을 수 있습니다.",
   loading: "연결 상태를 불러오고 있습니다.",
   lookupFailed: "연결 상태를 불러오지 못했습니다",
   state: {

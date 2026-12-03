@@ -148,7 +148,7 @@ function ManagementPreview({ bindings }: { bindings: RepositoryManagementBinding
       <h2>모의 저장소 관리</h2>
       <p>저장소를 선택하면 모달을 닫고 해당 목록을 다시 불러옵니다.</p>
       {previewRepositories.map((repo) => <p key={repo.repositoryId}><button className={styles.secondaryButton}
-        onClick={() => { setOpen(false); bindings.onShowRepository(repo.repositoryId); }}>{repo.name} Catch 보기</button></p>)}
+        onClick={() => { setOpen(false); bindings.onShowRepository(repo.repositoryId); }}>{repo.name} 캐치카드 보기</button></p>)}
       <button className={styles.primaryButton} onClick={close}>닫고 목록 갱신</button>
     </dialog>}
   </section>;
@@ -162,7 +162,7 @@ function ResponseSettingsPanel() {
   const current = useSyncExternalStore(subscribeSettings, () => settings, () => defaultSettings);
   const label = RESPONSE_MODES.find(([value]) => value === current.mode)?.[1] ?? "";
   return <details className={styles.previewTools} data-testid="preview-response-settings">
-    <summary>검증용 응답 설정(합성 미리보기 전용): {label} · Catch {current.catchDelayMs}ms · 설명 {current.descriptionDelayMs}ms</summary>
+    <summary>검증용 응답 설정(합성 미리보기 전용): {label} · 캐치카드 {current.catchDelayMs}ms · 설명 {current.descriptionDelayMs}ms</summary>
     <div className={styles.previewToolsFields}>
       <label>다음 응답
         <select value={current.mode} data-testid="preview-response-mode"
@@ -176,7 +176,7 @@ function ResponseSettingsPanel() {
           {CONTENT_LENGTHS.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
         </select>
       </label>
-      <label>Catch 상세·저장 응답 지연(ms)
+      <label>캐치카드 상세·저장 응답 지연(ms)
         <input type="number" min={0} max={MAX_DELAY_MS} step={100} value={current.catchDelayMs} data-testid="preview-catch-delay"
           onChange={(event) => changeSettings({ catchDelayMs: parseDelay(event.target.value) })} />
       </label>
@@ -201,7 +201,7 @@ export function AssetsApiPreview() {
       <p>조회 실패는 failure=all, 상세 실패는 failure=detail, 저장 실패는 failure=save로 확인합니다. 작성자 설명 저장의 로그인 만료는 failure=login, 작성자 설명 조회 실패는 failure=description입니다.
         editor=off를 붙이면 작성자 설명 편집기 없이 엽니다.
         저장은 메모리의 합성 자료에만 적용되고 새로고침하면 초기화됩니다.</p>
-      <p>Catch 상세 창 머리말의 「검증용 응답 설정」에서 새로고침 없이 다음 응답과 응답 지연을 바꿀 수 있습니다.</p></div></aside>
+      <p>캐치카드 상세 창 머리말의 「검증용 응답 설정」에서 새로고침 없이 다음 응답과 응답 지연을 바꿀 수 있습니다.</p></div></aside>
     <AssetsConnected api={api} descriptionApi={withoutEditor ? undefined : descriptionApi} repositories={previewRepositories}
       repositoryManagement={(bindings) => <ManagementPreview bindings={bindings} />}
       detailTools={<ResponseSettingsPanel />} />

@@ -23,7 +23,7 @@ import styles from "./repository-management.module.css";
 
 type Props = {
   api: RepositoryApi;
-  /** B(#172)가 주는 콜백. 동의 모달을 열 때 onOpen, 실제로 닫을 때 onClosed, 「Catch 보기」는 onShowRepository, URL 등록 성공은 onRepositoryRegistered. */
+  /** B(#172)가 주는 콜백. 동의 모달을 열 때 onOpen, 실제로 닫을 때 onClosed, 「캐치카드 보기」는 onShowRepository, URL 등록 성공은 onRepositoryRegistered. */
   bindings: RepositoryManagementBindings;
   /**
    * 분석 고지 조회·첫 분석 요청 API(#154). 생략하면 #106의 api.member로 만든 제품 호출을 쓴다.
@@ -35,7 +35,7 @@ type Props = {
 type TabId = "registered" | "add";
 const TABS = [{ id: "registered", label: "등록된 저장소" }, { id: "add", label: "URL로 추가" }] as const;
 const DIALOG_TITLE: Record<DialogTarget["kind"], string> = { request: "분석 요청", retry: "다시 분석 요청", confirm: "보낸 분석 요청 확인" };
-/** B의 내 Catch 목록 제목(assets-view.tsx). 「Catch 보기」 뒤 그 목록으로 초점을 옮긴다. */
+/** B의 내 Catch 목록 제목(assets-view.tsx). 「캐치카드 보기」 뒤 그 목록으로 초점을 옮긴다. */
 const CATCH_LIST_TITLE_ID = "catch-list-title";
 
 /** 모달을 닫거나 쪽을 옮긴 뒤 초점을 둘 곳. */
@@ -250,7 +250,7 @@ export function RepositoryManagement({ api, bindings, requestApi }: Props) {
     returnFocus(opener);
   }
 
-  /** 「Catch 보기」: 같은 페이지 내 Catch 목록에 그 저장소 필터를 적용하고(onShowRepository) 그 목록으로 초점을 옮긴다. */
+  /** 「캐치카드 보기」: 같은 페이지 내 Catch 목록에 그 저장소 필터를 적용하고(onShowRepository) 그 목록으로 초점을 옮긴다. */
   function showCatches(repositoryId: string) {
     bindings.onShowRepository(repositoryId);
     const heading = document.getElementById(CATCH_LIST_TITLE_ID);

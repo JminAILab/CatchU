@@ -103,7 +103,7 @@ export function CatchActions({ item, mutation, onChange, onReload }: {
           </>}
           <p>숨겨도 이미 발행한 발행본에는 그대로 남습니다. 제공을 끝내려면 발행본에서 링크를 중지하세요.</p>
         </> : <p>{restricted ? "원본 저장소가 보호되어 지금은 공개할 수 없습니다."
-          : "작업 사실과 나의 기여가 맞는지 본 뒤 공개하세요. 공개한 Catch만 발행할 수 있습니다."}</p>}
+          : "작업 사실과 나의 기여가 맞는지 본 뒤 공개하세요. 공개한 캐치카드만 발행할 수 있습니다."}</p>}
       </div>
       <DecisionSwitch kind="visibility" titleId={`${baseId}-visibility`} noteId={`${baseId}-visibility-note`}
         on={shown("visibility", isPublic)} onText="공개 설정" offText="미공개" blocked={locked || (!isPublic && restricted)}

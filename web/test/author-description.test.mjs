@@ -4,7 +4,7 @@
 // 먼저 정한 시나리오·기대 결과·실패 조건(U4 기능 명세 S1, BR1.3·BR2.1~BR2.3, NFR7, 새 Catch US1.1·US1.2·US2.1·US3.1·US3.2, BR1.5·BR4.3~BR4.5, #634 완료 기준).
 // 세부 시험 코드는 구현 뒤 쓴다.
 //
-// - 기대: 상세는 기록에서 확인한 내용·Catch 설명 초안·생각해 볼 질문 아래에 작성자 설명을 둔다. AI 초안은 설명 입력칸에 들어가지 않는다.
+// - 기대: 상세는 기록에서 확인한 내용·캐치카드 설명 초안·생각해 볼 질문 아래에 작성자 설명을 둔다. AI 초안은 설명 입력칸에 들어가지 않는다.
 //         설명이 없으면 편집 칸은 「이 작업에서 정한 것」·「어떻게 확인했고 무엇을 고쳤나」·「짚어 볼 곳」 셋이 이 순서로 보이는 label인 3줄 글칸이다.
 //         앞 두 칸 아래 안내 한 줄을 그 글칸이 설명으로 읽고, 「짚어 볼 곳」 아래 안내 네 가지(「위 근거」 없음), 칸 제목 포함 합계 글자 줄이 있다.
 //         글이 저장된 옛 칸은 원래 자리에 원래 제목으로 보인다. Tab 순서는 보이는 글칸 → [설명 저장]이다.
@@ -165,7 +165,7 @@ test("설명 영역: 조작 요소에 data-testid가 있고, 저장 중에는 �
   }
   assert.ok(ready.includes(">쓰던 설명</textarea>"));
   assert.ok(ready.includes("저장하지 않은 변경이 있습니다."));
-  assert.ok(ready.includes("AI가 만든 「Catch 설명 초안」은 이 설명을 바꾸지 않습니다."));
+  assert.ok(ready.includes("AI가 만든 「캐치카드 설명 초안」은 이 설명을 바꾸지 않습니다."));
 
   const saving = panel({ texts: texts({ [MERGED]: "쓰던 설명" }), savedTexts: texts({ "맡은 부분": "옛 칸 글" }), status: { kind: "saving" }, dirty: true });
   const savingFields = textareas(saving);
@@ -270,7 +270,7 @@ test("AC3.2.1·AC3.2.2 편집 안내 첫 문장과 공개 범위 안내가 있�
   const html = panel({});
   const notice = html.slice(html.indexOf("</h3>"), html.indexOf("<form"));
   assert.ok(notice.indexOf("쓰고 싶은 칸만 한두 문장씩 쓰면 됩니다. 빈 칸은 면접관에게 보이지 않습니다.") >= 0);
-  assert.ok(notice.indexOf("쓰고 싶은 칸만") < notice.indexOf("AI가 만든 「Catch 설명 초안」은 이 설명을 바꾸지 않습니다."));
+  assert.ok(notice.indexOf("쓰고 싶은 칸만") < notice.indexOf("AI가 만든 「캐치카드 설명 초안」은 이 설명을 바꾸지 않습니다."));
   assert.ok(notice.includes("비워 두고 저장하면 설명이 지워집니다."));
   assert.ok(notice.indexOf("비워 두고 저장하면") < notice.indexOf("이 글은 링크를 가진 누구나 보고 외부 AI로도 보냅니다. 다른 사람의 이름·평가와 비밀값은 쓰지 마세요."));
   assert.doesNotMatch(html, /경험의 맥락·판단·배운 점을 자유롭게 적어 주세요/);
@@ -324,7 +324,7 @@ test("AC3.1.1 Catch 상세: 기록 내용 → Catch 설명 초안 → 작성자 
     repositories: [], repositoryId: "", tab: "catch", listState: "ready", detailState: "ready", repositoryManagement: null,
   }));
   const facts = html.indexOf("작업에서 확인된 사실");
-  const draft = html.indexOf("<h3>Catch 설명 초안</h3>");
+  const draft = html.indexOf("<h3>캐치카드 설명 초안</h3>");
   const questions = html.indexOf("<h3>생각해 볼 질문");
   const description = html.indexOf("작성자 설명 <span");
   assert.ok(facts > 0 && draft > facts && questions > draft && description > questions, "기록 → AI 초안 → 질문 → 작성자 설명 순서");

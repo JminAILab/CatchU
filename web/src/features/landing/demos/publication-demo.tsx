@@ -29,7 +29,7 @@ export function PublicationDemo() {
                     <span className="check16" data-target="catch">
                       <span data-from="3750">✓</span>
                     </span>
-                    <span>request-handler.ts 코드 수정 · 공개 Catch</span>
+                    <span>request-handler.ts 코드 수정 · 공개 캐치카드</span>
                   </div>
                   <div className="app-panel order16 order21">
                     <b>선택한 항목과 순서</b>

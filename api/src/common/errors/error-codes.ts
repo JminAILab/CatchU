@@ -100,5 +100,5 @@ export const DEFAULT_ERROR_MESSAGES: Record<ErrorCode, string> = {
   INPUT_TOO_LARGE: '입력 길이와 요구사항 수를 줄여 주세요.',
   // 발행 프리셋 U1 기능 설계 BR1.3·BR3.5가 문구를 정했다. 막힌 자료는 details.blockedSources로만 알린다.
   PRESET_LIMIT_REACHED: '프리셋은 50개까지 만들 수 있습니다.',
-  CATCH_PRIVATE: '비공개 Catch는 발행할 수 없습니다.',
+  CATCH_PRIVATE: '비공개 캐치카드는 발행할 수 없습니다.',
 };

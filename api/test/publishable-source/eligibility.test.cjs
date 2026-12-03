@@ -6,7 +6,7 @@
 // - 기록 문제(원 요청 불일치·보호 관측 없음·불완전)는 이유로 바꾸지 않고 PublishIntegrityError. 실패 조건: null이나 SOURCE_RESTRICTED로 조용히 바뀜.
 // - 발행 묶음 판정: 미확인이 하나라도 있으면 그것만, 그다음 기록 문제 → 보호 → 비공개. 실패 조건: 뒤 이유가 앞 이유를 가림.
 // - 글자 수: Catch는 작업 사실·기여·근거 사실·작성자 설명의 코드 포인트 합(제목·초안·주소 제외), 텍스트는 본문, PDF는 SQL 집계(발행과 같은 셈).
-// - 제목이 없는 Catch는 발행과 같은 「제목 없는 Catch」.
+// - 제목이 없는 Catch는 발행과 같은 「제목 없는 캐치카드」.
 // - 앞선 사본 판정: 같은 (종류, 원본 ID)에서 position이 가장 작은 것만 참(BR4.1).
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
@@ -103,8 +103,8 @@ test('Catch 글자 수는 작업 사실·기여·근거 사실·작성자 설명
 });
 
 test('제목이 없는 Catch는 발행과 같은 「제목 없는 Catch」로 보인다(기능 설계 검토 R-07)', () => {
-  assert.equal(UNTITLED_CATCH_TITLE, '제목 없는 Catch');
-  assert.equal(catchTitle({ title: null }), '제목 없는 Catch');
+  assert.equal(UNTITLED_CATCH_TITLE, '제목 없는 캐치카드');
+  assert.equal(catchTitle({ title: null }), '제목 없는 캐치카드');
   assert.equal(catchTitle({ title: '[합성] 있는 제목' }), '[합성] 있는 제목');
 });
 

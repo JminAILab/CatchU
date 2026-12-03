@@ -84,7 +84,7 @@ test("S21 동의 화면: 연결 행이 없으면(NONE) 동의 안내·호스트�
     sending: false, message: null, onApprove() {}, onDeny() {}, onRetry() {},
   }));
   assert.ok(html.includes(AUTHORIZE_TEXT.consent));
-  assert.ok(html.includes("공개·비공개 Catch") && html.includes("앞으로 저장할 텍스트 자료"));
+  assert.ok(html.includes("공개·비공개 캐치카드") && html.includes("앞으로 저장할 텍스트 자료"));
   assert.ok(html.includes('data-testid="claude-authorize-host">claude.ai<'));
   assert.ok(html.includes("직접 시작한 연결이 아니면 취소하세요"));
   assert.ok(html.includes(AUTHORIZE_TEXT.approveWithConsent));

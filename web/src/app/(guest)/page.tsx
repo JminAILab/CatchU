@@ -5,7 +5,7 @@ import { WithdrawnNotice } from "@/features/withdrawal/withdrawal-view";
 
 export const metadata: Metadata = {
   title: "CatchU — GitHub의 작업 기록을, 내 경험을 설명하는 근거로",
-  description: "GitHub 저장소를 분석해 Catch를 만들고, 직접 확인한 것만 선택해 면접관에게 링크로 공유합니다.",
+  description: "GitHub 저장소를 분석해 캐치카드를 만들고, 직접 확인한 것만 선택해 면접관에게 링크로 공유합니다.",
 };
 
 /**

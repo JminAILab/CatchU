@@ -120,8 +120,8 @@ test('Catch 보기는 ownerResultsReady이고 등록 Catch가 있을 때만', ()
 });
 
 test('설명 문구: 성공 0건·실행 불명·반영 실패·복구·실패 반영·부분 실패를 구분하고 재요청은 retry.allowed만 따른다', () => {
-  assert.deepEqual(statusDetails(summary({ processing: 'EMPTY', registeredCatchIds: [] })), ['분석을 마쳤습니다. 검토할 Catch가 없습니다.', UNKNOWN_TEXT]);
-  assert.deepEqual(statusDetails(summary()), ['분석을 마쳤습니다. Catch 1개가 준비되었습니다.', UNKNOWN_TEXT]);
+  assert.deepEqual(statusDetails(summary({ processing: 'EMPTY', registeredCatchIds: [] })), ['분석을 마쳤습니다. 검토할 캐치카드가 없습니다.', UNKNOWN_TEXT]);
+  assert.deepEqual(statusDetails(summary()), ['분석을 마쳤습니다. 캐치카드 1개가 준비되었습니다.', UNKNOWN_TEXT]);
   assert.match(statusDetails(summary({ processing: 'UNCERTAIN', application: 'NOT_READY' }))[0], /아직 확인되지 않았습니다.*실패로 정해진 것은 아니/);
   const applyFailed = statusDetails(summary({ application: 'APPLY_FAILED', ownerResultsReady: false }));
   assert.match(applyFailed[0], /반영하지 못했습니다.*분석 실패와는 다른/);
@@ -135,7 +135,7 @@ test('설명 문구: 성공 0건·실행 불명·반영 실패·복구·실패 �
     'FAILED·NOT_READY는 반영 설명을 붙이지 않는다(E 확인 대기)');
 
   const partial = statusDetails(summary({ processing: 'PARTIAL_FAILED', failures: [{ stage: 'DRAFT', code: 'Y', message: '설명 초안 생성 실패' }] }));
-  assert.deepEqual(partial, ['일부 결과만 제공되었습니다. 준비된 Catch 1개를 볼 수 있습니다.', '실패한 부분: 설명 초안 생성 실패', UNKNOWN_TEXT]);
+  assert.deepEqual(partial, ['일부 결과만 제공되었습니다. 준비된 캐치카드 1개를 볼 수 있습니다.', '실패한 부분: 설명 초안 생성 실패', UNKNOWN_TEXT]);
 });
 
 // #288 닫힌 반영 실패. 응답은 모두 합성이며, 서버가 처리 시한으로 실제 닫은 요청을 읽은 결과가 아니다.

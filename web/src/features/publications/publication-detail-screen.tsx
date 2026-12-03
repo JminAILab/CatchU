@@ -25,7 +25,7 @@ export type DetailDeps = { session: () => unknown; confirm: (message: string) =>
 const browserDeps: DetailDeps = { session: () => accessTokenStore.get(), confirm: (message) => window.confirm(message) };
 
 export const STOP_CONFIRM_MESSAGE = "이 링크를 중지할까요? 중지하면 받은 사람이 이 링크로 열람할 수 없고, 중지한 링크는 되살릴 수 없습니다. 발행본 자체는 남습니다.";
-export const DELETE_CONFIRM_MESSAGE = "이 발행본을 삭제할까요? 사본과 링크가 함께 지워지고 되살릴 수 없습니다. 원본 Catch·텍스트 자료는 그대로 남습니다.";
+export const DELETE_CONFIRM_MESSAGE = "이 발행본을 삭제할까요? 사본과 링크가 함께 지워지고 되살릴 수 없습니다. 원본 캐치카드·텍스트 자료는 그대로 남습니다.";
 
 export type PublicationDetailState = {
   load: "loading" | "ready" | { error: string };

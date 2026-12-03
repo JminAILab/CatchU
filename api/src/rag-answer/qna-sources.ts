@@ -25,7 +25,7 @@ export interface QnaSources {
 export type ItemTagForm = 'TEXT_MATERIAL' | 'PDF_MATERIAL' | 'CATCH_UNTITLED' | 'CATCH_SHARED_SECOND';
 
 /**
- * 표 글자 하나가 가리키는 항목(#653). ordinal은 같은 종류(텍스트 자료·PDF 자료·Catch)가 사본의 앞선 사본에 둘 이상일 때만 붙는
+ * 표 글자 하나가 가리키는 항목(#653). ordinal은 같은 종류(텍스트 자료·PDF 자료·캐치카드)가 사본의 앞선 사본에 둘 이상일 때만 붙는
  * 순서말(「첫째」·「둘째」, 그 종류 안의 발행 순서)이고, 하나뿐이면 null이다.
  */
 export interface ItemTag {
@@ -118,7 +118,7 @@ interface ItemHeader {
 const KOREAN_ORDINALS = ['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째',
   '열한째', '열두째', '열셋째', '열넷째', '열다섯째', '열여섯째', '열일곱째', '열여덟째', '열아홉째', '스무째'] as const;
 
-/** 순서말을 세는 종류. 화면의 종류 표시(텍스트 자료·PDF 자료·Catch)와 같은 묶음이다. */
+/** 순서말을 세는 종류. 화면의 종류 표시(텍스트 자료·PDF 자료·캐치카드)와 같은 묶음이다. */
 const ordinalGroup = (item: PublishedSnapshotItem): string => item.itemKind;
 
 /**
@@ -156,10 +156,10 @@ function itemHeaders(snapshot: PublishedSnapshot): Map<string, ItemHeader> {
 /**
  * 표 글자를 바꿀 화면 글자(#653). 받은 사람 화면의 종류 표시(web snapshot-view.tsx KIND_LABELS)와 같은 말이다.
  * 표 글자(가~버)는 모두 받침이 없어 모델이 받침 없는 조사(가·는·를·와)를 붙인다. 그래서 바꾼 글도 받침 없이 끝나야 조사가 맞는다:
- * 「텍스트 자료」·「PDF 자료」·「Catch」(캐치)는 받침이 없다. 「작업(기록 제목 없음)」(받침 꼴 조사)까지 바꿀 때는 받침이 있는 「Catch 작업」이다.
+ * 「텍스트 자료」·「PDF 자료」·「캐치카드」는 받침이 없다. 「작업(기록 제목 없음)」(받침 꼴 조사)까지 바꿀 때는 받침이 있는 「캐치카드 작업」이다.
  */
 const TAG_SCREEN_NAMES: Record<ItemTagForm, string> = {
-  TEXT_MATERIAL: '텍스트 자료', PDF_MATERIAL: 'PDF 자료', CATCH_UNTITLED: 'Catch', CATCH_SHARED_SECOND: 'Catch',
+  TEXT_MATERIAL: '텍스트 자료', PDF_MATERIAL: 'PDF 자료', CATCH_UNTITLED: '캐치카드', CATCH_SHARED_SECOND: '캐치카드',
 };
 
 /** 순서말을 앞에 붙인 화면 글자. 같은 종류가 둘 이상이면 「첫째 PDF 자료」·「둘째 PDF 자료」로 가른다. 끝 글자는 그대로라 조사가 맞는다. */
@@ -170,7 +170,7 @@ function screenName(tag: ItemTag): string {
 
 /**
  * 표 글자 바로 뒤에 붙어 표 글자와 함께 한 이름으로 바꾸는 머리글 낱말(#653). 자료는 자료를 부르는 말, Catch는 작업을 부르는 말이다.
- * 예: 「다」 텍스트 자료 → 텍스트 자료, 「가」 올린 문서 → PDF 자료, 「나」 작업(기록 제목 없음) → Catch 작업.
+ * 예: 「다」 텍스트 자료 → 텍스트 자료, 「가」 올린 문서 → PDF 자료, 「나」 작업(기록 제목 없음) → 캐치카드 작업.
  * 표 글자가 어느 항목인지 정하므로, 모델이 붙인 말이 그 항목 종류와 달라도(텍스트 자료를 「문서」라 함) 그 항목의 화면 글자로 바꾼다.
  * 목록에 없는 말이 뒤에 오면 표 글자만 바꾸고 뒤 말은 그대로 둔다.
  */
@@ -202,7 +202,7 @@ function endsWordHere(rest: string): boolean {
  * 맨 「문서」·「자료」는 뒤 글자와 이어진 다른 단어면 함께 바꾸지 않는다. 「「가」 문서화」가 「PDF 자료화」가 되면 뜻이 달라지고,
  * 「「가」 자료구조」가 「PDF 자료구조」가 되면 자료 이름과 내용의 경계가 흐려진다(PR #661 리뷰). 표 글자만 바꿔 「PDF 자료 자료구조」로 둔다.
  * 「올린 문서」는 모델이 머리글에서 그대로 옮기는 말이라 늘 함께 바꾼다(「「가」 올린 문서에만」 → 「PDF 자료에만」).
- * 「작업」은 함께 바꾸든 표 글자만 바꾸든 「Catch 작업…」으로 같아서 뒤를 보지 않는다.
+ * 「작업」은 함께 바꾸든 표 글자만 바꾸든 「캐치카드 작업…」으로 같아서 뒤를 보지 않는다.
  */
 function tagWithWordName(tag: ItemTag, word: string, rest: string): string | null {
   if (tag.form === 'TEXT_MATERIAL' || tag.form === 'PDF_MATERIAL') {
@@ -224,7 +224,7 @@ const TAG_IN_TEXT = new RegExp(`「([가-힣]{1,2})」(?:( ?)(${TAG_SUFFIX_PATTE
  * 바꾸는 것은 itemTags에 든 표 글자(보낸 근거의 머리글에 실제로 들어간 것)뿐이고, 그 밖의 「…」 글은 그대로 둔다.
  * 같은 종류가 둘 이상이면 순서말을 붙여 가른다(「「가」와 「나」는」 → 「첫째 PDF 자료와 둘째 PDF 자료는」, 2026-11-29 팀장 결정).
  * 글만 바꾸고 kind·citations·jdRole은 그대로다. 인용은 항목 글 안의 위치를 가리키지 않아 어긋나지 않는다.
- * 게이트의 사실 대조를 지난 뒤에 바꾸므로, 바꿔 넣은 영어 표기(PDF·Catch) 때문에 그 항목이 버려지지 않는다.
+ * 게이트의 사실 대조를 지난 뒤에 바꾸므로, 바꿔 넣은 영어 표기(PDF) 때문에 그 항목이 버려지지 않는다.
  */
 export function replaceItemTags(item: GatedItem, itemTags: ReadonlyMap<string, ItemTag>): GatedItem {
   if (itemTags.size === 0) return item;

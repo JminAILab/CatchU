@@ -882,8 +882,8 @@ test("NFR3.1·NFR1 편집 화면: <b>·<img onerror> 이름과 제목은 글자�
   assert.match(boxOf(html, C1), / checked=""/);
   assert.doesNotMatch(html, /저장소마다 3~5개를 권합니다|최대 20개/, "M3에 없는 옛 머리 두 줄은 그리지 않는다");
   assert.match(html, /<h2 id="preset-sources-title">자료 구성하기<\/h2>/);
-  assert.match(html, /data-testid="preset-catches-note">공개한 Catch 중에서 선택</);
-  assert.match(html, /<h3>내 Catch<\/h3>.*<h3>내 텍스트 자료<\/h3>.*<h3>내 PDF 자료<\/h3>/s);
+  assert.match(html, /data-testid="preset-catches-note">공개한 캐치카드 중에서 선택</);
+  assert.match(html, /<h3>내 캐치카드<\/h3>.*<h3>내 텍스트 자료<\/h3>.*<h3>내 PDF 자료<\/h3>/s);
   assert.match(html, /글 추출이 완료된 PDF만 고를 수 있습니다\./);
   for (const id of ["preset-name-input", "preset-save", "preset-delete", "preset-written-only", "preset-catch-option", "preset-material-option",
     "preset-pdf-option", "preset-order-grip", "preset-remove", "preset-editor-back-link", "preset-editor-list-link"]) {
@@ -911,12 +911,12 @@ test("발행 화면에서 옮겨 온 고르기 동작: 추출 중 PDF는 상태�
   await model.setWrittenOnly(true);
   assert.deepEqual(model.store.get().items.map((item) => item.sourceId), [C1]);
   html = editorHtml(model);
-  assert.match(html, /<label[^>]*><input type="checkbox" data-testid="preset-written-only" checked=""\/>작성자 설명을 쓴 Catch만 보기<\/label>/);
-  assert.match(html, /data-testid="preset-catches-written-empty">작성자 설명을 쓴 Catch가 없습니다</);
+  assert.match(html, /<label[^>]*><input type="checkbox" data-testid="preset-written-only" checked=""\/>작성자 설명을 쓴 캐치카드만 보기<\/label>/);
+  assert.match(html, /data-testid="preset-catches-written-empty">작성자 설명을 쓴 캐치카드가 없습니다</);
   // 목록 실패는 0개로 보이지 않고 [목록 다시 불러오기]가 있으며, 걸러 보기는 그대로 쓸 수 있다.
   await model.setWrittenOnly(false);
   html = editorHtml(model);
-  assert.match(html, /role="alert"[^>]*><p>Catch 목록을 불러오지 못했습니다\. Catch가 없다는 뜻은 아닙니다\. 다시 불러와 주세요\.<\/p><button[^>]*data-testid="preset-sources-retry"/);
+  assert.match(html, /role="alert"[^>]*><p>캐치카드 목록을 불러오지 못했습니다\. 캐치카드가 없다는 뜻은 아닙니다\. 다시 불러와 주세요\.<\/p><button[^>]*data-testid="preset-sources-retry"/);
   assert.doesNotMatch(html, /preset-catches-empty/);
   assert.match(html, /data-testid="preset-written-only"(?![^>]*disabled)/);
   assert.equal(count(api, "repositories"), 1);
