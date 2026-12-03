@@ -30,6 +30,30 @@ export function DemoPointer() {
   );
 }
 
+/**
+ * 내 자산 「저장소 관리」의 머리(제목·연동 상태·탭)와 「등록된 저장소」 목록 제목 줄. 대표 시연과 기능 1이 함께 쓴다.
+ * 글자는 앱(features/repository-management/)과 같다. 「등록된 저장소」 탭이 열린 모습만 그리고, 저장소 선택 단계는 없다.
+ * refresh를 주면 목록 제목 줄 오른쪽에 그 단추(그림)를 둔다.
+ */
+export function RepositoryAreaHead({ refresh }: { refresh?: ReactNode }) {
+  return (
+    <>
+      <div className="rm-head">
+        <h3>저장소 관리</h3>
+        <span className="rm-connected">✓ GitHub 연결됨</span>
+      </div>
+      <div className="rm-tabs">
+        <span className="rm-tab rm-tab-on">등록된 저장소</span>
+        <span className="rm-tab">URL로 추가</span>
+      </div>
+      <div className="rm-list-head">
+        <b>등록된 저장소 1개</b>
+        {refresh}
+      </div>
+    </>
+  );
+}
+
 /** 작업 기록 한 줄 앞의 커밋 모양 아이콘. */
 export function RecordIcon({ label }: { label?: string }) {
   return (
