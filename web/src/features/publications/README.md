@@ -113,12 +113,6 @@ GitHub 주소 판정 `isGithubSourceUrl`과 본문 나누기 `splitGithubLinks`�
 
 ## 시험
 
-- `node --test test/publish.test.mjs`: 발행 API 경로·`{ title, password?, presetIds }` 몸통·201 판정, 작성자 실패 안내 표의 응답별 구분과 문구(막힘 셋·추출 미완료의 `blockedSources`, 400 `presetIds`, 404), 보내기 전 검사(프리셋 0개·6개), 프리셋 고를 수 없는 이유 순서·「외 N개」·5개 다 참과 안내 한 번, 목록 불러오는 중·없음·실패, 확인 단계의 고른 프리셋과 순서, 막힘 줄(이름 찾기·못 찾음·다시 불러오기 실패)과 목록 한 번 다시 불러오기, 404 때 없어진 프리셋 빼기, 실패마다 입력 유지와 편집 단계 복귀, 빈도 초과 버튼 잠금과 자동 재전송 없음, 발행 중 잠금·동의 창 닫기·로그인 변경, 완료 화면의 [링크 열기], 이름을 글자로만 그리기, 화면 `data-testid`. 합성 응답만 쓴다. 자료 고르기 시험은 `test/presets.test.mjs`로 옮겼다.
-- `node --test test/publications-owner.test.mjs`: 목록·상세·중지·삭제 API 경로와 성공 판정, 목록 모델(실패·더 보기·늦은 응답·로그인 변경), 목록 화면([링크 열기]는 `ACTIVE` 행에만), 상세 모델(중지 확인·취소·실패·성공·만료 응답, 삭제 확인·취소·실패 유지·204), 사본 화면(표지 구분·칸 순서·근거 접기(#488), GitHub 주소만 링크, `aiDraft`·제목·그 밖 주소는 글자), GitHub 주소 판정·본문 나누기, 상세 화면([링크 열기]·[링크 중지]는 `ACTIVE`에만, 안내·요약 자리·실패 안내), [URL 복사]의 클립보드 성공·실패. 합성 응답만 쓴다.
-- 새 Catch NC1: 발행 화면의 작은 줄·걸러 보기와 고른 자료 유지·저장소 목록 실패 시험은 발행 프리셋 U2에서 `presets.test.mjs`로 옮겼고(권장 안내 줄·확인 단계의 설명 없는 Catch 안내는 없앰), `publications-owner.test.mjs`·`../../../test/recipient.test.mjs`에 작성자 설명 칸별 보기·링크 이름·텍스트 자료 본문 주소 전체·강조 맞추기를 더했다. 공통 함수는 `node --test test/author-description-sections.test.mjs test/github-link-name.test.mjs`다.
-- 발행 프리셋 U3: `publications-owner.test.mjs`에 상세의 프리셋 탭 줄·받은 사람 화면과 같은 표시·요약 출처로 다른 탭 열기를, `reader-tabs.test.mjs`에 탭 줄·묶기·출처 이동 상태·사본 프리셋 칸 검사를 더했다.
-- 새 Catch NC2: `github-link-name.test.mjs`에 본인 커밋 목록·표지 판정을, `publications-owner.test.mjs`·`../../../test/recipient.test.mjs`에 새 칸 모양 검사·받은 사람 칸 옮기기·저장소 줄·작성 시점·한계 목록·옛 사본·표지 자리(링크·강조 밖)·흉내 글을 더했다.
-- 긴 글 접기(#607): `node --test test/snapshot-fold.test.mjs`. 접는 기준과 12·13줄, 18·19줄 경계, 칸 제목·여백을 뺀 줄 수와 접힌 높이, 펼침 규칙, 접는 틀의 단추·`aria-expanded`·높이 제한, 사본에서 원문 전체가 그대로 그려지는지와 틀 밖에 둘 칸, 숨긴 탭의 패널에도 접는 틀과 원문이 있는지, 단추가 없어질 때 초점을 넘길 조건을 본다. 실제 줄 수 재기·폭 변경·탭을 열 때 다시 세기·출처 이동 차례·초점 이동은 DOM이 필요해 브라우저에서 확인한다.
-- 커버리지: `node --test --experimental-test-coverage --test-coverage-include="src/features/publications/**/*.{ts,tsx}" test/publish.test.mjs test/publications-owner.test.mjs`.
+명령과 검증 범위는 [시험 안내](tests.md)를 따른다.
 
 PC 링크 표시는 [디자인 보완](pc-link-design.md)을 따른다.
