@@ -228,7 +228,12 @@ dialog:has(.reauthNotice) {
  * 760px 미만은 기존 배치와 글자 크기를 유지한다. */
 @media (min-width: 760px) {
   .accountPage {
+    max-width: 1240px;
+    padding-inline: 32px;
     padding-top: 30px;
+    line-height: 1.65;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   .accountPage .panel {
@@ -236,30 +241,34 @@ dialog:has(.reauthNotice) {
     margin-inline: 0;
     padding: 22px 24px;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-control);
+    border-radius: 12px;
     background: var(--color-surface);
   }
 
   .accountPage .title {
+    margin-bottom: 0;
     font-size: 26px;
     line-height: 1.3;
     letter-spacing: -0.8px;
     overflow-wrap: anywhere;
   }
 
-  .accountPage .lead,
-  .accountPage .recipientLead {
-    margin-bottom: 22px;
-  }
+  .accountPage .lead { margin: 6px 0 0; }
+  .accountPage .recipientLead { margin: 6px 0 18px; }
+  .accountPage form { margin-top: 16px; }
 
   .accountPage .field {
-    gap: 8px;
-    margin-bottom: 18px;
+    gap: 6px;
+    margin-bottom: 16px;
     font-weight: 600;
   }
 
   .accountPage .input {
     min-height: 44px;
+    height: 44px;
+    padding: 0 14px;
+    border-color: #7f8fa4;
+    border-radius: 7px;
     background: var(--color-surface);
     color: var(--color-ink);
     font-weight: 400;
@@ -268,8 +277,16 @@ dialog:has(.reauthNotice) {
   .accountPage .error {
     padding: 10px 12px;
     border-radius: var(--radius-control);
-    background: #fff3f2;
+    background: var(--color-danger-wash);
   }
+  .accountPage .submit, .accountPage .submitLink { width: auto; display: inline-flex; min-height: 40px; padding: 8px 16px; border: 1px solid transparent; font-weight: 600; }
+  .accountPage .submit:hover:not(:disabled), .accountPage .submitLink:hover { background: #183a7b; }
+  .accountPage .googleButtonReady { width: auto; margin-top: 18px; }
+  .accountPage .error { font-weight: 600; padding-left: 38px; background-image: var(--error-icon); background-repeat: no-repeat; background-position: 12px 13px; }
+  .accountPage .error p { margin: 0; }
+  .accountPage .error p + p { margin-top: 8px; }
+  .accountPage button:disabled:not(.googleButtonReady) { opacity: 1; background: #e8edf4; color: #536477; border-color: #bdc9d8; box-shadow: none; }
+  .accountPage .input:disabled { border-color: var(--color-line-strong); background: var(--color-background); color: var(--color-muted); }
 }
 
 /* #685: 기존 모바일 배치를 유지하고 PC 연결 상태·위험 작업만 구분한다. */
@@ -288,11 +305,23 @@ dialog:has(.reauthNotice) {
     font-weight: 600;
     overflow-wrap: anywhere;
   }
-  .connectionActive { background: #edf3ff; color: #244f9c; }
-  .connectionWarning { background: #fff3f2; color: var(--color-danger); }
+  .connectionActive { background: #edf3fc; color: #183a7b; }
+  .connectionWarning { background: #fbf5e4; color: #746133; }
   .connectionInactive { background: var(--color-background); color: var(--color-muted); border-color: var(--color-line); }
   .connectionIcon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1em; height: 1em; border: 1px solid currentColor; border-radius: 50%; line-height: 1; }
-  .accountPage .accountDanger { margin-top: 24px; padding: 18px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-surface); }
-  .accountDangerTitle { display: block; margin: 0; font-size: max(16px, var(--font-min)); font-weight: 700; }
-  .accountDangerDescription { display: block; margin: 4px 0 12px; color: var(--color-muted); overflow-wrap: anywhere; }
+  .accountPage .accountDanger { margin-top: 16px; padding: 22px 24px; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-surface); }
+  .accountDangerTitle { display: block; margin: 0; font-size: 18px; font-weight: 700; }
+  .accountDangerDescription { display: block; margin: 4px 0 12px; color: var(--color-body); overflow-wrap: anywhere; }
+  .accountDanger > button { min-height: 34px; padding: 5px 12px; border-radius: 7px; }
+}
+
+@media (min-width: 760px) and (max-width: 860px) {
+  .accountPage .panel, .accountPage .accountDanger { padding: 18px 16px; }
+}
+
+.accountStack { max-width: 400px; margin-inline: auto; }
+.connectionSummary { display: none; }
+@media (min-width: 760px) {
+  .accountStack { max-width: 720px; margin-inline: 0; }
+  .connectionSummary { display: block; margin: 6px 0 0; font-weight: 700; }
 }

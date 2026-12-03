@@ -4869,3 +4869,14 @@
     opacity: 1;
   }
 }
+
+/* #680 최종 시안의 PC 본문 크기·굵기. 재생 배치와 모바일 값은 유지한다. */
+@media (min-width: 760px) {
+  .page :global(.cta) { font-weight: 600; }
+  .page :global(.feature-copy h2) { font-weight: 700; }
+  .page :global(.ending p:not(.eyebrow)) { font-size: 18px; }
+}
+@media (min-width: 901px) {
+  .page :global(.hero-definition) { font-size: 18.5px; }
+  .page :global(.feature-copy p:not(.eyebrow)) { font-size: 18px; }
+}

@@ -142,6 +142,14 @@
 
 .brandImage { display: block; width: 104px; height: auto; }
 .brand, .brandStatic { flex-shrink: 0; }
+@media (min-width: 760px) {
+  .inner { max-width: 1240px; padding-inline: 32px; }
+  .brandImage { width: auto; height: 26px; }
+  .group { gap: 4px; }
+  .brand { margin-right: 24px; }
+  .menuItem, .menuItemActive { padding-inline: 10px; font-weight: 500; color: var(--color-muted); }
+  .menuItemActive { color: var(--color-accent); font-weight: 600; }
+}
 /* PC 최소 글자 크기에서 기존 한 줄 메뉴가 서로 침범하지 않게 간격만 보정한다. */
 @media (min-width: 760px) and (max-width: 900px) {
   .memberInner { gap: 8px; padding-inline: 12px; }

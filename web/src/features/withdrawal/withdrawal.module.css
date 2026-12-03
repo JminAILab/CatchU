@@ -64,3 +64,10 @@
   background: var(--color-surface);
   text-align: center;
 }
+
+@media (min-width: 760px) {
+  .danger, .secondary { min-height: 40px; padding: 8px 16px; border-radius: var(--radius-control); font-weight: 600; }
+  .danger { border-color: #e3c1bd; }
+  .secondary { border-color: var(--color-line-strong); background: #fff; }
+  .confirm { background: var(--color-danger-wash); border-color: #e3c1bd; }
+}
