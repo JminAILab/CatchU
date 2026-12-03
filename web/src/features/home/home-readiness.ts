@@ -74,7 +74,7 @@ export function homeView(lookup: HomeLookup, startBlockedReason: string | null):
         status: "GitHub 미연결",
         step: "github",
         title: "GitHub를 먼저 연결해 주세요",
-        description: "분석을 요청하려면 먼저 프로필에서 GitHub를 연결해야 합니다. 연결한 뒤 내 자산에서 레포를 연결합니다.",
+        description: "분석을 요청하려면 먼저 프로필에서 GitHub를 연결해야 합니다. 연결한 뒤 내 자산에서 저장소를 등록합니다.",
         action: toGitHub("프로필에서 GitHub 연결"),
       };
     case "REAUTH_REQUIRED":
@@ -86,21 +86,21 @@ export function homeView(lookup: HomeLookup, startBlockedReason: string | null):
         status: "GitHub 재연결 필요",
         step: "github",
         title: "GitHub 연결을 다시 확인해 주세요",
-        description: "연결된 GitHub를 다시 확인해야 저장소를 연결하고 분석을 요청할 수 있습니다.",
+        description: "연결된 GitHub를 다시 확인해야 저장소를 등록하고 분석을 요청할 수 있습니다.",
         action: toGitHub("GitHub 다시 연결"),
       };
     case "CONNECTED":
       if (!status.hasAcceptedAnalysisRepository) {
-        // 레포 연결 단계(초안 §5.4). 저장소 선택·동의·분석 요청은 내 자산에서 하며 홈은 이동만 한다.
+        // 레포 연결 단계(초안 §5.4). 저장소 등록·동의·분석 요청은 내 자산에서 하며 홈은 이동만 한다.
         return {
           kind: "guide",
           github: "CONNECTED",
           readiness: "repository",
           status: "GitHub 연결됨",
           step: "repository",
-          title: "분석할 레포를 연결해 주세요",
-          description: "분석할 레포는 내 자산의 저장소 관리에서 연결합니다. 저장소 선택·동의·분석 요청을 그곳에서 한 번에 진행합니다.",
-          action: { kind: "link", label: "내 자산에서 레포 연결", href: routes.assets },
+          title: "저장소를 등록하고 분석을 요청해 주세요",
+          description: "분석할 저장소는 내 자산의 저장소 관리에서 등록합니다. 그다음 「등록된 저장소」의 [분석 요청]에서 분석 안내를 읽고 동의해 요청합니다.",
+          action: { kind: "link", label: "내 자산에서 저장소 관리", href: routes.assets },
         };
       }
       // 준비 완료. 초안 §5.5의 두 상자 구성은 [제안·미채택]이라 연결 안내 틀에 내 자산 이동 하나만 둔다(문구는 제안).
