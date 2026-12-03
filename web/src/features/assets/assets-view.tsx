@@ -195,7 +195,7 @@ export function AssetsView(props: AssetsViewProps) {
             <p className={styles.count} aria-live="polite">{props.dataMode === "api" ? "불러온 " : ""}{visibleItems.length}개의 캐치카드</p>
             <ul className={styles.grid}>
               {visibleItems.map((item) => (
-                <li key={item.catchId} className={styles.card}>
+                <li key={item.catchId} className={styles.card} data-visibility={item.visibility}>
                   <div className={styles.cardMeta}>
                     <p className={styles.repository}>{repositories.find((repo) => repo.repositoryId === item.repositoryId)?.name ?? "저장소 정보 없음"}</p>
                     <StatusBadges item={item} />

@@ -28,6 +28,7 @@ export type PdfUploadFormProps = {
 export function PdfUploadForm({ status, limitReached, onSubmit }: PdfUploadFormProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState("");
+  const [fileName, setFileName] = useState("");
   const busy = status.kind === "uploading";
   const blocked = busy || limitReached;
 
@@ -37,6 +38,7 @@ export function PdfUploadForm({ status, limitReached, onSubmit }: PdfUploadFormP
     const uploaded = await onSubmit(Array.from(fileRef.current?.files ?? []), title);
     if (uploaded) {
       setTitle("");
+      setFileName("");
       if (fileRef.current) fileRef.current.value = "";
     }
   }
@@ -49,8 +51,10 @@ export function PdfUploadForm({ status, limitReached, onSubmit }: PdfUploadFormP
       <form onSubmit={(event) => { void submit(event); }} noValidate>
         <label className={styles.field} htmlFor="pdf-file-input">PDF 파일
           <input id="pdf-file-input" ref={fileRef} type="file" accept="application/pdf,.pdf" data-testid="pdf-file-input"
-            disabled={blocked} aria-describedby="pdf-file-help" />
+            disabled={blocked} aria-describedby="pdf-file-help"
+            onChange={(event) => setFileName(Array.from(event.target.files ?? []).map((file) => file.name).join(", "))} />
         </label>
+        <p className={styles.fileName} aria-live="polite" data-testid="pdf-file-name">{fileName || "선택한 파일 없음"}</p>
         <p id="pdf-file-help" className={styles.small}>
           파일 하나, {Math.round(PDF_LIMITS.fileSizeBytes / (1024 * 1024))} MB 이하, 50쪽까지. 올린 뒤 쪽별 글을 추출합니다.
         </p>

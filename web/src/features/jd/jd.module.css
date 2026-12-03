@@ -24,3 +24,19 @@
 .citation blockquote { margin: .5rem 0; }
 .label { font-size: max(.8rem, var(--font-min)); font-weight: 600; }
 @media (max-width: 680px) { .columns { grid-template-columns: 1fr; } }
+
+/* #681: JD 관리에만 적용하고 발행·수신 화면의 요약·결과 부품은 유지한다. */
+@media (min-width: 760px) {
+  .managementPage { max-width: 1120px; padding: 32px 24px 64px; color: var(--color-ink); line-height: 1.6; }
+  .managementPage h1 { margin-top: 0; font-size: 28px; line-height: 1.35; letter-spacing: -.8px; }
+  .managementPage > p { color: var(--color-muted); margin-bottom: 28px; }
+  .managementPage h2 { margin-top: 0; font-size: 20px; }
+  .managementPage .management { gap: 24px; grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); }
+  .managementPage .card { padding: 22px 24px; border-color: var(--color-line); border-radius: var(--radius-control); }
+  .managementPage .field input, .managementPage .field textarea { padding: 10px 12px; border-color: #c8d3e2; border-radius: 7px; }
+  .managementPage .card button { min-height: 44px; padding: 10px 16px; border: 1px solid #c8d3e2; border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font-weight: 600; }
+  .managementPage .card button[type="submit"] { background: var(--color-accent); border-color: var(--color-accent); color: white; box-shadow: 0 4px 10px #36557812; }
+  .managementPage .list button { width: 100%; text-align: left; overflow-wrap: anywhere; }
+  .managementPage .list button[aria-pressed="true"] { background: #edf3fc; border-color: var(--color-accent); }
+  .managementPage [role="alert"] { padding: 12px 14px; border: 1px solid #e3c1bd; border-radius: var(--radius-control); color: var(--color-danger); background: #fbefed; overflow-wrap: anywhere; }
+}

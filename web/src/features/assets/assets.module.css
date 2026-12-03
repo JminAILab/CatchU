@@ -127,7 +127,7 @@
 .evidenceLimits { margin-top: 10px; padding: 10px 12px; background: var(--color-background); border-radius: 6px; font-size: max(13px, var(--font-min)); }
 .evidenceLimits ul { margin: 2px 0 0; }
 .detailSection .evidenceLimits li { font-size: max(13px, var(--font-min)); line-height: 1.7; }
-.small { font-size: 12px !important; font-weight: 400; color: var(--muted); }
+.small { font-size: max(12px, var(--font-min)) !important; font-weight: 400; color: var(--muted); }
 .draft { white-space: pre-wrap; border-left: 3px solid #9bb3db; padding: 12px 16px; border-radius: 0 8px 8px 0; background: #f8fafc; }
 
 /* 쓰기 칸. 한 줄 배치에서도 옅은 바탕으로 기록 칸과 구분한다. */
@@ -226,4 +226,24 @@
   .detailTitle { font-size: 20px; }
   .writeColumn { margin: 26px -20px 0; padding: 22px 20px 24px; }
   .decisionBar { margin: 0 -20px; padding: 18px 20px 22px; }
+}
+
+/* #681: PC 시안의 카드·상태 모양. 목록 순서·상세 두 칸·모바일 규칙은 유지한다. */
+@media (min-width: 760px) {
+  .workspace { padding: 32px 24px 64px; }
+  .pageHeading h1 { font-size: 28px; }
+  .listSection { margin-top: 24px; }
+  .listOverview { padding: 22px 24px; border-radius: var(--radius-control); }
+  .grid { gap: 16px; }
+  .card { padding: 20px; border: 1px solid #d4dbe4; border-radius: 6px; background: #eef1f5; box-shadow: none; }
+  .card[data-visibility="PUBLIC"] { background: #d2e0fb; border-color: #b8cbea; }
+  .cardMeta { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+  .cardTitle::after, .cardDetails::after { border-radius: 6px; }
+  .card h3 { font-size: max(18px, var(--font-min)); margin-top: 12px; }
+  .badge, .publicBadge { background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-line); border-radius: 6px; }
+  .warningBadge { background: #f7b8bd; color: #84232d; border: 1px solid #de8790; border-radius: 6px; }
+  .cardFooter { border-color: rgb(32 43 56 / 15%); flex-wrap: wrap; gap: 8px; }
+  .primaryButton { background: var(--color-accent); border-color: var(--color-accent); }
+  .dialog input, .dialog textarea, .filter select { border-radius: 7px; }
+  .readOnlyNotice { border-radius: var(--radius-control); }
 }

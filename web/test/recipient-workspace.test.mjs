@@ -84,7 +84,17 @@ test("#615 기준 폭: 스크립트의 WIDE_QUERY와 CSS의 좌우 배치 기준
   assert.ok(css.includes("height: max(160px, calc(100dvh - var(--ws-top, 12px) - 12px));"), "작업 칸 높이는 --ws-top과 끝 간격으로 정한다");
   assert.ok(css.includes("margin-bottom: calc(var(--ws-top, 12px) - 12px);"), "줄어든 높이만큼 아래 여백으로 문서 높이를 채운다");
   // 돌아가기 줄은 CSS 폭 기준으로 숨기지 않는다(숨기면 폭 바뀜을 알기 전에 단추가 초점을 잃는다, 2026-11-25 팀장 댓글).
-  assert.equal(count(src("features/publications/publications.module.css"), "@media (min-width:"), 0);
+  const sharedCss = src("features/publications/publications.module.css");
+  // #681의 PC 모양은 프리셋 안에서만 바뀐다. 수신 화면의 돌아가기 줄에 폭 규칙이 새지 않는지 검사한다.
+  const mediaBlocks = [...sharedCss.matchAll(/@media \(min-width: 760px\)\s*\{\s*((?:[^{}]+\{[^{}]*\}\s*)+)\}/g)];
+  assert.equal(mediaBlocks.length, 1, "프리셋의 PC 규칙 하나만 허용한다");
+  assert.equal(count(sharedCss, "@media (min-width:"), mediaBlocks.length, "그 밖의 폭 규칙은 금지한다");
+  for (const block of mediaBlocks) {
+    for (const rule of block[1].matchAll(/([^{}]+)\{[^{}]*\}/g)) {
+      assert.ok(rule[1].split(",").every((selector) => /^\.presetPage(?:\s|$)/.test(selector.trim())),
+        `프리셋 밖으로 적용되는 규칙: ${rule[1]}`);
+    }
+  }
 });
 
 test("#615 휠 순서: 내릴 때는 안내가 지나갈 때까지 페이지 먼저, 올릴 때는 칸 안쪽이 맨 위에 닿은 뒤 페이지다", () => {
