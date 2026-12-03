@@ -136,20 +136,25 @@ const descriptionApi = createAuthorDescriptionApi(async (path, options = {}) => 
   return readApiResponse(Response.json({ authorDescription: stored, authorDescriptionUpdatedAt: stored === null ? null : new Date().toISOString() }));
 });
 
+/**
+ * 내 자산 콜백(assets-connected.tsx의 RepositoryManagementBindings)을 확인하는 모의 저장소 관리(#687). 실제 영역은 /preview/repository-management에서 본다.
+ * 앱처럼 [캐치카드 보기]는 모달 밖에 두고 onShowRepository만 부른다. 동의 모달은 열기 직전에 onOpen, 닫을 때(닫기 단추·Esc)마다 onClosed를 한 번 부른다.
+ */
 function ManagementPreview({ bindings }: { bindings: RepositoryManagementBindings }) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (open) dialog.current?.showModal(); }, [open]);
   function close() { setOpen(false); bindings.onClosed(); }
-  return <section className={styles.managementPlaceholder}>
-    <div><h2>연결 관리 콜백 확인용</h2><p>D의 실제 저장소 관리 화면은 연결 전입니다.</p></div>
-    <button className={styles.secondaryButton} onClick={() => { bindings.onOpen(); setOpen(true); }}>연결 관리 열기 (모의)</button>
-    {open && <dialog ref={dialog} className={styles.dialog} aria-label="모의 저장소 관리" onCancel={(e) => { e.preventDefault(); close(); }}>
-      <h2>모의 저장소 관리</h2>
-      <p>저장소를 선택하면 모달을 닫고 해당 목록을 다시 불러옵니다.</p>
-      {previewRepositories.map((repo) => <p key={repo.repositoryId}><button className={styles.secondaryButton}
-        onClick={() => { setOpen(false); bindings.onShowRepository(repo.repositoryId); }}>{repo.name} 캐치카드 보기</button></p>)}
-      <button className={styles.primaryButton} onClick={close}>닫고 목록 갱신</button>
+  return <section className={styles.managementPlaceholder} aria-label="모의 저장소 관리">
+    <div><h2>저장소 관리 콜백 확인용</h2><p>실제 저장소 관리 화면은 /preview/repository-management에서 봅니다.</p>
+      {previewRepositories.map((repo) => <p key={repo.repositoryId}><button type="button" className={styles.secondaryButton}
+        onClick={() => bindings.onShowRepository(repo.repositoryId)}>{repo.name} 캐치카드 보기</button></p>)}
+    </div>
+    <button type="button" className={styles.secondaryButton} onClick={() => { bindings.onOpen(); setOpen(true); }}>동의 모달 열기 (모의)</button>
+    {open && <dialog ref={dialog} className={styles.dialog} aria-label="모의 동의 모달" onCancel={(e) => { e.preventDefault(); close(); }}>
+      <h2>모의 동의 모달</h2>
+      <p>분석을 요청하지 않는 모의 모달입니다. 닫으면(닫기·Esc) 내 자산 목록을 다시 불러옵니다.</p>
+      <button type="button" className={styles.primaryButton} onClick={close}>닫기</button>
     </dialog>}
   </section>;
 }

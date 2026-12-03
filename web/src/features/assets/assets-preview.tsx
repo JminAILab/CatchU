@@ -59,9 +59,9 @@ export function AssetsPreview() {
         onRetryList={() => changeQuery({ scenario: "ready" })}
         onRetryDetail={() => changeQuery({ detailScenario: "ready" })}
         repositoryManagement={
-          <section className={styles.managementPlaceholder} aria-label="저장소 연결 관리 삽입 자리">
-            <div><h2>GitHub 저장소 연결 관리</h2><p>저장소 연결과 분석 상태를 확인하는 영역이 이곳에 들어갑니다.</p></div>
-            <span className={styles.placeholderLabel}>연결 관리 영역 · 연동 예정</span>
+          <section className={styles.managementPlaceholder} aria-label="저장소 관리 자리">
+            <div><h2>저장소 관리</h2><p>제품 화면에서는 이 자리에 저장소 관리(등록된 저장소·URL로 추가)가 들어갑니다. 실제 영역은 /preview/repository-management에서 봅니다.</p></div>
+            <span className={styles.placeholderLabel}>저장소 관리 자리</span>
           </section>
         } />
       <footer className={styles.previewFooter}>미리보기 전용 화면 · 정상·빈 목록·조회 실패를 각각 확인할 수 있습니다.</footer>
