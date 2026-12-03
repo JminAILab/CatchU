@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { githubStartBlockedReason } from '../src/features/github-connection/github-connection-screen.ts';
 import { createHomeApi, currentHomeLookup, startHomeLookup } from '../src/features/home/home-api.ts';
 import { homeView } from '../src/features/home/home-readiness.ts';
+import { repositoryManagementText } from './repository-management-text.mjs';
 
 // 홈(#155) 준비 상태 판정. 기대 결과의 근거: #155 완료 기준과 #155 합의(접수 이력 유무), 홈 흐름 초안 §5.3·§5.4·§6.2·§7.1(합성 응답).
 // GitHub 연결 시작을 막는 기준은 #253 연동 화면과 같다(공통 인증 통합 시험 전환이 꺼져 있으면 막는다). 아래 시험은 따로 적지 않으면 전환을 켠 판정이다.
@@ -65,7 +66,27 @@ test('GitHub 연결됨 + 접수 이력 없음(false)은 레포 연결 단계를 
   assert.equal(view.readiness, 'repository');
   assert.equal(view.status, 'GitHub 연결됨');
   assert.equal(view.step, 'repository', '현재 단계는 레포 연결이다(초안 §5.4)');
-  assert.deepEqual(view.action, { kind: 'link', label: '내 자산에서 레포 연결', href: '/assets' });
+  assert.deepEqual(view.action, { kind: 'link', label: '내 자산에서 저장소 관리', href: '/assets' });
+});
+
+// #687: 홈 안내는 #665 뒤의 저장소 관리 흐름(저장소 관리에서 등록 → 「등록된 저장소」의 [분석 요청])을 말한다.
+// 기대: 레포 연결 단계·GitHub 미연결·재연결 필요 안내의 제목·설명·단추에 저장소를 연결·선택한다는 말이 없고, 저장소를 등록한다고 말한다.
+//   저장소 관리의 이름(영역·탭·행 단추)과 재연결 안내의 저장소 부분은 그 화면 코드에서 읽어 같은 글자인지 본다. GitHub를 「연결」한다는 말은 홈 글자 그대로다.
+// 실패 조건: 「레포를 연결」·「저장소를 연결」·「저장소 선택」이 남음, 저장소 관리의 이름·글자가 바뀌었는데 홈 글자가 그대로임.
+// 단계 표시 「레포 연결」과 준비 완료 상태 이름 「… 레포 연결됨」은 #155 합의의 정의라 대상이 아니다.
+test('홈 안내는 저장소를 연결·선택한다고 하지 않고, 저장소 관리에서 등록한 뒤 「등록된 저장소」의 [분석 요청]으로 요청한다고 말한다(#687)', async () => {
+  const { area, registeredTab, requestButton, reauthClause } = repositoryManagementText;
+  const disconnected = (await viewFor(ok(me({ state: 'DISCONNECTED', accountLogin: null })))).view;
+  const reauth = (await viewFor(ok(me({ state: 'REAUTH_REQUIRED', accountLogin: 'octo' })))).view;
+  const repository = (await viewFor(connected, undefined, summary(false))).view;
+  assert.equal(disconnected.description, '분석을 요청하려면 먼저 프로필에서 GitHub를 연결해야 합니다. 연결한 뒤 내 자산에서 저장소를 등록합니다.');
+  assert.equal(reauth.description, `연결된 GitHub를 다시 확인해야 ${reauthClause}`);
+  assert.equal(repository.title, '저장소를 등록하고 분석을 요청해 주세요');
+  assert.equal(repository.description, `분석할 저장소는 내 자산의 ${area}에서 등록합니다. 그다음 「${registeredTab}」의 [${requestButton}]에서 분석 안내를 읽고 동의해 요청합니다.`);
+  assert.equal(repository.action.label, `내 자산에서 ${area}`);
+  for (const view of [disconnected, reauth, repository]) {
+    for (const text of [view.title, view.description, view.action.label]) assert.doesNotMatch(text, /레포를 연결|레포 연결|저장소를 연결|저장소 연결|저장소 선택/, text);
+  }
 });
 
 test('GitHub 연결됨 + 접수 이력 있음(true)은 준비 완료로 단계 표시 없이 내 자산으로 보내고, 분석 완료·분석 가능으로 안내하지 않는다', async () => {

@@ -96,13 +96,13 @@ export function connectionStatusView(
     case "REAUTH_REQUIRED":
       return {
         github: "REAUTH_REQUIRED", label: "GitHub 재연결 필요", account,
-        description: "GitHub 연결을 다시 확인해 주세요. 다시 연결해야 저장소를 연결하고 분석을 요청할 수 있습니다.",
+        description: "GitHub 연결을 다시 확인해 주세요. 다시 연결해야 저장소를 등록하고 분석을 요청할 수 있습니다.",
         action: start("다시 연결"),
       };
     case "CONNECTED":
       return {
         github: "CONNECTED", label: "GitHub 연결됨", account,
-        description: "저장소 연결과 분석 요청은 내 자산의 저장소 관리에서 합니다.",
+        description: "저장소는 내 자산의 저장소 관리에서 등록하고, 분석은 「등록된 저장소」의 [분석 요청]으로 요청합니다.",
         action: { kind: "link", label: "내 자산에서 저장소 관리", href: routes.assets },
       };
   }
@@ -212,7 +212,7 @@ export type CallbackControl = {
 /**
  * 콜백 화면(`/github/callback`)의 진행.
  * - `code`일 때만 완료 API를 한 번 보낸다. 거부·응답 유실 뒤 다시 보내지 않는다. 다시 연결은 새 시작이다.
- * - 서버가 CONNECTED를 돌려준 경우만 성공이며 내 자산(저장소 관리)으로 간다. 저장소 연결·분석 요청은 하지 않는다.
+ * - 서버가 CONNECTED를 돌려준 경우만 성공이며 내 자산(저장소 관리)으로 간다. 저장소 등록·분석 요청은 하지 않는다.
  * - 응답 유실(`unknown`)은 성공·실패로 단정하지 않고 연결 상태 조회만 한다(화면이 현재 상태를 다시 읽는다).
  * - 요청을 보낸 뒤 CatchU 인증이 바뀌었으면 결과를 쓰지 않는다. 지금 회원의 상태만 다시 읽는다.
  */
