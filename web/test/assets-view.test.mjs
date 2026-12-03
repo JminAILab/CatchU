@@ -203,7 +203,7 @@ test("미리보기 방식은 hasAuthorDescription으로 화면 안에서 거르�
     ["written", "unwritten", "all", "all", "all", "all"]);
 });
 
-test("AC4.1.3 「씀」인데 서버가 빈 목록을 주면 그 조건의 안내가 먼저 보이고 저장소를 골랐으면 「이 저장소에 」가 붙으며 저장소 연결 문구는 없다", () => {
+test("AC4.1.3 「씀」인데 서버가 빈 목록을 주면 그 조건의 안내가 먼저 보이고 저장소를 골랐으면 「이 저장소에 」가 붙으며 저장소 등록 문구는 없다", () => {
   const empty = listMarkup({ dataMode: "api", items: [], authorDescription: "written" });
   assert.ok(empty.includes("<h3>작성자 설명을 쓴 캐치카드가 없습니다</h3>"));
   assert.ok(empty.includes("작성자 설명을 전체로 바꾸면 다른 캐치카드를 볼 수 있습니다."));
