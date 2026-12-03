@@ -150,7 +150,7 @@ test('JSX 행은 이름·상태 아이콘과 짧은 상태·행동만 두고, �
   assert.match(collapsed, /aria-expanded="false"[^>]*data-control="expand"/);
   assert.ok(collapsed.includes(STATUS_LABEL[statusIcon(done.latest)]));
   assert.doesNotMatch(collapsed, /마지막 갱신|2026/, '접힌 행에는 시각을 두지 않는다');
-  assert.match(collapsed, /data-control="catches"[^>]*><span class="visually-hidden">owner\/done <\/span>Catch 보기/);
+  assert.match(collapsed, /data-control="catches"[^>]*><span class="visually-hidden">owner\/done <\/span>캐치카드 보기/);
   assert.doesNotMatch(collapsed, /다시 분석|분석 요청/);
   const opened = rowPanel(done, true);
   assert.match(opened, /aria-expanded="true"/); assert.match(opened, /마지막 갱신/);
@@ -160,17 +160,17 @@ test('JSX 행은 이름·상태 아이콘과 짧은 상태·행동만 두고, �
     registeredCatchIds: [], ownCommitObservation: 'NONE', observedOwnCommitCount: 0 } };
   const retryHtml = rowPanel(retryable, true);
   assert.match(retryHtml, /저장소 2/); assert.match(retryHtml, /data-control="retry"[^>]*>.*다시 분석/);
-  assert.doesNotMatch(retryHtml, /Catch 보기/);
+  assert.doesNotMatch(retryHtml, /캐치카드 보기/);
   assert.match(retryHtml, /확인한 범위에서 본인 기록이 없습니다/); assert.match(retryHtml, /등록 목록에서 이 저장소의 이름을 찾지 못해 식별자로 표시합니다/);
 
   const reanalyzing = { repositoryId: '3', displayName: 'owner/again', latest: { ...latest, repositoryId: '3', lifecycle: 'ACTIVE', processing: 'QUEUED',
     application: 'NOT_READY', registeredCatchIds: [], ownerResultsReady: false } };
   const again = rowPanel(reanalyzing);
-  assert.ok(again.includes(STATUS_LABEL.analyzing)); assert.doesNotMatch(again, /Catch 보기/, '재분석이 진행 중이면 Catch 보기가 없다');
+  assert.ok(again.includes(STATUS_LABEL.analyzing)); assert.doesNotMatch(again, /캐치카드 보기/, '재분석이 진행 중이면 캐치카드 보기가 없다');
 
   const fresh = rowPanel({ repositoryId: '4', displayName: 'owner/fresh', latest: null });
   assert.match(fresh, /분석 전/); assert.match(fresh, /data-control="request"[^>]*><span class="visually-hidden">owner\/fresh <\/span>분석 요청/);
-  assert.doesNotMatch(fresh, /aria-expanded|Catch 보기|다시 분석/);
+  assert.doesNotMatch(fresh, /aria-expanded|캐치카드 보기|다시 분석/);
 });
 
 test('JSX 쪽 번호는 두 쪽 이상일 때만 보이고, 지금 쪽은 aria-current·끝의 이전·다음은 aria-disabled이며 제목에 개수가 있다', () => {

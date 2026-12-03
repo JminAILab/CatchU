@@ -33,16 +33,16 @@ const FEATURES: Feature[] = [
     id: "evidence",
     number: "02",
     eyebrow: "BRING THE EVIDENCE INTO FOCUS",
-    title: ["Catch의 내용을,", "근거와 함께 확인."],
+    title: ["캐치카드의 내용을,", "근거와 함께 확인."],
     paragraphs: [
       <>
-        {"Catch의 내용과 연결된 근거를 함께 살펴봅니다. "}
+        {"캐치카드의 내용과 연결된 근거를 함께 살펴봅니다. "}
         <br />
         원본은 GitHub 새 탭에서 엽니다.
       </>,
       "설명이 사실과 다르면 직접 불일치로 표시할 수 있습니다.",
     ],
-    mobile: "Catch의 내용과 근거를 함께 봅니다. 원본은 GitHub 새 탭에서 엽니다.",
+    mobile: "캐치카드의 내용과 근거를 함께 봅니다. 원본은 GitHub 새 탭에서 엽니다.",
     jump: "근거 확인",
     demo: <EvidenceDemo />,
   },
@@ -50,8 +50,8 @@ const FEATURES: Feature[] = [
     id: "explanation",
     number: "03",
     eyebrow: "CHECK. THEN CHOOSE.",
-    title: ["확인한 Catch만,", "내가 선택해 공개."],
-    paragraphs: ["작업 사실과 내 기여가 맞는지 보고, 공개할 Catch를 직접 선택합니다. 언제든 다시 숨길 수 있습니다."],
+    title: ["확인한 캐치카드만,", "내가 선택해 공개."],
+    paragraphs: ["작업 사실과 내 기여가 맞는지 보고, 공개할 캐치카드를 직접 선택합니다. 언제든 다시 숨길 수 있습니다."],
     mobile: "사실과 기여가 맞는지 보고 공개를 켭니다. 다시 숨길 수 있습니다.",
     jump: "공개 선택",
     demo: <VerificationDemo />,
@@ -60,8 +60,8 @@ const FEATURES: Feature[] = [
     id: "sharing",
     number: "04",
     eyebrow: "SELECT. COMPOSE. SHARE.",
-    title: ["공개한 Catch를,", "링크로."],
-    paragraphs: ["공개한 Catch와 선택한 자료를 링크로 발행합니다. 받은 사람은 발행 시점의 사본을 읽고 질문할 수 있습니다. 공유를 끝내려면 링크를 중지하세요."],
+    title: ["공개한 캐치카드를,", "링크로."],
+    paragraphs: ["공개한 캐치카드와 선택한 자료를 링크로 발행합니다. 받은 사람은 발행 시점의 사본을 읽고 질문할 수 있습니다. 공유를 끝내려면 링크를 중지하세요."],
     mobile: "사본 링크로 공유합니다. 받은 사람은 읽고 질문할 수 있습니다. 필요하면 링크를 중지하세요.",
     jump: "링크 공유",
     demo: <PublicationDemo />,

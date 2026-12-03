@@ -20,7 +20,7 @@ export type RepositoryManagementBindings = {
   onOpen: () => void;
   /** 동의 모달을 닫을 때 한 번. */
   onClosed: () => void;
-  /** 「등록된 저장소」의 [Catch 보기]. 모달 밖에서 부르므로 onClosed를 함께 부르지 않는다. */
+  /** 「등록된 저장소」의 [캐치카드 보기]. 모달 밖에서 부르므로 onClosed를 함께 부르지 않는다. */
   onShowRepository: (repositoryId: string) => void;
   /** 「URL로 추가」 등록 성공(#665). 저장소 이름만 다시 읽고 걸러 보기·Catch 목록·열린 상세는 바꾸지 않는다. */
   onRepositoryRegistered?: (repositoryId: string) => void;

@@ -254,7 +254,7 @@ function TextMaterialSnapshotView({ snapshot, highlight, title, foldId }: { snap
   );
 }
 
-const KIND_LABELS: Record<PublishedItem["itemKind"], string> = { CATCH: "Catch", TEXT_MATERIAL: "텍스트 자료", PDF_MATERIAL: "PDF 자료" };
+const KIND_LABELS: Record<PublishedItem["itemKind"], string> = { CATCH: "캐치카드", TEXT_MATERIAL: "텍스트 자료", PDF_MATERIAL: "PDF 자료" };
 
 /** 한 프리셋의 사본 묶음(탭 하나). */
 export type PresetGroup = { readonly ordinal: number; readonly name: string; readonly items: readonly PublishedItem[] };

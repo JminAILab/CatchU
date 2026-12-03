@@ -38,7 +38,7 @@ export function RecordsDemo() {
                       <div className="app-panel">
                         <div className="panel-title">분석 안내 · 일부 발췌</div>
                         <p>이 동의는 지금 요청하는 분석 한 번에만 쓰입니다.</p>
-                        <p>읽은 기록에서 본인 작업을 묶고 근거 링크를 붙여 Catch로 만듭니다.</p>
+                        <p>읽은 기록에서 본인 작업을 묶고 근거 링크를 붙여 캐치카드로 만듭니다.</p>
                       </div>
                       <p className="subtle">[동의하고 분석 요청]을 누르면 위 안내에 동의하고 선택한 저장소의 분석을 요청합니다.</p>
                     </div>
@@ -81,11 +81,11 @@ export function RecordsDemo() {
                   </div>
                   <div data-from="4900">
                     <span className="badge green">✓ 성공</span>
-                    <p>분석을 마쳤습니다. Catch 1개가 준비되었습니다.</p>
+                    <p>분석을 마쳤습니다. 캐치카드 1개가 준비되었습니다.</p>
                   </div>
                 </div>
                 <div className="analysis-action21">
-                  <span className="action16" data-from="4900" data-target="show-catches">이 저장소 Catch 보기</span>
+                  <span className="action16" data-from="4900" data-target="show-catches">이 저장소 캐치카드 보기</span>
                 </div>
               </div>
               <div className="note-strip">가상 예시 · 실제 분석 소요 시간을 나타내지 않습니다.</div>
@@ -98,10 +98,10 @@ export function RecordsDemo() {
               CatchU · 내 자산 / 가상 예시
             </WindowChrome>
             <div className="app-content">
-              <h3>내 Catch</h3>
+              <h3>내 캐치카드</h3>
               <div className="row-meta">
                 <span>저장소 · sample-project</span>
-                <span>1개의 Catch</span>
+                <span>1개의 캐치카드</span>
               </div>
               <p>카드를 눌러 설명과 근거를 자세히 살펴보세요.</p>
               <div className="app-panel">
@@ -127,10 +127,10 @@ export function RecordsDemo() {
               CatchU · 내 자산 / 가상 예시
             </WindowChrome>
             <div className="app-content">
-              <h3>내 Catch</h3>
+              <h3>내 캐치카드</h3>
               <div className="row-meta">
                 <span>저장소 · sample-project</span>
-                <span>1개의 Catch</span>
+                <span>1개의 캐치카드</span>
               </div>
               <p>카드를 눌러 설명과 근거를 자세히 살펴보세요.</p>
               <div className="app-panel">

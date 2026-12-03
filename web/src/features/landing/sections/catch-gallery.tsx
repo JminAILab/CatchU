@@ -50,10 +50,10 @@ function ExampleGroup({ duplicate = false }: { duplicate?: boolean }) {
 export function CatchGallery() {
   return (
     <section className="examples36" id="catch-examples">
-      <div className="catch-gallery34" role="region" aria-label="가상의 Catch 작업 예시">
+      <div className="catch-gallery34" role="region" aria-label="가상의 캐치카드 예시">
         <div className="catch-gallery-heading34">
           <div>
-            <h3>Catch에는 이런 내용이 담깁니다.</h3>
+            <h3>캐치카드에는 이런 내용이 담깁니다.</h3>
             <p>
               작업 내용과 연결된 근거를 함께 보여줍니다.
               <br />

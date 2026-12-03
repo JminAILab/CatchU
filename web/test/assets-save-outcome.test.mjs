@@ -326,7 +326,7 @@ test("#635 결정 줄에는 내용 확인 구역과 옛 단추가 없고, 전환
 test("#635 확인하지 않은 미공개 Catch도 공개 전환 단추가 열려 있고 문장은 한 가지다", () => {
   for (const confirmed of [false, true]) {
     const html = actionsMarkup(item("c1", { confirmation: { workFactsConfirmed: confirmed, contributionConfirmed: confirmed } }), null);
-    assert.equal(visibilityNote(html), "<p>작업 사실과 나의 기여가 맞는지 본 뒤 공개하세요. 공개한 Catch만 발행할 수 있습니다.</p>");
+    assert.equal(visibilityNote(html), "<p>작업 사실과 나의 기여가 맞는지 본 뒤 공개하세요. 공개한 캐치카드만 발행할 수 있습니다.</p>");
     assert.match(switchOf(html, "visibility"), /aria-checked="false"/);
     assert.doesNotMatch(switchOf(html, "visibility"), /aria-disabled/);
     assert.equal(stateText(html, "visibility"), "미공개");

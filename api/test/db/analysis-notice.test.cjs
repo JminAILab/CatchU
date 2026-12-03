@@ -15,10 +15,10 @@ const { DEV_LOGIN_IDENTITY_PREFIX, GOOGLE_IDENTITY_PREFIX, MemberKindService, me
 const { openTestDataSource, resetTestDatabase } = require('../support/test-database.cjs');
 const { bindSyntheticDailyLimit } = require('../support/synthetic-daily-limit.cjs');
 
-// 고지 v4(#663: v3 4절 셋째 줄의 발행 문장 하나만 2026-11-30 팀장 확정 문장으로 바꿈, 발행 프리셋 FR2.9·U1 BR3.6)의 SHA-256.
-// 반영 PR의 팀장 승인이 v4의 승인 기록이다.
+// 고지 v5(#677: v4에서 결과물 이름 Catch를 캐치카드로만 바꿈, 2026-12-02 팀장 확정)의 SHA-256.
+// v4(#663: v3 4절 셋째 줄의 발행 문장 하나만 2026-11-30 팀장 확정 문장으로 바꿈, 발행 프리셋 FR2.9·U1 BR3.6)는 반영 PR의 팀장 승인이 승인 기록이다.
 // v3(Catch 개편 CR3 BR8.2: #424 확정 v2에서 2·3·4절만 변경)는 배포 전이라 #487의 2절 문장 빼기와 새 Catch NC3(BR10.1·C5)의 「다시 볼 곳」 줄을 판본 그대로 담았다.
-const CONFIRMED_NOTICE_SHA256 = 'df1408a78004e66b05bd967abc0afd85b63f41aab2ea44e67a97145eaa11f2e6';
+const CONFIRMED_NOTICE_SHA256 = '68ed6128569d2ab88e8b2bc56368a0f4e72be7679d70b5c0202ebf5f0c72a73b';
 const GOOGLE = { GOOGLE_LOGIN_ENABLED: 'true', GOOGLE_CLIENT_ID: 'synthetic.apps.googleusercontent.com',
   GOOGLE_CLIENT_SECRET: 'synthetic-google-secret', GOOGLE_REDIRECT_URI: 'http://localhost:3000/google/callback' };
 const UNSUPPORTED = ['catchu:github:1234567', 'test:unsupported-origin', 'CATCHU:GOOGLE:upper-case', GOOGLE_IDENTITY_PREFIX, DEV_LOGIN_IDENTITY_PREFIX];
@@ -96,7 +96,7 @@ async function counts() {
   return row;
 }
 
-test('실제 고지는 v4 문구·문단·줄바꿈 그대로이고 합성 판본과 구분된다', () => {
+test('실제 고지는 v5 문구·문단·줄바꿈 그대로이고 합성 판본과 구분된다', () => {
   assert.equal(createHash('sha256').update(REAL_NOTICE.text, 'utf8').digest('hex'), CONFIRMED_NOTICE_SHA256);
   const lines = REAL_NOTICE.text.split('\n');
   // v2의 2·3·4절만 바꾸므로 문단 구분 수는 유지한다. 3절에 OpenAI 줄 다섯, 4절에 기록의 글 줄 하나와 다시 볼 곳 줄 하나(NC3)가 늘었다.
@@ -104,12 +104,12 @@ test('실제 고지는 v4 문구·문단·줄바꿈 그대로이고 합성 판�
   const section4 = lines.slice(lines.indexOf('4. CatchU에 남는 것'), lines.indexOf('5. GitHub 연결 해제'));
   assert.equal(section4.filter(line => line.includes('「다시 볼 곳」 사실(종류·파일 경로·커밋 식별값)')).length, 1);
   assert.ok(section4[4].startsWith('- 같은 작업 안 본인 커밋끼리 본'), '4절 셋째 줄 뒤에 둔다');
-  // 발행은 미공개 Catch를 공개로 바꾸지 않으므로(#663, 발행 프리셋 FR2.9·U1 BR3.6) 4절 셋째 줄에서 그 문장 하나만 바꾼다.
-  assert.ok(!REAL_NOTICE.text.includes('미공개 Catch도 발행할 때 고를 수 있고, 고르면 공개로 바뀝니다.'));
-  assert.equal(section4.filter(line => line.includes('미공개 Catch는 발행할 수 없습니다.')).length, 1);
-  assert.ok(section4[3].includes('미공개 Catch는 발행할 수 없습니다.'), '4절 셋째 줄에서 바꾼다');
+  // 발행은 미공개 Catch를 공개로 바꾸지 않으므로(#663, 발행 프리셋 FR2.9·U1 BR3.6) 4절 셋째 줄에서 그 문장 하나만 바꾼다(v5는 이름만 캐치카드).
+  assert.ok(!REAL_NOTICE.text.includes('미공개 캐치카드도 발행할 때 고를 수 있고, 고르면 공개로 바뀝니다.'));
+  assert.equal(section4.filter(line => line.includes('미공개 캐치카드는 발행할 수 없습니다.')).length, 1);
+  assert.ok(section4[3].includes('미공개 캐치카드는 발행할 수 없습니다.'), '4절 셋째 줄에서 바꾼다');
   assert.equal(lines[0], '[CatchU 저장소 분석 안내]'); assert.ok(!REAL_NOTICE.text.includes('\r'));
-  assert.equal(REAL_NOTICE.noticeRevision, 'catchu-real-analysis-notice-v4');
+  assert.equal(REAL_NOTICE.noticeRevision, 'catchu-real-analysis-notice-v5');
   // 3절은 실제 판정 공급자(OpenAI)의 회사 이름·보관·연락처와, 판정을 Anthropic에 맡길 때의 경우를 적는다(BR8.2, NFR1.5).
   for (const text of ['OpenAI OpCo, LLC(미국)', 'OpenAI에 보내는 것:', '확인을 Anthropic에 맡기도록 설정하면:',
     'OpenAI 처리 위치와 보관:', '요청마다 보관을 끄는 설정이 없어', 'OpenAI 연락처: privacy@openai.com']) {

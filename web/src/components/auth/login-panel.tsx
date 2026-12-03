@@ -67,7 +67,7 @@ function LegacyLoginPanel() {
     <main className={styles.page}>
       <div className={styles.panel}>
         <h1 className={styles.title}>CatchU 시작하기</h1>
-        <p className={styles.lead}>로그인하면 내 GitHub 기록으로 Catch를 만들 수 있습니다.</p>
+        <p className={styles.lead}>로그인하면 내 GitHub 기록으로 캐치카드를 만들 수 있습니다.</p>
         <button type="button" className={styles.googleButton} aria-disabled="true">
           Google로 로그인 <span className={styles.pendingTag}>연결 전</span>
         </button>

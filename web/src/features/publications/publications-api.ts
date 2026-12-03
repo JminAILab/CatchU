@@ -236,7 +236,7 @@ export const CATCH_REJECTION_TEXT = Object.freeze({
   "source-restricted": catchErrorText({ kind: "api-error", status: 409, code: "SOURCE_RESTRICTED", message: "" }),
 });
 /** 비공개 Catch 막힘(409 `CATCH_PRIVATE`). api 오류 문구와 같은 글이다(발행 프리셋 U2 기능 설계 흐름 3). */
-export const CATCH_PRIVATE_TEXT = "비공개 Catch는 발행할 수 없습니다.";
+export const CATCH_PRIVATE_TEXT = "비공개 캐치카드는 발행할 수 없습니다.";
 
 const BLOCKED_CODES: Readonly<Record<string, BlockedKind>> = Object.freeze({
   CONFIRMATION_REQUIRED: "confirmation-required", SOURCE_RESTRICTED: "source-restricted", CATCH_PRIVATE: "catch-private",
@@ -274,12 +274,12 @@ export function validationLines(violations: { field: string; reason: string }[])
   return lines;
 }
 
-const KIND_TEXT: Readonly<Record<BlockedSource["kind"], string>> = Object.freeze({ CATCH: "Catch", TEXT_MATERIAL: "텍스트 자료", PDF_MATERIAL: "PDF 자료" });
+const KIND_TEXT: Readonly<Record<BlockedSource["kind"], string>> = Object.freeze({ CATCH: "캐치카드", TEXT_MATERIAL: "텍스트 자료", PDF_MATERIAL: "PDF 자료" });
 
 /**
  * 막힘 줄(BR4.6): 「‘(프리셋 이름)’ 프리셋의 ‘(자료 이름)’ 때문에 발행할 수 없습니다.」.
  * 프리셋 이름은 프리셋 ID로, 자료 이름은 그 프리셋의 `unpublishableItems`에서 종류·자료 ID로 찾는다.
- * 자료 이름을 못 찾으면 그 자리에 종류(Catch·텍스트 자료·PDF 자료)를, 프리셋 이름을 못 찾으면 「고른 프리셋」을 쓴다(따옴표 없이, 빈 따옴표를 만들지 않음).
+ * 자료 이름을 못 찾으면 그 자리에 종류(캐치카드·텍스트 자료·PDF 자료)를, 프리셋 이름을 못 찾으면 「고른 프리셋」을 쓴다(따옴표 없이, 빈 따옴표를 만들지 않음).
  * 이름은 글자로만 잇고 HTML을 만들지 않는다(NFR3.2).
  */
 export function blockedSourceLines(blocked: readonly BlockedSource[], presets: readonly PresetSummary[]): string[] {

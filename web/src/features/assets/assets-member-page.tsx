@@ -37,10 +37,10 @@ function MemberAssets() {
   }, [options]);
 
   const repositoryNotice = snapshot.state === "loading" ? (
-    <LoadingState>저장소 이름을 불러오고 있습니다. Catch는 계속 확인할 수 있습니다.</LoadingState>
+    <LoadingState>저장소 이름을 불러오고 있습니다. 캐치카드는 계속 확인할 수 있습니다.</LoadingState>
   ) : snapshot.state === "error" ? (
     <LookupFailedState title="저장소 이름을 불러오지 못했습니다" onRetry={() => { void options.refresh(); }}>
-      Catch 조회 결과는 아래에서 별도로 확인할 수 있습니다.
+      캐치카드 조회 결과는 아래에서 별도로 확인할 수 있습니다.
     </LookupFailedState>
   ) : null;
 

@@ -28,7 +28,7 @@ export function SiteFooter() {
                 <a href="#top">서비스 소개</a>
               </li>
               <li>
-                <a href="#evidence">Catch란?</a>
+                <a href="#evidence">캐치카드란?</a>
               </li>
               <li>
                 <span className="planned">팀 소개</span>

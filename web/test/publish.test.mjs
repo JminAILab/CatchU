@@ -175,8 +175,8 @@ test("발행 실패 구분: 막힘 셋과 추출 미완료는 blockedSources를,
   ];
   for (const [response, failure] of cases) assert.deepEqual(publishOutcome(response), { kind: "failed", failure }, response.code ?? response.kind);
   for (const [, failure] of cases) assert.equal(publishFailureLines(failure)[0], PUBLISH_FAILED_TEXT, failure.kind);
-  assert.deepEqual(publishFailureLines({ kind: "catch-private", blockedSources: [] }), [PUBLISH_FAILED_TEXT, "비공개 Catch는 발행할 수 없습니다."]);
-  assert.equal(CATCH_PRIVATE_TEXT, "비공개 Catch는 발행할 수 없습니다.");
+  assert.deepEqual(publishFailureLines({ kind: "catch-private", blockedSources: [] }), [PUBLISH_FAILED_TEXT, "비공개 캐치카드는 발행할 수 없습니다."]);
+  assert.equal(CATCH_PRIVATE_TEXT, "비공개 캐치카드는 발행할 수 없습니다.");
   assert.deepEqual(publishFailureLines({ kind: "confirmation-required", blockedSources: [] }), [PUBLISH_FAILED_TEXT, CATCH_REJECTION_TEXT["confirmation-required"]]);
   assert.deepEqual(publishFailureLines({ kind: "source-restricted", blockedSources: [] }), [PUBLISH_FAILED_TEXT, "원본 저장소가 보호되어 지금은 공개할 수 없습니다."]);
   assert.deepEqual(publishFailureLines({ kind: "extraction-incomplete", blockedSources: [] }), [PUBLISH_FAILED_TEXT, PDF_EXTRACTION_INCOMPLETE_TEXT]);
@@ -307,7 +307,7 @@ test("BR4.5 확인 단계: 제목·비밀번호·만료와 「고른 프리셋�
   assert.match(html, /<dt>고른 프리셋과 순서<\/dt><dd><ol[^>]*data-testid="publish-confirm-presets"><li>포트폴리오<\/li><li>&lt;b&gt;자기소개서&lt;\/b&gt;<\/li><\/ol>/);
   assert.ok(html.includes('data-testid="publish-confirm-password">설정됨<'));
   assert.ok(html.includes(EXPIRY_NOTICE));
-  assert.doesNotMatch(html, /작성자 설명이 없는 Catch|publish-confirm-description-notice|publish-confirm-private-notice|항목 \(/);
+  assert.doesNotMatch(html, /작성자 설명이 없는 캐치카드|publish-confirm-description-notice|publish-confirm-private-notice|항목 \(/);
   assert.ok(!html.includes(PRIVATE_CATCH_NOTICE));
   assert.match(html, /data-testid="publish-submit"(?![^>]*disabled)/);
   // #632(2026-11-24 팀장 결정): 남는 「고치기」도 「수정」으로 바꿨다.
@@ -337,7 +337,7 @@ test("BR4.6 409 CATCH_PRIVATE blockedSources 한 줄: 목록을 한 번 다시 �
   assert.equal(state.title, "  발행본 제목  ");
   assert.equal(state.password, "secret-pass-1");
   assert.deepEqual(publishStatusLines(state.status, state.blockedLines), {
-    tone: "alert", lines: [PUBLISH_FAILED_TEXT, "비공개 Catch는 발행할 수 없습니다.", "‘자기소개서’ 프리셋의 ‘Catch C’ 때문에 발행할 수 없습니다."],
+    tone: "alert", lines: [PUBLISH_FAILED_TEXT, "비공개 캐치카드는 발행할 수 없습니다.", "‘자기소개서’ 프리셋의 ‘Catch C’ 때문에 발행할 수 없습니다."],
   });
   // 새 목록으로 체크박스 막힘도 다시 정한다. 고른 프리셋은 뺄 수 있게 막지 않는다.
   const html = pickerHtml(state.presets.items, state.selected);
@@ -347,7 +347,7 @@ test("BR4.6 409 CATCH_PRIVATE blockedSources 한 줄: 목록을 한 번 다시 �
     title: state.title, usePassword: true, password: state.password, disabled: false, statusLines: publishStatusLines(state.status, state.blockedLines),
     onTitle: noop, onUsePassword: noop, onPassword: noop, onNext: noop,
   }));
-  assert.match(form, /role="alert"[^>]*data-testid="publish-status"><p>발행되지 않았습니다<\/p><p>비공개 Catch는 발행할 수 없습니다\.<\/p><p>‘자기소개서’ 프리셋의 ‘Catch C’ 때문에 발행할 수 없습니다\.<\/p>/);
+  assert.match(form, /role="alert"[^>]*data-testid="publish-status"><p>발행되지 않았습니다<\/p><p>비공개 캐치카드는 발행할 수 없습니다\.<\/p><p>‘자기소개서’ 프리셋의 ‘Catch C’ 때문에 발행할 수 없습니다\.<\/p>/);
 });
 
 test("BR4.6 이름을 못 찾으면 자료 자리에 종류(Catch·텍스트 자료·PDF 자료), 프리셋 자리에 「고른 프리셋」을 쓰고, 다시 불러오기가 실패하면 지금 목록으로 찾는다", async () => {
@@ -356,8 +356,8 @@ test("BR4.6 이름을 못 찾으면 자료 자리에 종류(Catch·텍스트 자
     { presetId: P1, kind: "PDF_MATERIAL", sourceId: "s-1" }, { presetId: P1, kind: "CATCH", sourceId: "s-2" },
     { presetId: P1, kind: "TEXT_MATERIAL", sourceId: "s-3" }, { presetId: P3, kind: "CATCH", sourceId: "s-4" },
   ], presets), [
-    "‘<b>P</b>’ 프리셋의 ‘포트폴리오.pdf’ 때문에 발행할 수 없습니다.", "‘<b>P</b>’ 프리셋의 Catch 때문에 발행할 수 없습니다.",
-    "‘<b>P</b>’ 프리셋의 텍스트 자료 때문에 발행할 수 없습니다.", "고른 프리셋의 Catch 때문에 발행할 수 없습니다.",
+    "‘<b>P</b>’ 프리셋의 ‘포트폴리오.pdf’ 때문에 발행할 수 없습니다.", "‘<b>P</b>’ 프리셋의 캐치카드 때문에 발행할 수 없습니다.",
+    "‘<b>P</b>’ 프리셋의 텍스트 자료 때문에 발행할 수 없습니다.", "고른 프리셋의 캐치카드 때문에 발행할 수 없습니다.",
   ]);
   assert.ok(blockedSourceLines([{ presetId: P3, kind: "CATCH", sourceId: "x" }], []).every((line) => !line.includes("‘’")), "빈 따옴표를 만들지 않는다");
 
@@ -573,4 +573,15 @@ test("발행 중에는 고르기·순서를 바꾸지 않고, 막힘 줄은 같�
     title: "", usePassword: false, password: "", disabled: false, statusLines: lines, onTitle: noop, onUsePassword: noop, onPassword: noop, onNext: noop,
   }));
   assert.equal((form.match(/<p>같은 줄<\/p>/g) ?? []).length, 2);
+});
+
+test("#677 제목 없는 캐치카드는 「제목 없는 캐치카드」로, 종류 표시는 「캐치카드」로 보인다(api UNTITLED_CATCH_TITLE·snapshot-view KIND_LABELS와 같은 글)", async () => {
+  const { ITEM_KIND_LABELS, UNTITLED_CATCH, catchSourceOf } = await import(new URL("../src/features/publications/publish-sources.ts", import.meta.url).href);
+  assert.equal(UNTITLED_CATCH, "제목 없는 캐치카드");
+  assert.equal(ITEM_KIND_LABELS.CATCH, "캐치카드");
+  const source = catchSourceOf({
+    catchId: "c-untitled", title: null, visibility: "PUBLIC", mismatch: false, repositoryId: "r1", hasAuthorDescription: false,
+    restriction: null, confirmation: { workFactsConfirmed: true, contributionConfirmed: true },
+  });
+  assert.equal(source.title, "제목 없는 캐치카드");
 });

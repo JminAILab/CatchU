@@ -51,7 +51,7 @@ export function CommonPreview() {
       <section className={styles.section} aria-labelledby="preview-status">
         <h2 id="preview-status">조회 상태 공통 표시</h2>
         <div className={styles.grid}>
-          <LoadingState>Catch 목록을 불러오고 있습니다.</LoadingState>
+          <LoadingState>캐치카드 목록을 불러오고 있습니다.</LoadingState>
           <LookupFailedState onRetry={() => setLog("다시 불러오기(모의)")}>
             목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
           </LookupFailedState>

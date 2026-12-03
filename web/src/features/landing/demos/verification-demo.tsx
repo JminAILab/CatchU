@@ -36,7 +36,7 @@ export function VerificationDemo() {
               <div className="public-block">
                 <div className="panel-title">공개 선택</div>
                 <p data-until="6700">작업 사실과 나의 기여가 맞는지 본 뒤 공개하세요. 공개하기 전에는 나만 봅니다.</p>
-                <p data-from="6700">공개한 Catch만 발행 · 언제든 다시 숨기기</p>
+                <p data-from="6700">공개한 캐치카드만 발행 · 언제든 다시 숨기기</p>
                 <span className="switch-row">
                   <span className="switch-target" data-cursor-anchor="center" data-target="publish-switch">
                     <span className="switch-track" data-until="6700" />
@@ -70,7 +70,7 @@ export function VerificationDemo() {
               </div>
               <div className="public-block">
                 <div className="panel-title">공개 선택</div>
-                <p>공개한 Catch만 발행 · 언제든 다시 숨기기</p>
+                <p>공개한 캐치카드만 발행 · 언제든 다시 숨기기</p>
                 <span className="switch-row">
                   <span className="switch-target">
                     <span className="switch-track on" />
@@ -83,7 +83,7 @@ export function VerificationDemo() {
         </div>
         <DemoPointer />
       </div>
-      <p className="caption14" data-caption="">Catch 내용이 맞는지 보기 → 공개 켜기</p>
+      <p className="caption14" data-caption="">캐치카드 내용이 맞는지 보기 → 공개 켜기</p>
       <span className="sr-only14">무음 스크롤 시연. 모션 감소 설정에서는 정적 요약을 제공합니다.</span>
     </section>
   );

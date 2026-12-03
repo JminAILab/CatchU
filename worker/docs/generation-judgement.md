@@ -120,7 +120,7 @@ Catch 판정 실패 코드와 회원 문구(「{원인} 설명 초안을 만들�
 
 ## 화면
 
-구직자·받은 사람 Catch 상세는 설명 초안이 NOT_GENERATED면 「Catch 설명 초안」 칸(제목·안내 글)을 그리지 않는다. AI 쪽이 꺼져도 같다(재료가 없거나 시간이 모자란 Catch도 칸이 없다). FAILED면 지금 안내를, GENERATED면 내용을 보인다(BR7.1, `web/src/features/assets/README.md`·`web/src/features/recipient/README.md`).
+구직자·받은 사람 Catch 상세는 설명 초안이 NOT_GENERATED면 「캐치카드 설명 초안」 칸(제목·안내 글)을 그리지 않는다. AI 쪽이 꺼져도 같다(재료가 없거나 시간이 모자란 Catch도 칸이 없다). FAILED면 지금 안내를, GENERATED면 내용을 보인다(BR7.1, `web/src/features/assets/README.md`·`web/src/features/recipient/README.md`).
 
 ## 운영 로그
 

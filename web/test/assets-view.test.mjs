@@ -55,7 +55,7 @@ for (const [status, content, draftText] of [
       if (expected) assert.ok(html.includes(`<p>${expected}은 CatchU가 GitHub 기록에서 자동으로 만들었습니다`));
       else assert.doesNotMatch(html, /자동으로 만들었습니다/);
       if (status !== "GENERATED") assert.doesNotMatch(html, /설명 초안은 CatchU가|설명은 CatchU가/);
-      if (draftText === null) assert.doesNotMatch(html, /Catch 설명 초안/);
+      if (draftText === null) assert.doesNotMatch(html, /캐치카드 설명 초안/);
       else assert.ok(html.includes(draftText));
       assert.ok(html.includes("사실과 다르면 불일치를 표시하거나 공개하지 마세요."));
     });
@@ -64,7 +64,7 @@ for (const [status, content, draftText] of [
 
 test("S10: 설명 초안이 NOT_GENERATED면 상세에 「Catch 설명 초안」 칸(제목·안내 글)이 없어 화면 낭독기에도 읽히지 않는다", () => {
   const html = detailMarkup({ ...previewCatches[0], draft: { status: "NOT_GENERATED", content: null } });
-  assert.doesNotMatch(html, /Catch 설명 초안/);
+  assert.doesNotMatch(html, /캐치카드 설명 초안/);
   assert.doesNotMatch(html, /생성된 설명 초안이 없습니다/);
   // 칸만 빠지고 다른 상세 칸(질문 등)은 그대로다.
   assert.ok(html.includes("생각해 볼 질문"));
@@ -72,7 +72,7 @@ test("S10: 설명 초안이 NOT_GENERATED면 상세에 「Catch 설명 초안」
 
 test("S11: 설명 초안이 FAILED면 칸과 지금 안내를 그대로 보인다", () => {
   const html = detailMarkup({ ...previewCatches[0], draft: { status: "FAILED", content: null } });
-  assert.ok(html.includes("<h3>Catch 설명 초안</h3><p>설명 초안을 생성하지 못했습니다. 위의 사실과 근거는 확인할 수 있습니다.</p>"));
+  assert.ok(html.includes("<h3>캐치카드 설명 초안</h3><p>설명 초안을 생성하지 못했습니다. 위의 사실과 근거는 확인할 수 있습니다.</p>"));
 });
 
 for (const [name, content] of [["null", null], ["빈 문자열", ""], ["공백", " \n\t "]]) {
@@ -82,7 +82,7 @@ for (const [name, content] of [["null", null], ["빈 문자열", ""], ["공백",
       if (title === null) assert.doesNotMatch(html, /자동으로 만들었습니다/);
       else assert.ok(html.includes("<p>제목은 CatchU가 GitHub 기록에서 자동으로 만들었습니다"));
       assert.doesNotMatch(html, /설명 초안은 CatchU가|설명은 CatchU가/);
-      assert.ok(html.includes("<h3>Catch 설명 초안</h3><p>생성된 설명 초안이 없습니다.</p>"));
+      assert.ok(html.includes("<h3>캐치카드 설명 초안</h3><p>생성된 설명 초안이 없습니다.</p>"));
       assert.ok(html.includes("사실과 다르면 불일치를 표시하거나 공개하지 마세요."));
     });
   }
@@ -105,7 +105,7 @@ for (const [visibility, repositoryId] of [["", ""], ["PUBLIC", ""], ["PRIVATE", 
       && (!repositoryId || item.repositoryId === repositoryId)).map((item) => item.catchId);
     assert.ok(expected.length > 0);
     assert.deepEqual(shownCatchIds(html), expected);
-    assert.ok(html.includes(`${expected.length}개의 Catch`));
+    assert.ok(html.includes(`${expected.length}개의 캐치카드`));
   });
 }
 
@@ -119,20 +119,20 @@ test("공개 상태 선택지는 전체·공개 설정·미공개 세 가지다"
 test("고른 공개 상태에 맞는 Catch가 없으면 조건 안내를 보이고 저장소 없음 안내와 구분한다", () => {
   const privateOnly = previewCatches.filter((item) => item.visibility === "PRIVATE");
   const html = listMarkup({ visibility: "PUBLIC", items: privateOnly });
-  assert.ok(html.includes("<h3>공개 설정한 Catch가 없습니다</h3>"));
-  assert.ok(html.includes("공개 상태를 전체로 바꾸면 다른 Catch를 볼 수 있습니다."));
-  assert.doesNotMatch(html, /개의 Catch</);
+  assert.ok(html.includes("<h3>공개 설정한 캐치카드가 없습니다</h3>"));
+  assert.ok(html.includes("공개 상태를 전체로 바꾸면 다른 캐치카드를 볼 수 있습니다."));
+  assert.doesNotMatch(html, /개의 캐치카드</);
 
   const inRepository = listMarkup({ visibility: "PUBLIC", repositoryId: "demo-api", items: privateOnly });
-  assert.ok(inRepository.includes("<h3>이 저장소에 공개 설정한 Catch가 없습니다</h3>"));
+  assert.ok(inRepository.includes("<h3>이 저장소에 공개 설정한 캐치카드가 없습니다</h3>"));
 
   const more = listMarkup({ visibility: "PUBLIC", items: privateOnly, hasMore: true });
-  assert.ok(more.includes("불러온 Catch 중에는 없습니다. 더 보기로 이어서 불러오거나 공개 상태를 전체로 바꿔 보세요."));
+  assert.ok(more.includes("불러온 캐치카드 중에는 없습니다. 더 보기로 이어서 불러오거나 공개 상태를 전체로 바꿔 보세요."));
   assert.ok(more.includes(">더 보기</button>"));
 
   const emptyRepository = listMarkup({ visibility: "PRIVATE", repositoryId: "empty-repo" });
-  assert.ok(emptyRepository.includes("<h3>이 저장소에서 표시할 Catch가 없습니다</h3>"));
-  assert.doesNotMatch(emptyRepository, /미공개 Catch가 없습니다/);
+  assert.ok(emptyRepository.includes("<h3>이 저장소에서 표시할 캐치카드가 없습니다</h3>"));
+  assert.doesNotMatch(emptyRepository, /미공개 캐치카드가 없습니다/);
 });
 
 // CR1 화면(BR6.1·BR6.3, S13·S15). 2줄 말줄임 모양 자체는 브라우저에서 확인한다.
@@ -177,7 +177,7 @@ test("태그 꼴 제목·작업 사실 둘째 줄은 HTML로 해석하지 않고
 });
 
 // 새 Catch NC1 — 내 Catch 목록 「작성자 설명」 선택 칸과 빈 결과(US4.1·US4.2, BR5.4~BR5.6), 상세 순서와 질문 아래 문구(US3.1, BR4.1·BR4.2).
-// 먼저 정한 실패 조건: 선택 칸에 보이는 label이 없음, 「씀」 빈 결과가 「아직 표시할 Catch가 없습니다」로 보임, 카드에 설명 여부가 보임,
+// 먼저 정한 실패 조건: 선택 칸에 보이는 label이 없음, 「씀」 빈 결과가 「아직 표시할 캐치카드가 없습니다」로 보임, 카드에 설명 여부가 보임,
 // API 방식에서 저장 뒤 바뀐 항목을 화면이 다시 걸러 지금 쪽이 바뀜, 설명 초안·질문이 작성자 설명 편집보다 아래에 있음.
 const writtenIds = previewCatches.filter((item) => item.hasAuthorDescription).map((item) => item.catchId);
 
@@ -190,7 +190,7 @@ test("AC4.1.4 선택 칸은 저장소·공개 상태 다음에 보이는 label �
   assert.deepEqual([...select.matchAll(/<option value="([^"]*)"[^>]*>([^<]*)</g)].map((match) => [match[1], match[2]]),
     [["all", "전체"], ["written", "씀"], ["unwritten", "안 씀"]]);
   assert.match(select, /<option value="written" selected="">/);
-  assert.match(html, new RegExp(`<p[^>]*aria-live="polite"[^>]*>${writtenIds.length}개의 Catch</p>`));
+  assert.match(html, new RegExp(`<p[^>]*aria-live="polite"[^>]*>${writtenIds.length}개의 캐치카드</p>`));
 });
 
 test("미리보기 방식은 hasAuthorDescription으로 화면 안에서 거르고, 주소 매개변수의 모르는 값은 전체다", async () => {
@@ -204,28 +204,28 @@ test("미리보기 방식은 hasAuthorDescription으로 화면 안에서 거르�
 
 test("AC4.1.3 「씀」인데 서버가 빈 목록을 주면 그 조건의 안내가 먼저 보이고 저장소를 골랐으면 「이 저장소에 」가 붙으며 저장소 연결 문구는 없다", () => {
   const empty = listMarkup({ dataMode: "api", items: [], authorDescription: "written" });
-  assert.ok(empty.includes("<h3>작성자 설명을 쓴 Catch가 없습니다</h3>"));
-  assert.ok(empty.includes("작성자 설명을 전체로 바꾸면 다른 Catch를 볼 수 있습니다."));
-  assert.doesNotMatch(empty, /아직 표시할 Catch가 없습니다|저장소 등록과 분석 상태|개의 Catch</);
+  assert.ok(empty.includes("<h3>작성자 설명을 쓴 캐치카드가 없습니다</h3>"));
+  assert.ok(empty.includes("작성자 설명을 전체로 바꾸면 다른 캐치카드를 볼 수 있습니다."));
+  assert.doesNotMatch(empty, /아직 표시할 캐치카드가 없습니다|저장소 등록과 분석 상태|개의 캐치카드</);
   const inRepository = listMarkup({ dataMode: "api", items: [], authorDescription: "written", repositoryId: "demo-api" });
-  assert.ok(inRepository.includes("<h3>이 저장소에 작성자 설명을 쓴 Catch가 없습니다</h3>"));
+  assert.ok(inRepository.includes("<h3>이 저장소에 작성자 설명을 쓴 캐치카드가 없습니다</h3>"));
   // 공개 상태 칸이 함께 켜져 있어도 서버 빈 목록이면 작성자 설명 안내가 먼저다.
-  assert.ok(listMarkup({ dataMode: "api", items: [], authorDescription: "written", visibility: "PUBLIC" }).includes("<h3>작성자 설명을 쓴 Catch가 없습니다</h3>"));
+  assert.ok(listMarkup({ dataMode: "api", items: [], authorDescription: "written", visibility: "PUBLIC" }).includes("<h3>작성자 설명을 쓴 캐치카드가 없습니다</h3>"));
 });
 
 test("「안 씀」 빈 결과는 같은 꼴의 안내이고, 걸러 보기가 모두 전체인 빈 목록과 공개 상태 빈 결과는 지금 분기 그대로다", () => {
   const unwritten = listMarkup({ dataMode: "api", items: [], authorDescription: "unwritten" });
-  assert.ok(unwritten.includes("<h3>작성자 설명을 쓰지 않은 Catch가 없습니다</h3>"));
-  assert.ok(unwritten.includes("작성자 설명을 전체로 바꾸면 다른 Catch를 볼 수 있습니다."));
+  assert.ok(unwritten.includes("<h3>작성자 설명을 쓰지 않은 캐치카드가 없습니다</h3>"));
+  assert.ok(unwritten.includes("작성자 설명을 전체로 바꾸면 다른 캐치카드를 볼 수 있습니다."));
   const allEmpty = listMarkup({ dataMode: "api", items: [], authorDescription: "all" });
-  assert.ok(allEmpty.includes("<h3>아직 표시할 Catch가 없습니다</h3>"));
+  assert.ok(allEmpty.includes("<h3>아직 표시할 캐치카드가 없습니다</h3>"));
   // #665: 위쪽 영역 이름이 「저장소 관리」로 바뀌어 빈 목록 안내도 그 이름을 가리킨다.
   assert.ok(allEmpty.includes("저장소 등록과 분석 상태는 위쪽 저장소 관리에서 확인할 수 있습니다."));
   const privateOnly = previewCatches.filter((item) => item.visibility === "PRIVATE");
-  assert.ok(listMarkup({ dataMode: "api", items: privateOnly, authorDescription: "unwritten", visibility: "PUBLIC" }).includes("<h3>공개 설정한 Catch가 없습니다</h3>"));
+  assert.ok(listMarkup({ dataMode: "api", items: privateOnly, authorDescription: "unwritten", visibility: "PUBLIC" }).includes("<h3>공개 설정한 캐치카드가 없습니다</h3>"));
 });
 
-// #665: 저장소 관리의 [Catch 보기]는 저장소 필터를 건 뒤 이 id(repository-management.tsx의 CATCH_LIST_TITLE_ID)로 초점을 옮긴다.
+// #665: 저장소 관리의 [캐치카드 보기]는 저장소 필터를 건 뒤 이 id(repository-management.tsx의 CATCH_LIST_TITLE_ID)로 초점을 옮긴다.
 // id가 바뀌면 화면은 그대로이고 초점만 목록으로 가지 않으므로, 목록을 다시 읽는 중·실패·빈 목록에서도 이 id의 제목이 하나인지 본다.
 // id를 바꿀 때는 저장소 관리 쪽 상수와 repository-management-tabs.test.mjs도 함께 고친다.
 test("#665 내 Catch 목록 제목은 목록 상태와 관계없이 id catch-list-title인 h2 하나다(저장소 관리 [Catch 보기]가 이 id로 초점을 옮긴다)", () => {
@@ -241,7 +241,7 @@ test("#665 내 Catch 목록 제목은 목록 상태와 관계없이 id catch-lis
       listState: "ready", detailState: "ready", selectedId: null, repositoryManagement: null, ...props,
     }));
     const titles = [...html.matchAll(/<(\w+)[^>]*\sid="catch-list-title"[^>]*>([^<]*)</g)].map((match) => [match[1], match[2]]);
-    assert.deepEqual(titles, [["h2", "내 Catch"]], name);
+    assert.deepEqual(titles, [["h2", "내 캐치카드"]], name);
   }
 });
 
@@ -257,7 +257,7 @@ test("AC4.1.5 걸러 본 목록의 카드에는 설명 여부 표시·추천·�
 test("AC4.2.1 API 방식에서 저장 뒤 설명이 생긴 항목도 지금 쪽에서 빠지지 않는다(화면이 다시 거르지 않음)", () => {
   const [a, b] = previewCatches.filter((item) => !item.hasAuthorDescription);
   const html = listMarkup({ dataMode: "api", items: [{ ...a, hasAuthorDescription: true }, b], authorDescription: "unwritten" });
-  assert.ok(html.includes(">불러온 2개의 Catch</p>"));
+  assert.ok(html.includes(">불러온 2개의 캐치카드</p>"));
 });
 
 test("AC3.1.1·AC3.1.2 NC3 S3 상세 순서는 작업 사실·나의 기여 → 근거 → Catch 설명 초안 → 생각해 볼 질문 → 작성자 설명 → 결정 줄이고 「현재 확인 상태」 칸은 없으며(#635) 사실이 없으면 다시 볼 곳 제목·칸이 없다", () => {
@@ -270,7 +270,7 @@ test("AC3.1.1·AC3.1.2 NC3 S3 상세 순서는 작업 사실·나의 기여 → 
     detailActions: createElement("section", { "data-testid": "catch-actions" }, "결정 자리"),
   }));
   const dialog = html.match(/<dialog\b[\s\S]*?<\/dialog>/)[0];
-  const order = ["<h3>작업에서 확인된 사실</h3>", "<h3>나의 기여</h3>", "<h3>근거</h3>", "<h3>Catch 설명 초안</h3>", "<h3>생각해 볼 질문",
+  const order = ["<h3>작업에서 확인된 사실</h3>", "<h3>나의 기여</h3>", "<h3>근거</h3>", "<h3>캐치카드 설명 초안</h3>", "<h3>생각해 볼 질문",
     'data-testid="catch-author-description"', 'data-testid="catch-actions"', ">목록으로 돌아가기</button>"].map((needle) => dialog.indexOf(needle));
   assert.ok(order.every((position) => position >= 0), String(order));
   assert.deepEqual([...order].sort((x, y) => x - y), order);
@@ -278,14 +278,14 @@ test("AC3.1.1·AC3.1.2 NC3 S3 상세 순서는 작업 사실·나의 기여 → 
   assert.doesNotMatch(dialog, /다시 볼 곳|revisit-facts/);
 });
 
-// 새 Catch NC3 BR9.1(S3): 「다시 볼 곳」은 근거 바로 아래, Catch 설명 초안 위다. 사실이 없으면 그리지 않는다.
+// 새 Catch NC3 BR9.1(S3): 「다시 볼 곳」은 근거 바로 아래, 캐치카드 설명 초안 위다. 사실이 없으면 그리지 않는다.
 const sha40 = (letter) => letter.repeat(40);
 const withFacts = { ...previewCatches[0], sourceMode: "LIVE",
   revisitFacts: [{ kind: "REWORKED_LINES", paths: ["src/a.ts"], commits: [sha40("a"), sha40("b")] }] };
 
 test("NC3 BR9.1 다시 볼 곳 칸은 근거 아래·Catch 설명 초안 위에 h3와 「본인만 확인」으로 있고 목록 카드에는 없다", () => {
   const dialog = detailMarkup(withFacts);
-  const order = ["<h3>근거</h3>", 'data-testid="revisit-facts"', "<h3>다시 볼 곳 <span", "<h3>Catch 설명 초안</h3>"]
+  const order = ["<h3>근거</h3>", 'data-testid="revisit-facts"', "<h3>다시 볼 곳 <span", "<h3>캐치카드 설명 초안</h3>"]
     .map((needle) => dialog.indexOf(needle));
   assert.ok(order.every((position) => position >= 0), String(order));
   assert.deepEqual([...order].sort((x, y) => x - y), order);
@@ -333,6 +333,7 @@ test("Catch 상세 머리말 안에 detailNotice(모달 안 재인증 안내 자
 
   const withNotice = render(createElement("aside", { "data-test": "modal-reauth" }, "다시 로그인해 주세요."));
   heading(withNotice);
+  assert.match(withNotice, /<p[^>]*>CATCHCARD DETAIL(?:<!-- -->)?<\/p><h2 id="catch-detail-title">캐치카드 상세<\/h2>/, "머리말은 「CATCHCARD DETAIL」과 「캐치카드 상세」다(#677)");
   const closeAt = withNotice.indexOf(">닫기</button>");
   const noticeAt = withNotice.indexOf('data-test="modal-reauth"');
   const contentAt = withNotice.indexOf("작성자 설명") === -1 ? withNotice.indexOf("</dialog>") : withNotice.indexOf("작성자 설명");
@@ -362,18 +363,18 @@ const dialogOf = (props) => renderToStaticMarkup(createElement(AssetsView, props
 
 test("#635 상세는 「Catch 기록과 초안」·「질문과 작성자 설명」 두 구역이고 이름은 aria-label로만 있다", () => {
   const dialog = dialogOf(detailProps(previewCatches[0]));
-  const readAt = dialog.indexOf('<section aria-label="Catch 기록과 초안">');
+  const readAt = dialog.indexOf('<section aria-label="캐치카드 기록과 초안">');
   const writeAt = dialog.indexOf('<section aria-label="질문과 작성자 설명">');
   const actionsAt = dialog.indexOf('data-testid="catch-actions"');
   assert.ok(readAt > 0 && writeAt > readAt && actionsAt > writeAt, `${readAt} ${writeAt} ${actionsAt}`);
   const read = dialog.slice(readAt, writeAt);
   const write = dialog.slice(writeAt, actionsAt);
-  for (const needle of ["<h3>작업에서 확인된 사실</h3>", "<h3>나의 기여</h3>", "<h3>근거</h3>", "<h3>Catch 설명 초안</h3>"]) assert.ok(read.includes(needle), needle);
+  for (const needle of ["<h3>작업에서 확인된 사실</h3>", "<h3>나의 기여</h3>", "<h3>근거</h3>", "<h3>캐치카드 설명 초안</h3>"]) assert.ok(read.includes(needle), needle);
   assert.doesNotMatch(read, /생각해 볼 질문|catch-author-description/);
   assert.ok(write.includes("<h3>생각해 볼 질문") && write.includes('data-testid="catch-author-description"'));
-  assert.doesNotMatch(write, /<h3>근거<\/h3>|Catch 설명 초안/);
+  assert.doesNotMatch(write, /<h3>근거<\/h3>|캐치카드 설명 초안/);
   // 구역 이름은 속성에만 있고 화면 글자로는 없다. 넓은 화면 판정 전(서버 렌더)에는 기록 칸에 tabindex가 없다.
-  assert.doesNotMatch(dialog.replace(/<[^>]*>/g, " "), /Catch 기록과 초안|질문과 작성자 설명/);
+  assert.doesNotMatch(dialog.replace(/<[^>]*>/g, " "), /캐치카드 기록과 초안|질문과 작성자 설명/);
   assert.doesNotMatch(dialog, /tabindex/i);
 });
 
@@ -384,7 +385,7 @@ test("#635 목록 카드와 상세에 확인 표지가 없고 공개·불일치�
     const html = renderToStaticMarkup(createElement(AssetsView, detailProps(item)));
     assert.doesNotMatch(html.replace(/<[^>]*>/g, " "), /확인 전|확인 완료|일부 확인/);
   }
-  const badges = dialogOf(detailProps(shown)).match(/<div aria-label="Catch 상태">([\s\S]*?)<\/div>/)?.[1] ?? assert.fail("상태 표지가 있어야 한다");
+  const badges = dialogOf(detailProps(shown)).match(/<div aria-label="캐치카드 상태">([\s\S]*?)<\/div>/)?.[1] ?? assert.fail("상태 표지가 있어야 한다");
   assert.equal(badges.replace(/<[^>]*>/g, "|"), "|공개 설정||불일치 표시됨||원본 비공개 · 외부 열람 제한|");
 });
 
@@ -392,7 +393,7 @@ test("#635 실제 자료 상세에는 「확인과 공개 선택은 별도입니
   const live = dialogOf(detailProps(liveItem));
   assert.doesNotMatch(live, /확인과 공개 선택은 별도입니다|합성 자료로 생성된|예시 자료입니다/);
   assert.ok(live.includes("사실과 다르면 불일치를 표시하거나 공개하지 마세요."));
-  assert.ok(dialogOf(detailProps(previewCatches[0])).includes("<p>합성 자료로 생성된 Catch입니다. 실제 분석 결과와 구분해 확인해 주세요.</p>"));
+  assert.ok(dialogOf(detailProps(previewCatches[0])).includes("<p>합성 자료로 생성된 캐치카드입니다. 실제 분석 결과와 구분해 확인해 주세요.</p>"));
   const preview = dialogOf({ ...detailProps(previewCatches[0]), dataMode: "preview", items: previewCatches, detailItem: undefined });
   assert.ok(preview.includes("<p>예시 자료입니다. 불일치·공개 설정은 바뀌지 않습니다.</p>"));
 });
@@ -417,7 +418,7 @@ test("#635 생각해 볼 질문은 질문마다 목록 항목 하나이고, 불�
   assert.equal((dialog.slice(dialog.indexOf("<h3>생각해 볼 질문")).match(/<li>/g) ?? []).length, previewCatches[0].reflection.questions.length);
   for (const detailState of ["loading", "error"]) {
     const waiting = dialogOf(detailProps(previewCatches[0], { detailState }));
-    assert.doesNotMatch(waiting, /catch-actions|catch-author-description|aria-label="Catch 기록과 초안"/, detailState);
+    assert.doesNotMatch(waiting, /catch-actions|catch-author-description|aria-label="캐치카드 기록과 초안"/, detailState);
     assert.match(waiting, />목록으로 돌아가기<\/button>/);
   }
 });
