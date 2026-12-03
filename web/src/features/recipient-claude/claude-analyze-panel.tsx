@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import styles from "@/features/recipient/recipient.module.css";
+import design from "@/features/recipient/recipient-design.module.css";
 import { copyText } from "@/lib/copy-text";
 import { routes } from "@/lib/routes";
 import { CLAUDE_ANALYZE_TEXT, requestSentence } from "./recipient-claude-text";
@@ -11,7 +12,7 @@ import { CLAUDE_ANALYZE_TEXT, requestSentence } from "./recipient-claude-text";
  * 받은 사람 화면의 Claude 패널(12월 intent U9 기능 설계 BR5.4·BR6.1~BR6.5, 비기능 NFR1.7·NFR2.2·NFR7.2).
  * U4 받은 사람 화면이 판정 통과 분기에서 `claudeConnectable(snapshot)`이 참일 때만 시작 안내 바로 아래(0.5번 자리)에 단다.
  * 패널은 토큰 하나만 받고 grant·비밀번호를 모른다. API를 부르지 않고, 초점을 옮기지 않으며, 제목(h1)을 두지 않는다(BR6.5).
- * 모양은 새 CSS 파일 없이 U4 `recipient.module.css`의 클래스를 쓴다.
+ * 기본 모양은 U4 `recipient.module.css`, PC 보조 영역은 `recipient-design.module.css`를 쓴다.
  */
 
 export type ClaudeAnalyzeCopyResult = "copied" | "failed";
@@ -55,7 +56,7 @@ const HINT_ID = "claude-analyze-hint";
 export function ClaudeAnalyzePanelView({ expanded, sentence, copyResult, onPress }: ClaudeAnalyzePanelViewProps) {
   const status = copyResult === "copied" ? CLAUDE_ANALYZE_TEXT.copied : copyResult === "failed" ? CLAUDE_ANALYZE_TEXT.copyFailed : "";
   return (
-    <section className={styles.notice} data-testid="claude-analyze-panel">
+    <section className={`${styles.notice} ${design.claude}`} data-testid="claude-analyze-panel">
       <p className={styles.muted}>{CLAUDE_ANALYZE_TEXT.optional}</p>
       <p className={styles.muted}>{CLAUDE_ANALYZE_TEXT.withoutConnection}</p>
       <div className={styles.actions}>

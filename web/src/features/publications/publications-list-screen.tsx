@@ -7,6 +7,7 @@ import { createViewStore } from "@/lib/view-store";
 import { createPublicationsApi, publicationListErrorText, type PublicationListItem, type PublicationsApi } from "./publications-api";
 import { PublicationsListView } from "./publications-list-view";
 import styles from "./publications.module.css";
+import design from "./publication-design.module.css";
 
 // api.member가 기준 주소·Bearer·401을 맡는다. 렌더마다 호출 객체를 새로 만들지 않는다.
 const publications = createPublicationsApi(api.member);
@@ -73,7 +74,7 @@ export function PublicationsListScreen({ api: client, deps }: { api: Publication
   useEffect(() => { void model.load(); return () => model.dispose(); }, [model]);
 
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${design.page}`}>
       <h1>발행본</h1>
       <p className={styles.lead}>발행한 고정 사본과 링크입니다. 중지·만료된 발행본도 여기서 볼 수 있습니다.</p>
       <PublicationsListView state={view.list.state} items={view.list.items} errorText={view.list.errorText}

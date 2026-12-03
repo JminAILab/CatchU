@@ -9,13 +9,14 @@ import { CopyUrlButton, OpenLinkAnchor } from "./publication-link-actions";
 import { EXPIRY_NOTICE, PUBLICATION_STATE_LABELS, formatKst, passwordText } from "./publication-format";
 import { presetBlockReason, PRESETS_FULL_TEXT, PUBLISH_LIMITS, type PublishedLink } from "./publications-api";
 import styles from "./publications.module.css";
+import design from "./publication-design.module.css";
 
 export type StatusLines = { tone: "status" | "alert"; lines: string[] } | null;
 
 function StatusBlock({ lines, testId }: { lines: StatusLines; testId: string }) {
   if (!lines) return null;
   return (
-    <div role={lines.tone} className={lines.tone === "alert" ? styles.error : styles.status} data-testid={testId}>
+    <div role={lines.tone} className={lines.tone === "alert" ? `${styles.error} ${design.error}` : styles.status} data-testid={testId}>
       {lines.lines.map((line, index) => <p key={`${index}:${line}`}>{line}</p>)}
     </div>
   );
@@ -43,7 +44,7 @@ export function PresetPickerView(props: PresetPickerViewProps) {
   const chosen = props.selected.map((entry) => props.presets.items.find((item) => item.presetId === entry.presetId))
     .filter((item): item is PresetSummary => item !== undefined);
   return (
-    <section className={styles.panel} aria-labelledby="publish-presets-title" data-testid="publish-presets">
+    <section className={`${styles.panel} ${design.panel}`} aria-labelledby="publish-presets-title" data-testid="publish-presets">
       <h2 id="publish-presets-title">프리셋 고르기</h2>
       {/* 늘 그려 두어 5개가 찼을 때 한 번 읽힌다. */}
       <p className={styles.small} aria-live="polite" data-testid="publish-presets-full">{full ? PRESETS_FULL_TEXT : ""}</p>
@@ -51,7 +52,7 @@ export function PresetPickerView(props: PresetPickerViewProps) {
         : props.presets.state === "error" ? (
           <div role="alert" className={styles.error}>
             <p>프리셋 목록을 불러오지 못했습니다.</p>
-            <button type="button" className={styles.secondaryButton} data-testid="publish-presets-retry" disabled={props.disabled} onClick={props.onRetry}>다시 불러오기</button>
+            <button type="button" className={`${styles.secondaryButton} ${design.secondaryButton}`} data-testid="publish-presets-retry" disabled={props.disabled} onClick={props.onRetry}>다시 불러오기</button>
           </div>
         )
         : props.presets.items.length === 0 ? (
@@ -91,7 +92,7 @@ function presetCheckbox(presetId: string): HTMLElement | null {
 /** 「고른 프리셋과 순서 (n/5)」(M4). 손잡이 드래그·「순서 직접 지정」·[빼기]는 프리셋 편집과 같은 순서 부품이다(#632 `ReorderList`). */
 export function SelectedPresetsView(props: SelectedPresetsViewProps) {
   return (
-    <section className={styles.panel} aria-labelledby="publish-selected-title" data-testid="publish-selected">
+    <section className={`${styles.panel} ${design.panel}`} aria-labelledby="publish-selected-title" data-testid="publish-selected">
       <h2 id="publish-selected-title">고른 프리셋과 순서 ({props.presets.length}/{PUBLISH_LIMITS.presets})</h2>
       {props.presets.length === 0 ? <p data-testid="publish-selected-empty">아직 고른 프리셋이 없습니다.</p> : (
         <ReorderList testIdPrefix="publish" label="고른 프리셋과 순서" disabled={props.disabled} onMove={props.onMove} onRemove={props.onRemove} emptyFocus={presetCheckbox}
@@ -119,7 +120,7 @@ export type PublishFormViewProps = {
 export function PublishFormView(props: PublishFormViewProps) {
   const titleLength = Array.from(props.title.trim()).length;
   return (
-    <section className={styles.panel} aria-labelledby="publish-form-title" data-testid="publish-form">
+    <section className={`${styles.panel} ${design.panel}`} aria-labelledby="publish-form-title" data-testid="publish-form">
       <h2 id="publish-form-title">제목과 비밀번호</h2>
       <form onSubmit={(event) => { event.preventDefault(); props.onNext(); }} noValidate>
         <label className={styles.field} htmlFor="publish-title-input">발행본 제목
@@ -142,8 +143,8 @@ export function PublishFormView(props: PublishFormViewProps) {
         )}
         <p className={styles.small}>비밀번호는 발행 뒤 바꾸거나 없앨 수 없습니다. {EXPIRY_NOTICE}</p>
         <StatusBlock lines={props.statusLines} testId="publish-status" />
-        <div className={styles.actions}>
-          <button type="submit" className={styles.primaryButton} data-testid="publish-to-confirm" disabled={props.disabled}>다음: 발행 내용 확인</button>
+        <div className={`${styles.actions} ${design.actions}`}>
+          <button type="submit" className={`${styles.primaryButton} ${design.primaryButton}`} data-testid="publish-to-confirm" disabled={props.disabled}>다음: 발행 내용 확인</button>
         </div>
       </form>
     </section>
@@ -170,9 +171,9 @@ export type PublishConfirmViewProps = {
 export function PublishConfirmView(props: PublishConfirmViewProps) {
   const locked = props.submitting || props.lockSeconds > 0;
   return (
-    <section className={styles.panel} aria-labelledby="publish-confirm-title" data-testid="publish-confirm">
+    <section className={`${styles.panel} ${design.panel}`} aria-labelledby="publish-confirm-title" data-testid="publish-confirm">
       <h2 id="publish-confirm-title">발행 내용 확인</h2>
-      <dl className={styles.details}>
+      <dl className={`${styles.details} ${design.details}`}>
         <dt>제목</dt><dd>{props.title.trim()}</dd>
         <dt>고른 프리셋과 순서</dt>
         <dd>
@@ -188,9 +189,9 @@ export function PublishConfirmView(props: PublishConfirmViewProps) {
       {props.submitting && <p role="status" data-testid="publish-submitting">발행하고 있습니다. 응답을 받을 때까지 기다려 주세요.</p>}
       {!props.submitting && props.lockSeconds > 0 && <p role="status" data-testid="publish-lock">{props.lockSeconds}초 뒤에 [발행]을 누를 수 있습니다.</p>}
       <StatusBlock lines={props.statusLines} testId="publish-status" />
-      <div className={styles.actions}>
-        <button type="button" className={styles.secondaryButton} data-testid="publish-back" disabled={props.submitting} onClick={props.onBack}>돌아가서 수정하기</button>
-        <button type="button" className={styles.primaryButton} data-testid="publish-submit" disabled={locked} onClick={props.onSubmit}>
+      <div className={`${styles.actions} ${design.actions}`}>
+        <button type="button" className={`${styles.secondaryButton} ${design.secondaryButton}`} data-testid="publish-back" disabled={props.submitting} onClick={props.onBack}>돌아가서 수정하기</button>
+        <button type="button" className={`${styles.primaryButton} ${design.primaryButton}`} data-testid="publish-submit" disabled={locked} onClick={props.onSubmit}>
           {props.submitting ? "발행 중…" : "발행"}
         </button>
       </div>
@@ -203,9 +204,9 @@ export type PublishDoneViewProps = { result: PublishedLink & { title: string }; 
 /** 발행 완료(U4 W3-7, BR5.6). 실제 응답의 주소·상태·만료·비밀번호 여부를 보이고 [URL 복사]·[링크 열기]·상세로 간다. */
 export function PublishDoneView({ result, onNew }: PublishDoneViewProps) {
   return (
-    <section className={styles.panel} aria-labelledby="publish-done-title" data-testid="publish-done">
+    <section className={`${styles.panel} ${design.panel}`} aria-labelledby="publish-done-title" data-testid="publish-done">
       <h2 id="publish-done-title">발행됨</h2>
-      <dl className={styles.details}>
+      <dl className={`${styles.details} ${design.details}`}>
         <dt>제목</dt><dd>{result.title}</dd>
         <dt>링크 주소</dt><dd><span className={styles.url} data-testid="publish-result-url">{result.url}</span></dd>
         <dt>상태</dt><dd data-testid="publish-result-state">{PUBLICATION_STATE_LABELS[result.state]}</dd>
@@ -217,9 +218,9 @@ export function PublishDoneView({ result, onNew }: PublishDoneViewProps) {
       <div className={styles.rowActions}>
         <CopyUrlButton url={result.url} />
         <OpenLinkAnchor url={result.url} state={result.state} />
-        <Link className={styles.primaryButton} href={publicationDetailPath(result.publicationId)} data-testid="publish-result-detail-link">발행본 상세 보기</Link>
-        <Link className={styles.secondaryButton} href={routes.publications} data-testid="publish-result-list-link">발행본 목록</Link>
-        <button type="button" className={styles.secondaryButton} data-testid="publish-new-button" onClick={onNew}>새로 발행</button>
+        <Link className={`${styles.primaryButton} ${design.primaryButton}`} href={publicationDetailPath(result.publicationId)} data-testid="publish-result-detail-link">발행본 상세 보기</Link>
+        <Link className={`${styles.secondaryButton} ${design.secondaryButton}`} href={routes.publications} data-testid="publish-result-list-link">발행본 목록</Link>
+        <button type="button" className={`${styles.secondaryButton} ${design.secondaryButton}`} data-testid="publish-new-button" onClick={onNew}>새로 발행</button>
       </div>
     </section>
   );

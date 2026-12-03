@@ -16,6 +16,7 @@ import { PublicationDetailView } from "./publication-detail-view";
 import type { PdfCopySource } from "./published-pdf-item";
 import { useSnapshotJump } from "./snapshot-jump";
 import styles from "./publications.module.css";
+import design from "./publication-design.module.css";
 
 // api.member가 기준 주소·Bearer·401을 맡는다. 렌더마다 호출 객체를 새로 만들지 않는다.
 const publications = createPublicationsApi(api.member);
@@ -119,7 +120,7 @@ export function PublicationDetailScreen({ api: client, publicationId, deps, pdfS
   const jump = useSnapshotJump(view.load === "ready" && view.detail !== null ? view.detail.snapshot : null);
 
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${design.page}`}>
       {view.load === "loading" ? <LoadingState>발행본을 불러오고 있습니다.</LoadingState>
         : typeof view.load === "object" ? (
           <div>

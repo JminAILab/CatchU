@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CONSENT_RECORD_FAILED, type ConsentRunResult } from "@/components/ai-consent/ai-consent-flow";
 import { useAiConsent } from "@/components/ai-consent/use-ai-consent";
 import { useUnsavedChanges } from "@/components/auth/use-unsaved-changes";
@@ -19,6 +19,7 @@ import {
 import { moveItem } from "./reorder";
 import { PresetPickerView, PublishConfirmView, PublishDoneView, PublishFormView, SelectedPresetsView, type StatusLines } from "./publish-view";
 import styles from "./publications.module.css";
+import design from "./publication-design.module.css";
 
 /** 발행 화면이 부르는 것: 프리셋 목록 하나와 발행(발행 프리셋 U2, 고르기 목록 셋·저장소 목록은 프리셋 편집 화면으로 옮겼다). */
 export type PublishClients = { presets: Pick<PresetsApi, "list">; publications: Pick<PublicationsApi, "publishRaw"> };
@@ -271,6 +272,16 @@ export function PublishScreen({ api: client, deps, consent }: { api: PublishClie
   // 열 때마다 프리셋 목록을 새로 불러온다.
   useEffect(() => { void model.open(); return () => model.dispose(); }, [model]);
 
+  const pageRef = useRef<HTMLElement>(null);
+  const previousStep = useRef(view.step);
+  useEffect(() => {
+    if (previousStep.current === view.step) return;
+    previousStep.current = view.step;
+    const id = view.step === "confirm" ? "publish-confirm-title" : view.step === "done" ? "publish-done-title" : "publish-presets-title";
+    const heading = pageRef.current?.querySelector<HTMLElement>(`#${id}`);
+    if (heading) { heading.tabIndex = -1; heading.focus(); }
+  }, [view.step]);
+
   const dirty = model.isDirty();
   useUnsavedGuard(dirty);
   useUnsavedTraverseGuard(dirty, UNSAVED_MESSAGE);
@@ -289,9 +300,17 @@ export function PublishScreen({ api: client, deps, consent }: { api: PublishClie
   const submitting = view.status.kind === "submitting";
   const statusLines = publishStatusLines(view.status, view.blockedLines);
   return (
-    <main className={styles.page}>
+    <main ref={pageRef} className={`${styles.page} ${design.page}`}>
       <h1>발행</h1>
       <p className={styles.lead}>프리셋을 골라 발행 시각의 내용을 고정한 발행본과 링크를 만듭니다.</p>
+      <ol className={design.steps} aria-label="발행 단계">
+        {([['edit', '입력'], ['confirm', '확인'], ['done', '완료']] as const).map(([step, label], index) => (
+          <li key={step} aria-current={view.step === step ? "step" : undefined}>
+            <span aria-hidden="true">{index + 1}</span>{label}
+            {view.step === step && <span className="visually-hidden"> (현재 단계)</span>}
+          </li>
+        ))}
+      </ol>
       {consentHook.dialog}
       {view.step === "done" && view.result ? <PublishDoneView result={view.result} onNew={model.reset} />
         : view.step === "confirm" ? (

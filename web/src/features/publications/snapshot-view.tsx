@@ -10,6 +10,7 @@ import { GithubLink } from "./github-link";
 import { orderedItems, pdfPageCount, type CatchSnapshot, type PublishedItem, type PublishedSnapshot, type TextMaterialSnapshot } from "./publications-api";
 import { PublishedPdfItem, type PdfCopySource } from "./published-pdf-item";
 import styles from "./publications.module.css";
+import design from "./publication-design.module.css";
 
 /**
  * 사본 안 강조 범위(C-11 evidence-highlight). `fieldPath`는 C-07 사본 안 경로(`workFacts[0]`·`authorDescription`·`body` 등),
@@ -316,7 +317,7 @@ function SnapshotItemView({ item, highlight, pdfSource, onReturn }: {
   // 접는 글 상자의 id 앞부분(#607). 항목 요소의 id(`published-item-…`)와 앞부분이 겹치지 않게 따로 짓는다.
   const foldId = `snapshot-fold-${item.publishedItemId}`;
   return (
-    <li id={publishedItemDomId(item.publishedItemId)} tabIndex={-1} className={styles.snapshotItem}
+    <li id={publishedItemDomId(item.publishedItemId)} tabIndex={-1} className={`${styles.snapshotItem} ${design.snapshotItem}`}
       data-testid="snapshot-item" data-kind={item.itemKind} data-highlighted={own !== null || undefined}>
       {onReturn !== undefined && <ReturnBar onReturn={onReturn} />}
       <h3 className={styles.snapshotTitle}><span className={styles.kindBadge}>{KIND_LABELS[item.itemKind]}</span> {item.title}</h3>

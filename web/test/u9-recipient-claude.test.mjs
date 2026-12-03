@@ -274,7 +274,8 @@ test("S21 누름 처리: 문장을 만들어 펼친 뒤 복사하고, 복사 함
 
 test("S21 접힌 화면: 작은 보조 영역에 보조 문구 둘·버튼·버튼 설명과 비어 있는 상태 영역이 있고, 펼친 안내는 없다. h1·autofocus가 없다", () => {
   const html = panelHtml();
-  assert.ok(html.startsWith('<section class="notice" data-testid="claude-analyze-panel">'), "U4 발행 시각 안내와 같은 작은 안내 상자다");
+  // #682 PC 모양 클래스가 더해져도 기본 notice와 안내의 접근성 계약을 유지한다.
+  assert.match(html, /^<section class="notice(?: [^"]+)?" data-testid="claude-analyze-panel">/, "U4의 작은 보조 안내 영역이다");
   for (const text of AUXILIARY) assert.ok(html.includes(`>${text}</p>`), text);
   assert.deepEqual([CLAUDE_ANALYZE_TEXT.optional, CLAUDE_ANALYZE_TEXT.withoutConnection, CLAUDE_ANALYZE_TEXT.buttonHint], AUXILIARY);
   assert.match(html, /<button type="button" class="secondary" aria-expanded="false" aria-describedby="claude-analyze-hint" data-testid="claude-analyze-button">Claude에서 분석하기<\/button>/);

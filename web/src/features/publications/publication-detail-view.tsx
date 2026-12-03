@@ -11,6 +11,7 @@ import type { PublicationDetail, PublicationState } from "./publications-api";
 import type { PdfCopySource } from "./published-pdf-item";
 import { PublishedSnapshotView, type SnapshotHighlight, type TabNotice } from "./snapshot-view";
 import styles from "./publications.module.css";
+import design from "./publication-design.module.css";
 
 export type PublicationDetailViewProps = {
   detail: PublicationDetail;
@@ -47,13 +48,13 @@ export function PublicationDetailView(props: PublicationDetailViewProps) {
   const hasCatch = detail.snapshot.items.some((item) => item.itemKind === "CATCH");
   return (
     <article data-testid="publication-detail" data-state={detail.state}>
-      <div className={styles.listHeading}>
+      <div className={`${styles.listHeading} ${design.listHeading}`}>
         <h1>{detail.snapshot.title}</h1>
-        <Link className={styles.secondaryButton} href={routes.publications} data-testid="publication-detail-list-link">발행본 목록</Link>
+        <Link className={`${styles.secondaryButton} ${design.secondaryButton}`} href={routes.publications} data-testid="publication-detail-list-link">발행본 목록</Link>
       </div>
-      <section className={styles.panel} aria-labelledby="publication-link-title">
+      <section className={`${styles.panel} ${design.panel}`} aria-labelledby="publication-link-title">
         <h2 id="publication-link-title">링크</h2>
-        <dl className={styles.details}>
+        <dl className={`${styles.details} ${design.details}`}>
           <dt>링크 주소</dt><dd><span className={styles.url} data-testid="publication-detail-url">{detail.url}</span></dd>
           <dt>상태</dt><dd data-testid="publication-detail-state">{stateText(detail.state, stoppedAt)}</dd>
           <dt>발행 시각</dt><dd>{formatKst(detail.snapshot.publishedAt)}</dd>
@@ -69,17 +70,17 @@ export function PublicationDetailView(props: PublicationDetailViewProps) {
         {detail.state !== "ACTIVE" && <p className={styles.small} data-testid="publication-detail-closed">
           {detail.state === "STOPPED" ? "중지한 링크는 되살릴 수 없습니다." : "만료된 링크는 연장할 수 없습니다."} 다시 보내려면 새로 발행하세요.
         </p>}
-        {typeof props.stopState === "object" && <p role="alert" className={styles.error} data-testid="publication-stop-error">{props.stopState.error}</p>}
-        {typeof props.deleteState === "object" && <p role="alert" className={styles.error} data-testid="publication-delete-error">{props.deleteState.error}</p>}
+        {typeof props.stopState === "object" && <p role="alert" className={`${styles.error} ${design.error}`} data-testid="publication-stop-error">{props.stopState.error}</p>}
+        {typeof props.deleteState === "object" && <p role="alert" className={`${styles.error} ${design.error}`} data-testid="publication-delete-error">{props.deleteState.error}</p>}
         {props.stopState === "requesting" && <p role="status">링크를 중지하고 있습니다.</p>}
         {props.deleteState === "deleting" && <p role="status">발행본을 삭제하고 있습니다.</p>}
-        <div className={styles.actions}>
+        <div className={`${styles.actions} ${design.actions}`}>
           {detail.state === "ACTIVE" && (
-            <button type="button" className={styles.dangerButton} data-testid="publication-stop-button" disabled={busy} onClick={props.onStop}>
+            <button type="button" className={`${styles.dangerButton} ${design.dangerButton}`} data-testid="publication-stop-button" disabled={busy} onClick={props.onStop}>
               {props.stopState === "requesting" ? "중지 중…" : "링크 중지"}
             </button>
           )}
-          <button type="button" className={styles.dangerButton} data-testid="publication-delete-button" disabled={busy} onClick={props.onDelete}>
+          <button type="button" className={`${styles.dangerButton} ${design.dangerButton}`} data-testid="publication-delete-button" disabled={busy} onClick={props.onDelete}>
             {props.deleteState === "deleting" ? "삭제 중…" : "발행본 삭제"}
           </button>
         </div>

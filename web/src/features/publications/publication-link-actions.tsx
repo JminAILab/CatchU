@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { copyText, type ClipboardLike } from "@/lib/copy-text";
 import type { PublicationState } from "./publications-api";
 import styles from "./publications.module.css";
+import design from "./publication-design.module.css";
 
 export type { ClipboardLike };
 
@@ -24,7 +25,7 @@ export function CopyUrlButton({ url, disabled = false }: { url: string; disabled
   useEffect(() => { if (status === "failed") manual.current?.select(); }, [status]);
   return (
     <span className={styles.copy}>
-      <button type="button" className={styles.secondaryButton} data-testid="publication-copy-url" disabled={disabled}
+      <button type="button" className={`${styles.secondaryButton} ${design.secondaryButton}`} data-testid="publication-copy-url" disabled={disabled}
         onClick={() => void copy()}>{status === "failed" ? "다시 복사" : "URL 복사"}</button>
       {status === "copied" && <span className={styles.ok} role="status">URL을 복사했습니다.</span>}
       {status === "failed" && (
@@ -44,7 +45,7 @@ export function CopyUrlButton({ url, disabled = false }: { url: string; disabled
 export function OpenLinkAnchor({ url, state }: { url: string; state: PublicationState }) {
   if (state !== "ACTIVE") return null;
   return (
-    <a className={styles.secondaryButton} href={url} target="_blank" rel="noopener noreferrer" data-testid="publication-open-link">
+    <a className={`${styles.secondaryButton} ${design.secondaryButton}`} href={url} target="_blank" rel="noopener noreferrer" data-testid="publication-open-link">
       링크 열기<span className="visually-hidden"> (새 탭)</span>
     </a>
   );
