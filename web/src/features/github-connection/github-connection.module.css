@@ -101,8 +101,14 @@
 
 /* PC 시안의 상태 상자와 한 줄 행동 묶음. 모바일 한 열은 보존한다. */
 @media (min-width: 760px) {
-  .status { padding: 12px 14px; border-radius: var(--radius-control); }
+  .status { margin: 16px 0 0; padding: 12px 14px; border-radius: var(--radius-control); }
   .actions { display: flex; flex-wrap: wrap; margin-top: 18px; }
   .startButton, .primaryLink, .unavailableButton, .backLink { width: auto; border-radius: var(--radius-control); }
   .unavailableReason { flex-basis: 100%; }
+  .startButton, .primaryLink, .unavailableButton, .backLink { min-height: 40px; padding: 8px 16px; border: 1px solid transparent; font-weight: 600; }
+  .backLink { border-color: var(--color-line-strong); }
+  .startButton:hover:not(:disabled), .primaryLink:hover { background: #183a7b; }
+  .account, .description { margin-top: 4px; }
+  .notice { padding: 10px 12px; border: 0; border-radius: 8px; background: #edf3fc; color: #183a7b; font-weight: 600; }
+  .noticeError { padding-left: 38px; background: var(--color-danger-wash) var(--error-icon) no-repeat 12px 13px; color: var(--color-danger); }
 }

@@ -37,3 +37,11 @@
   color: var(--color-ink);
   cursor: pointer;
 }
+
+@media (min-width: 760px) {
+  .box, .failed { border-radius: 9px; }
+  .box[role="status"] { padding: 14px 0; border: 0; background: transparent; text-align: left; }
+  .failed { padding: 12px 14px 12px 40px; border-color: #e3c1bd; background: var(--color-danger-wash) var(--error-icon) no-repeat 12px 16px; text-align: left; }
+  .failed .text { color: var(--color-danger); }
+  .retry { border-color: var(--color-line-strong); font-weight: 600; }
+}
