@@ -1,7 +1,9 @@
-import { DemoPointer, RecordIcon, WindowChrome } from "./demo-parts";
+import { DemoPointer, RecordIcon, RepositoryAreaHead, WindowChrome } from "./demo-parts";
 
 /**
  * 대표 자동 시연. 일곱 장면을 세 번 재생한 뒤 세 화면 요약(data-summary)을 남긴다. 장면 전환과 포인터는 playback/hero-player.ts가 움직인다.
+ * 둘째·셋째 장면은 내 자산 「저장소 관리」의 「등록된 저장소」 행에서 분석을 요청하고 같은 행에서 결과를 본다(글자는 앱과 같다).
+ * 동의 모달의 분석 안내는 고지 본문 첫 줄의 첫 문장만 옮기고 「⋯」로 줄였음을 보인다.
  * 화면 속 버튼·입력·탭은 그림이다(span). 누를 수 없고 어떤 요청도 보내지 않는다.
  * data-target·data-from·data-until 같은 속성은 playback/scene-renderer.ts가 읽는 시간표다.
  */
@@ -43,29 +45,53 @@ export function HeroDemo() {
           </div>
         </div>
         <div aria-hidden="true" className="frame14" data-scene="1">
-          <div className="app-window selection-window27">
+          <div className="app-window">
             <WindowChrome>
-              CatchU · 저장소 선택
+              CatchU · 내 자산
             </WindowChrome>
-            <div className="app-content selection-pane27">
-              <h3>분석할 저장소 선택</h3>
-              <p>등록한 저장소에서 분석 대상을 선택하세요.</p>
-              <div className="repository-choice26">
-                <span aria-label="저장소 단일 선택 · 합성 표시" className="check16 radio19" data-target="repository">
-                  <span data-from="2400">●</span>
-                </span>
-                <b>sample-project</b>
-                <span className="badge">공개 저장소</span>
+            <div className="app-content rm-screen">
+              <div className="rm-area">
+                <RepositoryAreaHead />
+                <div className="rm-row">
+                  <b className="rm-name">sample-project</b>
+                  <span className="rm-badge">○ 분석 전</span>
+                  <span className="rm-actions">
+                    <span className="secondary16" data-target="request">분석 요청</span>
+                  </span>
+                </div>
               </div>
-              <p className="note-strip">GitHub 연결과 저장소 등록이 완료되었습니다.</p>
-              <div className="selection-result27">
-                <p data-from="2400">
-                  {"선택한 저장소: "}
+              <div className="rm-dialog rm-keep" data-from="2450">
+                <div className="rm-dialog-head">
+                  <b>분석 요청</b>
+                  <span className="rm-close">×</span>
+                </div>
+                <p className="rm-target">
+                  <span data-until="6450">{"분석할 저장소: "}</span>
+                  <span data-from="6450" data-until="7000">{"요청 중인 저장소: "}</span>
+                  <span data-from="7000">{"저장소: "}</span>
                   <strong>sample-project</strong>
                 </p>
-              </div>
-              <div className="selection-action27">
-                <span className="action16" data-disable-before="2400" data-target="analyze-repository">분석하기</span>
+                <div className="rm-states">
+                  <div className="rm-keep" data-until="7000">
+                    <div className="rm-notice">
+                      <b>분석 안내</b>
+                      <div className="rm-notice-text">
+                        <p>{"이 동의는 지금 요청하는 분석 한 번에만 쓰입니다.\u00a0⋯"}</p>
+                      </div>
+                    </div>
+                    <p className="rm-consent">[동의하고 분석 요청]을 누르면 위 안내에 동의하고 이 저장소의 분석을 요청합니다. 이 동의는 이번 요청에만 쓰입니다.</p>
+                    <span className="action16" data-disable-after="6450" data-target="consent-request">
+                      <span data-until="6450">동의하고 분석 요청</span>
+                      <span data-from="6450">요청 중…</span>
+                    </span>
+                  </div>
+                  <div className="rm-message rm-keep" data-from="7000">
+                    <p>분석 요청을 접수했습니다. 분석이 끝난 것은 아닙니다.</p>
+                  </div>
+                </div>
+                <div className="rm-dialog-foot">
+                  <span className="secondary16">닫기</span>
+                </div>
               </div>
             </div>
           </div>
@@ -73,26 +99,18 @@ export function HeroDemo() {
         <div aria-hidden="true" className="frame14" data-scene="2">
           <div className="app-window">
             <WindowChrome>
-              CatchU · 분석 상태
+              CatchU · 내 자산
             </WindowChrome>
             <div className="app-content">
-              <div className="analysis-heading21">
-                <h3>연결된 저장소</h3>
-              </div>
-              <div className="app-panel analysis-card21">
-                <b>sample-project</b>
-                <div className="analysis-state21">
-                  <div data-until="3800">
-                    <span className="badge">… 분석 중</span>
-                    <p>저장소를 분석하고 있습니다.</p>
-                  </div>
-                  <div data-from="3800">
-                    <span className="badge green">✓ 분석 완료</span>
-                    <p>분석을 마쳤습니다. 캐치카드 1개가 준비되었습니다.</p>
-                  </div>
-                </div>
-                <div className="analysis-action21">
-                  <span className="action16" data-from="3800" data-target="show-catches">캐치카드 보기</span>
+              <div className="rm-area">
+                <RepositoryAreaHead />
+                <div className="rm-row">
+                  <b className="rm-name">sample-project</b>
+                  <span className="rm-badge" data-until="3800">… 분석 중</span>
+                  <span className="rm-badge rm-success" data-from="3800">✓ 성공</span>
+                  <span className="rm-actions">
+                    <span className="rm-link rm-keep" data-from="3800" data-target="show-catches">캐치카드 보기</span>
+                  </span>
                 </div>
               </div>
             </div>
