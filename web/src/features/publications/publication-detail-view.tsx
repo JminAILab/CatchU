@@ -7,7 +7,7 @@ import type { EvidenceLocation } from "@/features/recipient/recipient-slots";
 import { routes } from "@/lib/routes";
 import { CopyUrlButton, OpenLinkAnchor } from "./publication-link-actions";
 import { FIXED_COPY_NOTICE, PUBLICATION_STATE_LABELS, SOURCE_PRIVATE_NOTICE, formatKst, passwordText } from "./publication-format";
-import type { PublicationDetail, PublicationState } from "./publications-api";
+import type { PublicationDetail } from "./publications-api";
 import type { PdfCopySource } from "./published-pdf-item";
 import { PublishedSnapshotView, type SnapshotHighlight, type TabNotice } from "./snapshot-view";
 import styles from "./publications.module.css";
@@ -33,11 +33,6 @@ export type PublicationDetailViewProps = {
   tabNotice?: TabNotice | null;
 };
 
-function stateText(state: PublicationState, stoppedAt: string | null): string {
-  const label = PUBLICATION_STATE_LABELS[state];
-  return state === "STOPPED" && stoppedAt !== null ? `${label} (${formatKst(stoppedAt)})` : label;
-}
-
 /**
  * 발행본 상세(U4 W5-2, BR7.2·BR7.3·BR8.1~BR8.4). 사본·상태·만료·링크 주소, 고정 안내, 비공개 전환 안내, 중지·삭제.
  * [URL 복사]는 늘, [링크 열기]는 `ACTIVE`에만 보인다(#416). 요약 패널 자리에는 U5 `BaseSummaryPanel` 작성자 모드(C-11 owner-summary)를 단다.
@@ -54,16 +49,18 @@ export function PublicationDetailView(props: PublicationDetailViewProps) {
       </div>
       <section className={`${styles.panel} ${design.panel}`} aria-labelledby="publication-link-title">
         <h2 id="publication-link-title">링크</h2>
-        <dl className={`${styles.details} ${design.details}`}>
-          <dt>링크 주소</dt><dd><span className={styles.url} data-testid="publication-detail-url">{detail.url}</span></dd>
-          <dt>상태</dt><dd data-testid="publication-detail-state">{stateText(detail.state, stoppedAt)}</dd>
-          <dt>발행 시각</dt><dd>{formatKst(detail.snapshot.publishedAt)}</dd>
-          <dt>만료 시각</dt><dd data-testid="publication-detail-expiry">{formatKst(detail.snapshot.expiresAt)}</dd>
-          <dt>비밀번호</dt><dd>{passwordText(detail.passwordProtected)}</dd>
-        </dl>
-        <div className={styles.rowActions}>
-          <CopyUrlButton url={detail.url} disabled={props.deleteState === "deleted"} />
-          <OpenLinkAnchor url={detail.url} state={detail.state} />
+        <div className={design.detailLinkInfo}>
+          <dl className={`${styles.details} ${design.details}`}>
+            <dt>링크 주소</dt><dd><span className={`${styles.url} ${design.detailUrl}`} data-testid="publication-detail-url">{detail.url}</span></dd>
+            <dt>상태</dt><dd data-testid="publication-detail-state"><span className={`${design.state} ${design.detailState}`}>{PUBLICATION_STATE_LABELS[detail.state]}</span>{detail.state === "STOPPED" && stoppedAt !== null && ` (${formatKst(stoppedAt)})`}</dd>
+            <dt>발행 시각</dt><dd>{formatKst(detail.snapshot.publishedAt)}</dd>
+            <dt>만료 시각</dt><dd data-testid="publication-detail-expiry">{formatKst(detail.snapshot.expiresAt)}</dd>
+            <dt>비밀번호</dt><dd>{passwordText(detail.passwordProtected)}</dd>
+          </dl>
+          <div className={`${styles.rowActions} ${design.detailLinkActions}`}>
+            <CopyUrlButton url={detail.url} disabled={props.deleteState === "deleted"} />
+            <OpenLinkAnchor url={detail.url} state={detail.state} />
+          </div>
         </div>
         <p className={styles.notice} data-testid="publication-fixed-notice">{FIXED_COPY_NOTICE}</p>
         {hasCatch && <p className={styles.notice} data-testid="publication-private-notice">{SOURCE_PRIVATE_NOTICE}</p>}

@@ -120,3 +120,7 @@ GitHub 주소 판정 `isGithubSourceUrl`과 본문 나누기 `splitGithubLinks`�
 - 새 Catch NC2: `github-link-name.test.mjs`에 본인 커밋 목록·표지 판정을, `publications-owner.test.mjs`·`../../../test/recipient.test.mjs`에 새 칸 모양 검사·받은 사람 칸 옮기기·저장소 줄·작성 시점·한계 목록·옛 사본·표지 자리(링크·강조 밖)·흉내 글을 더했다.
 - 긴 글 접기(#607): `node --test test/snapshot-fold.test.mjs`. 접는 기준과 12·13줄, 18·19줄 경계, 칸 제목·여백을 뺀 줄 수와 접힌 높이, 펼침 규칙, 접는 틀의 단추·`aria-expanded`·높이 제한, 사본에서 원문 전체가 그대로 그려지는지와 틀 밖에 둘 칸, 숨긴 탭의 패널에도 접는 틀과 원문이 있는지, 단추가 없어질 때 초점을 넘길 조건을 본다. 실제 줄 수 재기·폭 변경·탭을 열 때 다시 세기·출처 이동 차례·초점 이동은 DOM이 필요해 브라우저에서 확인한다.
 - 커버리지: `node --test --experimental-test-coverage --test-coverage-include="src/features/publications/**/*.{ts,tsx}" test/publish.test.mjs test/publications-owner.test.mjs`.
+
+### PC 목록·상세 링크 표시 (#688 리뷰)
+
+760px 이상에서 중지·만료 주소는 회색으로 표시하고, 상세 상태는 목록과 같은 표지를 쓴다. 상세 URL 복사·링크 열기는 주소 오른쪽에 두며 중지 시각은 표지 밖에 유지한다. 759px 이하의 표시·버튼 위치와 모든 상태의 URL 복사, ACTIVE만 링크 열기, 복사 실패 시 직접 선택 안내·초점은 유지한다.
