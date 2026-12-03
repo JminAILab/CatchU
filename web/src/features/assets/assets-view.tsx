@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import type { AuthorDescriptionFilter, CatchAsset, RepositoryOption } from "./types";
 import { RevisitFacts } from "./revisit-facts";
 import styles from "./assets.module.css";
@@ -194,8 +194,17 @@ export function AssetsView(props: AssetsViewProps) {
           <>
             <p className={styles.count} aria-live="polite">{props.dataMode === "api" ? "불러온 " : ""}{visibleItems.length}개의 캐치카드</p>
             <ul className={styles.grid}>
-              {visibleItems.map((item) => (
-                <li key={item.catchId} className={styles.card} data-visibility={item.visibility}>
+              {visibleItems.map((item, index) => (
+                <Fragment key={item.catchId}>
+                  {/* 연속한 저장소 묶음만 표시해 서버 순서와 전역 더 보기를 유지한다. */}
+                  {(index === 0 || visibleItems[index - 1].repositoryId !== item.repositoryId) && (
+                    <li role="presentation" className={styles.folderHeading} data-testid="catch-folder-heading">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6l3 3h9v12H3z" /></svg>
+                      <span>{repositories.find((repo) => repo.repositoryId === item.repositoryId)?.name ?? "저장소 정보 없음"}</span>
+                    </li>
+                  )}
+                <li className={styles.card} data-visibility={item.visibility} data-catch-id={item.catchId}>
+                  <div className={styles.cardFace}>
                   <div className={styles.cardMeta}>
                     <p className={styles.repository}>{repositories.find((repo) => repo.repositoryId === item.repositoryId)?.name ?? "저장소 정보 없음"}</p>
                     <StatusBadges item={item} />
@@ -211,7 +220,9 @@ export function AssetsView(props: AssetsViewProps) {
                       props.onOpen(item.catchId);
                     }}>상세 보기 ↗</button> : <span>상세 보기 ↗</span>}
                   </div>
+                  </div>
                 </li>
+                </Fragment>
               ))}
             </ul>
           </>

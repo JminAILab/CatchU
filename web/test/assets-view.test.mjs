@@ -422,3 +422,22 @@ test("#635 생각해 볼 질문은 질문마다 목록 항목 하나이고, 불�
     assert.match(waiting, />목록으로 돌아가기<\/button>/);
   }
 });
+
+test("PC 저장소 제목은 연속 묶음만 나누며 서버 순서·더 보기·제한 표지를 보존한다", () => {
+  const items = ["a", "a", "b", "a"].map((repositoryId, index) => ({
+    ...previewCatches[0], catchId: `ordered-${index}`, repositoryId,
+    mismatch: true, restriction: "SOURCE_PRIVATE",
+  }));
+  const html = renderToStaticMarkup(createElement(AssetsView, {
+    dataMode: "api", items, repositories: [{ repositoryId: "a", name: "org/repository-a" }],
+    repositoryId: "", visibility: "", listState: "ready", detailState: "ready", selectedId: null,
+    repositoryManagement: null, hasMore: true, moreState: "idle",
+  }));
+  assert.deepEqual([...html.matchAll(/data-catch-id="([^"]+)"/g)].map((m) => m[1]),
+    ["ordered-0", "ordered-1", "ordered-2", "ordered-3"]);
+  assert.equal([...html.matchAll(/data-testid="catch-folder-heading"/g)].length, 3);
+  assert.match(html, /저장소 정보 없음/);
+  assert.match(html, /원본 비공개 · 외부 열람 제한/);
+  assert.match(html, /불일치 표시됨/);
+  assert.match(html, /더 보기/);
+});
