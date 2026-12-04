@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CONSENT_RECORD_FAILED, type ConsentRunResult } from "@/components/ai-consent/ai-consent-flow";
 import { useAiConsent } from "@/components/ai-consent/use-ai-consent";
 import { useUnsavedChanges } from "@/components/auth/use-unsaved-changes";
@@ -19,6 +19,7 @@ import {
 import { moveItem } from "./reorder";
 import { PresetPickerView, PublishConfirmView, PublishDoneView, PublishFormView, SelectedPresetsView, type StatusLines } from "./publish-view";
 import styles from "./publications.module.css";
+import design from "./publication-design.module.css";
 
 /** 발행 화면이 부르는 것: 프리셋 목록 하나와 발행(발행 프리셋 U2, 고르기 목록 셋·저장소 목록은 프리셋 편집 화면으로 옮겼다). */
 export type PublishClients = { presets: Pick<PresetsApi, "list">; publications: Pick<PublicationsApi, "publishRaw"> };
@@ -258,6 +259,37 @@ export function publishStatusLines(status: PublishStatus, blockedLines: readonly
   }
 }
 
+/** 단계 표시의 순서. 앞 단계는 지난 단계로 표시한다(#682). */
+const STEPS = [["edit", "입력"], ["confirm", "확인"], ["done", "완료"]] as const;
+
+/** 지난 단계의 체크 그림. 뜻은 옆의 숨은 글 「(마침)」이 전한다. */
+function StepCheck() {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+/** 발행 단계 표시(#682). 지난 단계는 체크 그림과 숨은 글 「(마침)」으로, 지금 단계는 `aria-current`와 「(현재 단계)」로 알린다. 760px 미만에서는 숨긴다. */
+export function PublishSteps({ step: current }: { step: (typeof STEPS)[number][0] }) {
+  const currentIndex = STEPS.findIndex(([name]) => name === current);
+  return (
+    <ol className={design.steps} aria-label="발행 단계">
+      {STEPS.map(([step, label], index) => {
+        const done = index < currentIndex;
+        return (
+          <li key={step} aria-current={step === current ? "step" : undefined} data-done={done || undefined}>
+            <span aria-hidden="true">{done ? <StepCheck /> : index + 1}</span>{label}
+            {step === current && <span className="visually-hidden"> (현재 단계)</span>}
+            {done && <span className="visually-hidden"> (마침)</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /** 회원 가드((member) 레이아웃) 안의 발행 화면(U4 W3). */
 export function PublishPage() {
   return <PublishScreen api={clients} />;
@@ -270,6 +302,16 @@ export function PublishScreen({ api: client, deps, consent }: { api: PublishClie
   const view = useSyncExternalStore(model.store.subscribe, model.store.get, model.store.get);
   // 열 때마다 프리셋 목록을 새로 불러온다.
   useEffect(() => { void model.open(); return () => model.dispose(); }, [model]);
+
+  const pageRef = useRef<HTMLElement>(null);
+  const previousStep = useRef(view.step);
+  useEffect(() => {
+    if (previousStep.current === view.step) return;
+    previousStep.current = view.step;
+    const id = view.step === "confirm" ? "publish-confirm-title" : view.step === "done" ? "publish-done-title" : "publish-presets-title";
+    const heading = pageRef.current?.querySelector<HTMLElement>(`#${id}`);
+    if (heading) { heading.tabIndex = -1; heading.focus(); }
+  }, [view.step]);
 
   const dirty = model.isDirty();
   useUnsavedGuard(dirty);
@@ -289,19 +331,20 @@ export function PublishScreen({ api: client, deps, consent }: { api: PublishClie
   const submitting = view.status.kind === "submitting";
   const statusLines = publishStatusLines(view.status, view.blockedLines);
   return (
-    <main className={styles.page}>
+    <main ref={pageRef} className={`${styles.page} ${design.page}`}>
       <h1>발행</h1>
       <p className={styles.lead}>프리셋을 골라 발행 시각의 내용을 고정한 발행본과 링크를 만듭니다.</p>
+      <PublishSteps step={view.step} />
       {consentHook.dialog}
       {view.step === "done" && view.result ? <PublishDoneView result={view.result} onNew={model.reset} />
         : view.step === "confirm" ? (
           <PublishConfirmView presets={view.selected} title={view.title} usePassword={view.usePassword} submitting={submitting}
             lockSeconds={lockSeconds} statusLines={statusLines} onBack={model.backToEdit} onSubmit={() => { void model.submit(); }} />
         ) : (
-          <div className={styles.layout}>
+          <div className={`${styles.layout} ${design.editLayout}`}>
             <PresetPickerView presets={view.presets} selected={view.selected} disabled={submitting}
               onRetry={() => { void model.loadPresets(); }} onToggle={model.togglePreset} />
-            <div className={styles.column}>
+            <div className={`${styles.column} ${design.editColumn}`}>
               <SelectedPresetsView presets={view.selected} disabled={submitting}
                 onMove={model.move} onRemove={model.remove} />
               <PublishFormView title={view.title} usePassword={view.usePassword} password={view.password} disabled={submitting} statusLines={statusLines}

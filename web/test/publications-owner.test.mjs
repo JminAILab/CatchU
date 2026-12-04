@@ -434,7 +434,7 @@ test("상세 화면: 주소·상태·만료·[URL 복사]와 고정 안내·비�
   const stopped = view({ detail: detail({ state: "STOPPED" }), stoppedAt: STOPPED_AT });
   assert.doesNotMatch(stopped, /publication-open-link|publication-stop-button/);
   assert.ok(stopped.includes('data-testid="publication-copy-url"'));
-  assert.ok(stopped.includes(`중지됨 (${formatKst(STOPPED_AT)})`));
+  assert.ok(stopped.replace(/<[^>]*>/g, "").includes(`중지됨 (${formatKst(STOPPED_AT)})`), "상태 표지 뒤에도 중지 시각이 남는다");
   assert.ok(stopped.includes('data-testid="publication-delete-button"'));
   const expired = view({ detail: detail({ state: "EXPIRED" }) });
   assert.doesNotMatch(expired, /publication-open-link|publication-stop-button/);
