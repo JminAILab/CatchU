@@ -42,7 +42,7 @@ test("지금 할 일은 상태 판정이 정한 상태 이름·제목·설명·�
     assert.ok(plain.includes(view.status), `${key} 상태 이름`);
     assert.ok(html.includes(`<h1 id="home-guide-title" tabindex="-1">${view.title}</h1>`), `${key} 제목`);
     if (view.description !== null) assert.ok(plain.includes(view.description), `${key} 설명`);
-    assert.ok(html.includes(`<a href="${view.action.href}" class="btn btn-primary">${view.action.label}</a>`), `${key} 다음 행동`);
+    assert.ok(html.includes(`<a href="${view.action.href}" class="btn btn-primary" data-home-main="action">${view.action.label}</a>`), `${key} 다음 행동`);
     assert.equal((html.match(/<h1/g) ?? []).length, 1);
   }
 });
@@ -144,4 +144,13 @@ test("홈은 760px 이상에서만 PC 화면을 그리고, 좁은 화면은 기�
   // 탭이 가려지면 use-home-previews가 .home 자체에 hd-hold를 붙인다. 자손 선택자로 쓰면 멈추지 않는다.
   assert.ok(css.includes(".home:global(.hd-hold) :global(.hd-demo [data-a])") && !css.includes(".home :global(.hd-hold "));
   for (const line of css.split(/\r?\n/)) if (/^[.#:a-z]/.test(line)) assert.ok(line.startsWith(".home"), `.home 밖 규칙: ${line}`);
+});
+
+test("재조회 뒤 초점은 사람이 옮긴 자리를 빼앗지 않고, 폭이 바뀌면 주 단추·[다시 불러오기]의 초점을 이어 준다", () => {
+  // 동작은 브라우저에서 확인한다(초점은 서버 그리기로 볼 수 없다). 여기서는 두 화면이 같은 표시를 달고 있는지와 조건이 남아 있는지 본다.
+  const pc = readFileSync(new URL("../src/features/home/home-pc.tsx", import.meta.url), "utf8");
+  assert.ok(pc.includes("active !== document.body && !section.current?.contains(active)"), "다른 곳으로 옮긴 초점은 그대로 둔다");
+  assert.ok(render(VIEWS.failed).includes('data-home-main="retry"') && render(VIEWS.off).includes('data-home-main="action"'));
+  const narrow = readFileSync(new URL("../src/features/home/home-member-page.tsx", import.meta.url), "utf8");
+  assert.ok(narrow.includes("useCarryMainFocus(pc);") && narrow.includes('data-home-main="retry"') && narrow.includes('data-home-main="action"'));
 });

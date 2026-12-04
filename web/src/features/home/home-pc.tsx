@@ -59,9 +59,12 @@ function HomeNow({ view, retry }: { view: HomeView; retry: () => void }) {
   const section = useRef<HTMLElement>(null);
   const retried = useRef(false);
   // [다시 불러오기]를 누른 뒤 조회가 끝나면 초점을 되돌린다. 다시 실패하면 같은 단추로, 성공하면 안내 제목으로 보낸다.
+  // 조회하는 동안 사람이 초점을 다른 곳으로 옮겼으면 그대로 둔다(단추가 사라져 초점이 문서로 빠진 때만 되돌린다).
   useEffect(() => {
     if (!retried.current || view.kind === "loading") return;
     retried.current = false;
+    const active = document.activeElement;
+    if (active && active !== document.body && !section.current?.contains(active)) return;
     const target = section.current?.querySelector<HTMLElement>("[data-home-retry]") ?? section.current?.querySelector<HTMLElement>("#home-guide-title");
     target?.focus();
   }, [view.kind]);
@@ -83,7 +86,7 @@ function HomeNow({ view, retry }: { view: HomeView; retry: () => void }) {
           <p className="home-text">다시 불러와 주세요.</p>
         </div>
         <div className="hcc-go">
-          <button type="button" className="btn btn-primary" data-home-retry onClick={() => { retried.current = true; retry(); }}>
+          <button type="button" className="btn btn-primary" data-home-retry data-home-main="retry" onClick={() => { retried.current = true; retry(); }}>
             <Ico name="refresh" />다시 불러오기
           </button>
         </div>
@@ -113,7 +116,7 @@ function HomeNow({ view, retry }: { view: HomeView; retry: () => void }) {
 }
 
 function HomeNowAction({ action }: { action: HomeAction }) {
-  if (action.kind === "link") return <Link className="btn btn-primary" href={action.href}>{action.label}</Link>;
+  if (action.kind === "link") return <Link className="btn btn-primary" href={action.href} data-home-main="action">{action.label}</Link>;
   // 지금은 할 수 없는 행동이다(GitHub 연결 시작을 막은 환경 등). 누를 수 없게 두고 이유를 단추 아래에 보이며 보조기기에도 연결한다.
   return (
     <>
