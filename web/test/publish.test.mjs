@@ -621,6 +621,9 @@ test("#682 완료 화면: 표는 여섯 행이고(CSS의 행 수와 같음) 상�
   assert.match(html, /data-testid="publish-done" data-state="ACTIVE"/);
   assert.deepEqual([...html.matchAll(/<dt>([^<]*)<\/dt>/g)].map((m) => m[1]), ["제목", "링크 주소", "상태", "발행 시각", "만료 시각", "비밀번호"]);
   assert.match(wideCss, /\.doneGrid > dl \{[^}]*grid-row: 2 \/ span 6;/);
+  // 복사 안내·직접 복사 칸이 떠도 링크 주소 행이 늘어나 「상태」 행을 밀지 않게, 단추 묶음은 폭을 정해 표 끝 행까지 걸친다.
+  assert.match(wideCss, /\.doneLinks \{[^}]*grid-row: 3 \/ span 5;[^}]*width: 230px;/);
+  assert.match(wideCss, /\.doneLinks > span:first-child > :not\(button\) \{ order: 1; flex-basis: 100%; \}/);
   assert.match(wideCss, /\.doneGrid > p \{[^}]*grid-row: 8;/);
   assert.match(html, /<dd data-testid="publish-result-state"><span[^>]*>유효<\/span><\/dd>/);
   const order = [...html.matchAll(/data-testid="(publication-copy-url|publication-open-link|publish-result-detail-link|publish-result-list-link|publish-new-button)"/g)].map((m) => m[1]);
