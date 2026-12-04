@@ -2,8 +2,10 @@
 import Link from "next/link";
 import { LoadingState, LookupFailedState } from "@/components/status/status";
 import { MemberStartGuide } from "@/features/start-guide/member-start-guide";
+import { usePcLayout } from "@/lib/pc-layout";
 import type { HomeAction } from "./home-readiness";
 import { HomeGuide } from "./home-guide";
+import { HomePc } from "./home-pc";
 import { useHomeReadiness } from "./use-home-readiness";
 import styles from "./home.module.css";
 
@@ -11,9 +13,12 @@ import styles from "./home.module.css";
  * 로그인 후 홈(H-01, #155). (member) layout의 회원 가드 안에서만 쓴다.
  * 조회 중·조회 실패는 연결 안내를 보이지 않고 각각의 상태로 표시한다(홈 흐름 초안 §6.2).
  * 홈에는 분석 상태·결과·집계를 두지 않는다(초안 §5.1).
+ * 760px 이상은 시안 2026-12-02의 PC 홈(`home-pc.tsx`)을, 그보다 좁으면 아래의 기존 홈을 그린다. 두 화면은 같은 조회 결과(`view`)를 쓴다.
  */
 export function HomeMemberPage() {
   const { view, retry } = useHomeReadiness();
+  const pc = usePcLayout();
+  if (pc) return <HomePc view={view} retry={retry} />;
   return (
     <>
       <h1 className={styles.lead}>GitHub 기록을 나의 경험으로 정리해 보세요.</h1>

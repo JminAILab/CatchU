@@ -23,3 +23,20 @@ export const MEMBER_START_STEPS: readonly StartStep[] = [
 ];
 
 export const START_GUIDE_TITLE = "CatchU 시작하기";
+
+/**
+ * PC 홈(760px 이상)의 접어 두는 「전체 이용 방법」 여섯 단계(시안 2026-12-02 홈).
+ * 앞의 다섯 단계는 위 목록과 같다. 마지막 단계는 발행만 두고 발행본 화면으로 보내며, 본인 Claude 연결은 선택 안내 한 줄로 따로 둔다.
+ */
+export const HOME_FOLD_STEPS: readonly { id: string; title: string; link: { label: string; href: string } }[] = [
+  ...MEMBER_START_STEPS.slice(0, 5),
+  { id: "publish", title: "발행", link: { label: "발행본", href: routes.publications } },
+];
+
+export const HOME_FOLD_TITLE = "전체 이용 방법";
+
+export const HOME_CLAUDE_OPTION = {
+  title: "선택 · Claude 연결",
+  text: "발행과 따로, 내 Claude에서 내 캐치카드와 텍스트 자료를 읽게 할 수 있습니다.",
+  link: { label: "Claude 연결", href: routes.profileClaude },
+} as const;
