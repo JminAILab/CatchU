@@ -1353,7 +1353,7 @@
 }
 .page :global(.status16) {
   margin-top: 14px !important;
-  font-size: 14px !important;
+  font-size: max(14px, var(--font-min)) !important;
 }
 .page :global(.url16) {
   font: max(13px, var(--font-min))/1.7 Consolas, monospace;
@@ -1891,7 +1891,7 @@
   font-size: max(13px, var(--font-min));
 }
 .page :global(.source-relationship21 p) {
-  font-size: 14px !important;
+  font-size: max(14px, var(--font-min)) !important;
 }
 .page :global(.order21) {
   min-height: 164px;
