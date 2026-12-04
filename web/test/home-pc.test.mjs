@@ -141,6 +141,7 @@ test("홈은 760px 이상에서만 PC 화면을 그리고, 좁은 화면은 기�
   assert.ok(source.indexOf("if (pc) return") < source.indexOf("<MemberStartGuide />"));
   const css = readFileSync(new URL("../src/features/home/home-pc.module.css", import.meta.url), "utf8");
   assert.ok(!/max-width:\s*(759|420)/.test(css), "PC 전용 파일에 좁은 화면 규칙을 두지 않는다");
+  assert.ok(css.includes(".home :global(.btn[disabled])"), "누를 수 없는 주 단추는 회색으로 보인다(시안의 .btn[disabled])");
   // 탭이 가려지면 use-home-previews가 .home 자체에 hd-hold를 붙인다. 자손 선택자로 쓰면 멈추지 않는다.
   assert.ok(css.includes(".home:global(.hd-hold) :global(.hd-demo [data-a])") && !css.includes(".home :global(.hd-hold "));
   for (const line of css.split(/\r?\n/)) if (/^[.#:a-z]/.test(line)) assert.ok(line.startsWith(".home"), `.home 밖 규칙: ${line}`);

@@ -90,6 +90,18 @@
 .home :global(.btn-primary:hover) {
   background: var(--blue-deep);
 }
+/* 누를 수 없는 단추(연결을 시작할 수 없는 환경의 주 단추). 시안의 .btn[disabled] 규칙이다. */
+.home :global(.btn[disabled]),
+.home :global(.btn[disabled]:hover),
+.home :global(.btn[disabled]:active) {
+  opacity: 1;
+  border-color: #bdc9d8;
+  background: #e8edf4;
+  box-shadow: none;
+  color: #536477;
+  cursor: not-allowed;
+  transform: none;
+}
 .home :global(.btn-line) {
   background: #fff;
   border-color: var(--line-strong);
