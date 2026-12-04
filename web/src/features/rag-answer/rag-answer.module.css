@@ -167,3 +167,109 @@
   margin: 0;
   color: var(--color-danger);
 }
+
+/*
+ * AI 요약 패널(#691, 기준 #676 최종 시안).
+ * [다시 만들기]는 모든 폭에서 제목 줄 오른쪽의 테두리 단추다. 760px 미만은 높이 44px·글자 13px, 그 이상은 높이 34px·글자 17px(PC 글자 하한).
+ * 요청 중 회색 모양은 760px 이상에만 둔다. 760px 미만은 요청 중에도 흰 단추와 「다시 만들기」 글자를 그대로 둔다(2026-12-04 담당 결정).
+ * 그 밖의 PC 모양은 아래 760px 묶음에 있다. 항목 모양(.items·.label·.source)은 질의응답 답 항목도 함께 쓰며, 시안도 두 곳이 같은 모양이다.
+ * 단추·안내 상자의 그림(아이콘)은 넣지 않는다(#688 팀장 결정).
+ */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+
+.head .heading {
+  margin: 0;
+}
+
+.regenerate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 5px 12px;
+  /* --color-line-strong은 760px 이상에서만 정해져 있어 그 아래 폭은 시안 값(#c8d3e2)을 직접 쓴다. */
+  border: 1px solid var(--color-line-strong, #c8d3e2);
+  border-radius: 7px;
+  background: var(--color-surface);
+  color: #1b2a48;
+  font-size: max(13px, var(--font-min));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.regenerate:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+@media (min-width: 760px) {
+  .head .heading {
+    font-size: 18px;
+  }
+
+  .regenerate {
+    min-height: 34px;
+  }
+
+  .regenerate[aria-disabled="true"] {
+    border-color: #bdc9d8;
+    background: #e8edf4;
+    color: #536477;
+    cursor: not-allowed;
+  }
+
+  .items {
+    margin: 0;
+    padding-left: 0;
+    gap: 0;
+    list-style: none;
+  }
+
+  .items > li {
+    padding: 12px 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .items > li:first-child {
+    padding-top: 4px;
+    border-top: 0;
+  }
+
+  .label {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 9px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-background);
+    color: var(--color-body);
+    font-weight: 600;
+  }
+
+  .source {
+    color: var(--color-accent);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+
+  .alertBox {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid #e3c1bd;
+    border-radius: 7px;
+    background: var(--color-danger-wash);
+  }
+
+  .alertWarn {
+    border-color: #ead9a8;
+    background: #fbf5e4;
+    color: #746133;
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { GatedItemView } from "./gated-item-view";
 import type { ItemTitleOf } from "./item-title";
@@ -39,12 +39,20 @@ const ragAnswerApi = createRagAnswerApi({ client: api, baseUrl: process.env.NEXT
 /**
  * AI 기본 요약 패널(기능 설계 「화면」, BR8.1·BR8.2). 화면을 열 때(링크·발행본마다) 한 번만 읽고 자동으로 다시 확인하지 않는다(Q3).
  * 받은 사람의 401·404 링크 오류는 onAccessLost로 넘기고 패널은 숨는다(C-11 rule).
+ *
+ * [다시 만들기]와 낭독(#691):
+ * - 단추는 모든 폭에서 제목 줄 오른쪽에 하나만 그린다(#676 최종 시안의 PC·모바일 배치).
+ * - 요청하는 동안 단추를 `disabled`로 끄지 않고 `aria-disabled`로 막는다(질의응답 #543과 같은 방식). 끄면 초점이 풀려
+ *   실패·한도 안내가 뜬 뒤에도 돌아오지 않는다. 중복 요청은 `regenerate`의 검사가 막는다.
+ * - 접수되면 단추가 사라지므로 초점을 「만드는 중」 안내로 옮긴다. 이 안내는 `role="status"`다.
  */
 export function BaseSummaryPanel(props: BaseSummaryPanelProps) {
   const owner = "publicationId" in props;
   const key = "publicationId" in props ? `owner:${props.publicationId}` : `recipient:${props.token}`;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [regenerating, setRegenerating] = useState(false);
+  const messageRef = useRef<HTMLParagraphElement>(null);
+  const focusMessage = useRef(false);
   const current = loaded?.key === key ? loaded : null;
   const state: SummaryPanelState = current?.state ?? { kind: "loading" };
 
@@ -69,6 +77,7 @@ export function BaseSummaryPanel(props: BaseSummaryPanelProps) {
     setRegenerating(true);
     try {
       const next = afterRegenerate(view, await ragAnswerApi.regenerate(props.publicationId));
+      focusMessage.current = next.view.status === "PENDING";
       setLoaded({ key, state: { kind: "ready", view: next.view }, notice: next.notice });
     } catch {
       setLoaded({ key, state: { kind: "ready", view }, notice: RAG_ANSWER_MESSAGES.regenerateFailed });
@@ -77,28 +86,44 @@ export function BaseSummaryPanel(props: BaseSummaryPanelProps) {
     }
   }
 
+  // [다시 만들기]가 접수돼 단추가 사라진 뒤에만 초점을 안내로 옮긴다. 화면을 열 때의 「만드는 중」에는 옮기지 않는다.
+  useEffect(() => {
+    if (!focusMessage.current) return;
+    focusMessage.current = false;
+    messageRef.current?.focus();
+  });
+
   if (state.kind === "hidden") return null;
   const display = state.kind === "ready" ? summaryDisplay(state.view, owner ? "owner" : "recipient") : null;
+  const pending = state.kind === "ready" && state.view.status === "PENDING";
+  const regenerateButton = state.kind === "ready" && display?.showRegenerate ? (
+    <button type="button" className={styles.regenerate} aria-disabled={regenerating} data-testid="base-summary-regenerate-button"
+      onClick={() => regenerate(state.view)}>
+      {RAG_ANSWER_MESSAGES.regenerate}
+    </button>
+  ) : null;
   return (
     <section className={styles.panel} aria-labelledby="base-summary-heading" data-testid="base-summary-panel">
-      <h2 id="base-summary-heading" className={styles.heading}>{RAG_ANSWER_MESSAGES.summaryHeading}</h2>
+      <div className={styles.head}>
+        <h2 id="base-summary-heading" className={styles.heading}>{RAG_ANSWER_MESSAGES.summaryHeading}</h2>
+        {regenerateButton}
+      </div>
       {state.kind === "loading" && <p className={styles.notice} role="status" data-testid="base-summary-loading">…</p>}
-      {state.kind === "error" && <p className={styles.error} role="alert" data-testid="base-summary-error">{state.message}</p>}
+      {state.kind === "error" && <p className={`${styles.error} ${styles.alertBox}`} role="alert" data-testid="base-summary-error">{state.message}</p>}
       {state.kind === "ready" && display && (
         <>
-          {display.message && <p className={styles.notice} data-testid="base-summary-message">{display.message}</p>}
+          {display.message && (pending
+            ? <p ref={messageRef} className={styles.notice} role="status" tabIndex={-1} data-testid="base-summary-message">{display.message}</p>
+            : <p className={styles.notice} data-testid="base-summary-message">{display.message}</p>)}
           {display.showItems && (
             <GatedItemView items={state.view.items} showEvidence={props.showEvidence} itemTitleOf={props.itemTitleOf} testId="base-summary-items" />
           )}
-          {display.showRegenerate && (
-            <button type="button" disabled={regenerating} data-testid="base-summary-regenerate-button"
-              onClick={() => regenerate(state.view)}>
-              {RAG_ANSWER_MESSAGES.regenerate}
-            </button>
-          )}
         </>
       )}
-      {current?.notice && <p className={styles.error} role="alert" data-testid="base-summary-notice">{current.notice}</p>}
+      {current?.notice && (
+        <p className={`${styles.error} ${styles.alertBox}${current.notice === RAG_ANSWER_MESSAGES.dailyLimit ? ` ${styles.alertWarn}` : ""}`}
+          role="alert" data-testid="base-summary-notice">{current.notice}</p>
+      )}
     </section>
   );
 }
