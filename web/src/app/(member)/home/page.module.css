@@ -3,3 +3,15 @@
   margin: 0 auto;
   padding: 32px 24px;
 }
+
+/* PC 홈(시안 2026-12-02): 다른 회원 화면과 같은 본문 폭 1240px, 페이지 바탕은 흰색. */
+@media (min-width: 760px) {
+  .page {
+    max-width: 1240px;
+    padding: 30px 32px 64px;
+  }
+
+  :global(body):has(.page) {
+    background: #fff;
+  }
+}

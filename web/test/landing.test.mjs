@@ -80,7 +80,7 @@ test("가상 예시·합성 시연 안내가 남아 있다", () => {
   const text = plainText(html);
   assert.equal(text.split("이해를 돕기 위한 가상 예시입니다").length - 1, 1);
   for (const removed of ["자동 시연 · 가상 예시", "3회 후 마지막 화면 유지", "가상 예시 ·", "링크를 받은 사람의 화면"]) assert.ok(!text.includes(removed));
-  assert.ok(text.includes("공유한 자료는 면접관에게 이렇게 보입니다."));
+  assert.ok(text.includes("공유한 링크는 면접관에게 이렇게 보입니다."));
   assert.ok(text.includes("자료를 읽고 질문하면 AI가 공유된 자료로 답합니다."));
   assert.equal(text.split("https://catchu.dev/s/[예시 토큰]").length - 1, 3, "예시 주소는 토큰 자리가 글자로 적힌 가짜 주소다");
 });
