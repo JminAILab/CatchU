@@ -16,8 +16,8 @@ export function JdList({ state, model, pc }: { state: JdManagementState; model: 
   const measuredPc = usePcLayout();
   const pcLayout = pc ?? measuredPc;
   const busy = state.editState === "saving" || state.deleting;
-  const newButton = <button key="new" data-testid="jd-new" type="button" disabled={busy} onClick={() => void model.select(null)}>새 JD 작성</button>;
-  const refreshButton = <button key="refresh" data-testid="jd-list-refresh" type="button" disabled={state.listState === "loading"} onClick={() => void model.load()}>목록 새로고침</button>;
+  const newButton = <button key="new" className={styles.newButton} data-testid="jd-new" type="button" disabled={busy} onClick={() => void model.select(null)}>새 JD 작성</button>;
+  const refreshButton = <button key="refresh" className={styles.refreshButton} data-testid="jd-list-refresh" type="button" disabled={state.listState === "loading"} onClick={() => void model.load()}>목록 새로고침</button>;
   return <section aria-label="저장한 JD" className={`${styles.card} ${styles.listCard}`}>
     <h2>저장한 JD</h2>
     <div className={`${styles.actions} ${styles.listActions}`}>
@@ -30,7 +30,7 @@ export function JdList({ state, model, pc }: { state: JdManagementState; model: 
       <button data-testid="jd-list-select" type="button" disabled={busy} aria-pressed={state.selectedId === jd.jdId} onClick={() => void model.select(jd.jdId)}>{jd.title}</button>
       <small>수정 <time dateTime={jd.updatedAt}>{dateText(jd.updatedAt)}</time></small>
     </li>)}</ul>
-    {state.nextCursor && <button data-testid="jd-list-more" type="button" disabled={state.moreBusy || state.listState === "loading"} onClick={() => void model.load(true)}>다음 JD 보기</button>}
+    {state.nextCursor && <button className={styles.moreButton} data-testid="jd-list-more" type="button" disabled={state.moreBusy || state.listState === "loading"} onClick={() => void model.load(true)}>다음 JD 보기</button>}
   </section>;
 }
 

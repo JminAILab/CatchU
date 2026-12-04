@@ -57,8 +57,9 @@ export function PdfMaterialList(props: PdfMaterialListProps) {
                   data-testid="pdf-row-detail">{badge.detail}</p>}
                 {props.deleteError?.pdfMaterialId === item.pdfMaterialId && <p role="alert" className={styles.error}
                   data-testid="pdf-row-delete-error">{props.deleteError.text}</p>}
-                <PdfViewerLauncher fetchPdf={props.originalOf(item.pdfMaterialId)} title={item.title} openLabel="원본 보기"
-                  testId="pdf-original" deps={props.viewerDeps} />
+                {/* PC 배치는 이 칸의 클래스로 고른다. 시험용 표지(`pdf-original`)는 배치에 쓰지 않는다. */}
+                <div className={styles.pdfOriginal}><PdfViewerLauncher fetchPdf={props.originalOf(item.pdfMaterialId)} title={item.title} openLabel="원본 보기"
+                  testId="pdf-original" deps={props.viewerDeps} /></div>
                 <div className={styles.actions}>
                   <button type="button" className={styles.dangerButton} data-testid="pdf-row-delete" disabled={props.deletingId !== null}
                     onClick={() => props.onDelete(item.pdfMaterialId)}>{deleting ? "삭제 중…" : "삭제"}</button>

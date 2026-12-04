@@ -55,8 +55,8 @@
   .managementPage .listCard > * { flex: 0 0 100%; min-width: 0; }
   .managementPage .listCard > h2 { flex: 1 1 auto; margin: 0; }
   .managementPage .listActions { display: contents; }
-  .managementPage .listActions > [data-testid="jd-list-refresh"] { flex: 0 0 auto; }
-  .managementPage .listActions > [data-testid="jd-new"] { flex: 0 0 100%; margin-top: 10px; background: var(--color-accent); border-color: var(--color-accent); color: white; box-shadow: 0 4px 10px #36557812; }
+  .managementPage .listActions > .refreshButton { flex: 0 0 auto; }
+  .managementPage .listActions > .newButton { flex: 0 0 100%; margin-top: 10px; background: var(--color-accent); border-color: var(--color-accent); color: white; box-shadow: 0 4px 10px #36557812; }
   .managementPage .listCard > p { margin: 12px 0 0; }
   /* 목록 줄: 줄 전체가 상자이고 제목 단추 아래에 수정 시각을 둔다. 단추의 ::after가 상자를 덮어 어디를 눌러도 선택된다. 단추 이름은 제목뿐이다. */
   .managementPage .list { margin: 12px 0 0; }
@@ -68,7 +68,7 @@
   .managementPage .list button:focus-visible { outline: none; }
   .managementPage .list button:focus-visible::after { outline: 3px solid var(--color-focus); outline-offset: 3px; }
   .managementPage .list small { margin-top: 2px; }
-  .managementPage .listCard > [data-testid="jd-list-more"] { margin-top: 12px; }
+  .managementPage .listCard > .moreButton { margin-top: 12px; }
   /* 저장 줄: 위에 구분선을 두고 [JD 삭제]는 왼쪽, [저장]은 오른쪽에 둔다. */
   .managementPage .editorActions { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--color-line); }
   .managementPage .editorActions > button[type="submit"] { min-width: 120px; margin-left: auto; }

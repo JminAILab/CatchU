@@ -153,3 +153,18 @@ test("9. #694 목록의 수정 시각은 서버 값 그대로가 아니라 읽�
   assert.match(html, /수정 <time dateTime="2026-11-04T03:00:00\.000Z">2026\. 11\. \d{1,2}\. (오전|오후) \d{1,2}:\d{2}<\/time>/);
   assert.equal(html.includes(`>${now}<`), false);
 });
+
+test("10. #694 JD·자료 화면의 CSS는 배치를 시험용 표지(data-testid)로 고르지 않는다", () => {
+  // 시험 표지 이름만 바꿔도 PC 배치가 깨지지 않게, 배치는 전용 클래스로 고른다.
+  const read = (file) => readFileSync(new URL(file, import.meta.url), "utf8");
+  for (const [css, view, classes] of [
+    ["../src/features/jd/jd.module.css", "../src/features/jd/jd-management-view.tsx", ["newButton", "refreshButton", "moreButton"]],
+    ["../src/features/materials/materials.module.css", "../src/features/materials/pdf-material-list.tsx", ["pdfOriginal"]],
+  ]) {
+    assert.doesNotMatch(read(css), /data-testid/, css);
+    for (const name of classes) {
+      assert.ok(read(css).includes(`.${name} `), `${css} .${name}`);
+      assert.ok(read(view).includes(`styles.${name}}`), `${view} styles.${name}`);
+    }
+  }
+});

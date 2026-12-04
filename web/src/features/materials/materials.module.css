@@ -93,10 +93,10 @@
   .pdfRow > * { flex: 0 0 100%; min-width: 0; }
   .pdfRow > p { margin-bottom: 0; }
   .pdfRow > .pdfFailure, .pdfRow > .error { margin-top: 4px; }
-  .pdfRow > [data-testid="pdf-original"] { flex: 1 1 0; }
-  .pdfRow > [data-testid="pdf-original"]:has(> :nth-child(2)) { flex-basis: 100%; }
+  .pdfRow > .pdfOriginal { flex: 1 1 0; }
+  .pdfRow > .pdfOriginal:has(> * > :nth-child(2)) { flex-basis: 100%; }
   .pdfRow > .actions { flex: 0 0 auto; margin-top: 10px; }
-  .pdfRow > [data-testid="pdf-original"]:has(> :nth-child(2)) + .actions { margin-left: auto; }
+  .pdfRow > .pdfOriginal:has(> * > :nth-child(2)) + .actions { margin-left: auto; }
 }
 /* 올리기 칸을 시안 비율로 넓힌다. 860px 이하에서는 위 규칙대로 한 칸이다. */
 @media (min-width: 861px) { .pdfLayout { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); } }
