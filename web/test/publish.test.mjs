@@ -648,5 +648,7 @@ test("#682 시안 값: 표 이름 열 120px, 유효 주소 남색, 제목 윗선
   assert.match(wideCss, /\.page \{[^}]*padding: 29px 32px 64px;/);
   assert.match(wideCss, /\.page h1 \{ font-size: 28px; line-height: 1\.3; \}/);
   assert.match(wideCss, /\.listNew \{ position: absolute; top: 29px; right: 32px; \}/);
-  assert.doesNotMatch(narrowCss, /120px|#1b2a48|29px/);
+  // 120px 이름 칸에서 「고른 프리셋과 순서」가 「순 / 서」로 끊기지 않게 낱말 사이에서만 줄을 바꾼다(#688 리뷰).
+  assert.match(wideCss, /\.details dt \{[^}]*word-break: keep-all;/);
+  assert.doesNotMatch(narrowCss, /120px|#1b2a48|29px|keep-all/);
 });
