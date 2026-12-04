@@ -7,7 +7,7 @@ export function Recipient() {
       <div className="shell">
         <div className="recipient-head">
           <h2>
-            {"공유한 자료는 "}
+            {"공유한 링크는 "}
             <br />
             면접관에게 이렇게 보입니다.
           </h2>
