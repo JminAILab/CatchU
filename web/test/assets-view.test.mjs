@@ -422,3 +422,57 @@ test("#635 생각해 볼 질문은 질문마다 목록 항목 하나이고, 불�
     assert.match(waiting, />목록으로 돌아가기<\/button>/);
   }
 });
+
+const listCards = (html) => html.match(/<ul[^>]*>([\s\S]*?)<\/ul>/)[1].split(/(?=<li[ >])/).filter(Boolean);
+
+test("#686 저장소가 번갈아 나와도 제목 줄 없이 서버 순서대로 카드만 놓이고, 카드마다 저장소 이름·제한 표지가 있다", () => {
+  const items = ["a", "b", "a", "c"].map((repositoryId, index) => ({
+    ...previewCatches[0], catchId: `ordered-${index}`, repositoryId,
+    mismatch: true, restriction: "SOURCE_PRIVATE",
+  }));
+  const html = renderToStaticMarkup(createElement(AssetsView, {
+    dataMode: "api", items,
+    repositories: [{ repositoryId: "a", name: "org/repository-a" }, { repositoryId: "b", name: "org/repository-b" }],
+    repositoryId: "", visibility: "", listState: "ready", detailState: "ready", selectedId: null,
+    repositoryManagement: null, hasMore: true, moreState: "idle",
+  }));
+  const cards = listCards(html);
+  // 목록 안에는 카드 항목만 있다. 목록 항목이 아닌 저장소 제목 줄이 끼면 axe 목록 규칙 위반이다.
+  assert.equal(cards.length, 4);
+  assert.doesNotMatch(html, /role="presentation"|catch-folder-heading/);
+  assert.deepEqual(cards.map((card) => card.match(/data-catch-id="([^"]+)"/)[1]), ["ordered-0", "ordered-1", "ordered-2", "ordered-3"]);
+  // 저장소 이름은 카드 안 첫 글이다. 이름을 아직 못 받은 저장소는 기존 문구 그대로다.
+  assert.deepEqual(cards.map((card) => card.match(/<p[^>]*>([^<]*)<\/p>/)[1]),
+    ["org/repository-a", "org/repository-b", "org/repository-a", "저장소 정보 없음"]);
+  for (const card of cards) {
+    assert.match(card, /원본 비공개 · 외부 열람 제한/);
+    assert.match(card, /불일치 표시됨/);
+  }
+  assert.match(html, /더 보기/);
+});
+
+test("#686 제목 없는 카드만 data-untitled이고, 작업 사실 첫 줄은 제목·버튼 이름이 아닌 문단이다", () => {
+  const fact = "PR #41, 상태 병합됨";
+  const untitled = { ...previewCatches[0], catchId: "no-title", title: null, workFacts: [fact, "둘째 사실"] };
+  const titled = { ...previewCatches[0], catchId: "with-title", title: "제목 있는 캐치카드", workFacts: [fact] };
+  const [first, second] = listCards(listMarkup({ items: [untitled, titled] }));
+  assert.match(first, /^<li[^>]*data-untitled=""/);
+  assert.doesNotMatch(first, /<h\d/);
+  assert.match(first, /<p[^>]*>PR #41, 상태 병합됨<\/p>/);
+  assert.doesNotMatch(first, /둘째 사실/);
+  // 여는 버튼의 이름은 「상세 보기」뿐이라 작업 사실이 제목처럼 읽히지 않는다.
+  assert.deepEqual([...first.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((m) => m[1]), ["상세 보기 ↗"]);
+  assert.match(second, /^<li(?![^>]*data-untitled)/);
+  assert.match(second, /<h3><button[^>]*><span class="titleClamp">제목 있는 캐치카드<\/span><\/button><\/h3>/);
+});
+
+test("#686 정확히 760px에서 모바일·PC 규칙이 겹치지 않고, PC에서는 제목 없는 카드에만 작업 사실 첫 줄을 보인다", () => {
+  const css = readFileSync(cssUrl, "utf8").replace(/\r\n/g, "\n");
+  assert.doesNotMatch(css, /max-width:\s*760px/, "모바일 규칙은 760px 미만에서 끝난다");
+  assert.match(css, /@media \(max-width: 759\.98px\) \{/);
+  const pc = css.slice(css.indexOf("@media (min-width: 760px) {"));
+  assert.match(pc, /\n  \.card \.summary \{ display: none; \}/);
+  assert.match(pc, /\n  \.card\[data-untitled\] \.summary \{[^}]*font-weight: 400;/);
+  assert.match(pc, /\n  \.card \.repository \{ order: 0;/);
+  assert.doesNotMatch(css, /folderHeading/);
+});

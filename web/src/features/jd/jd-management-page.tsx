@@ -28,8 +28,8 @@ export function JdManagementPage({ client = managementApi, canUpdate = true }: {
     else model.clear();
     return () => model.dispose();
   }, [model, session.loggedIn]);
-  if (!session.loggedIn || state.loginRequired) return <main className={styles.page}><h1>JD 관리</h1><p>로그인 후 JD를 관리할 수 있습니다.</p><a data-testid="jd-login" href={loginPath(routes.jds)}>로그인</a></main>;
-  return <main className={styles.page}>
+  if (!session.loggedIn || state.loginRequired) return <main className={`${styles.page} ${styles.managementPage}`}><h1>JD 관리</h1><p>로그인 후 JD를 관리할 수 있습니다.</p><a data-testid="jd-login" href={loginPath(routes.jds)}>로그인</a></main>;
+  return <main className={`${styles.page} ${styles.managementPage}`}>
     <h1>JD 관리</h1><p>지원할 채용공고의 요구사항을 저장하고, 공유받은 자료에서 요약에 사용할 수 있습니다.</p>
     <div className={styles.management}><JdList state={state} model={model} /><JdEditor state={state} model={model} canUpdate={canUpdate} /></div>
   </main>;

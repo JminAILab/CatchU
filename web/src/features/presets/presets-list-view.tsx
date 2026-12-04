@@ -32,7 +32,7 @@ export function presetWarnings(preset: PresetSummary): string[] {
 export function PresetsListView(props: PresetsListViewProps) {
   const full = props.state === "ready" && props.presets.length >= PRESET_LIMITS.presets;
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${styles.presetPage}`}>
       <div className={styles.listHeading}>
         <div>
           <h1>프리셋</h1>

@@ -127,7 +127,7 @@
 .evidenceLimits { margin-top: 10px; padding: 10px 12px; background: var(--color-background); border-radius: 6px; font-size: max(13px, var(--font-min)); }
 .evidenceLimits ul { margin: 2px 0 0; }
 .detailSection .evidenceLimits li { font-size: max(13px, var(--font-min)); line-height: 1.7; }
-.small { font-size: 12px !important; font-weight: 400; color: var(--muted); }
+.small { font-size: max(12px, var(--font-min)) !important; font-weight: 400; color: var(--muted); }
 .draft { white-space: pre-wrap; border-left: 3px solid #9bb3db; padding: 12px 16px; border-radius: 0 8px 8px 0; background: #f8fafc; }
 
 /* 쓰기 칸. 한 줄 배치에서도 옅은 바탕으로 기록 칸과 구분한다. */
@@ -211,7 +211,8 @@
   .card, .switchTrack, .switchThumb { transition: none; }
 }
 
-@media (max-width: 760px) {
+/* 760px부터는 아래 PC 규칙(min-width: 760px)만 걸리게 759.98px에서 끊는다. 760px로 끊으면 정확히 760px에서 두 모양이 섞인다(#686 리뷰). */
+@media (max-width: 759.98px) {
   .previewToolbar, .managementPlaceholder, .listHeading { align-items: stretch; flex-direction: column; }
   .previewToolbar { padding: 18px; }
   .workspace { padding: 28px 18px 44px; }
@@ -226,4 +227,46 @@
   .detailTitle { font-size: 20px; }
   .writeColumn { margin: 26px -20px 0; padding: 22px 20px 24px; }
   .decisionBar { margin: 0 -20px; padding: 18px 20px 22px; }
+}
+
+.cardFace { display: contents; }
+
+/* #681: PC 시안의 카드·상태 모양. 목록 순서·상세 두 칸·모바일 규칙은 유지한다. */
+@media (min-width: 760px) {
+  .workspace { padding: 32px 24px 64px; }
+  .pageHeading h1 { font-size: 28px; }
+  .listSection { margin-top: 24px; }
+  .listOverview { padding: 22px 24px; border-radius: var(--radius-control); }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .card { --note: #eef1f5; --fold: #d4dbe4; padding: 0; border: 0; border-radius: 6px; background: transparent; box-shadow: none; }
+  .card[data-visibility="PUBLIC"] { --note: #d2e0fb; --fold: #b8cbea; }
+  .cardFace { position: relative; display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 112px; padding: 12px 14px 10px; border-radius: 6px; background: var(--note); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
+  .cardFace::after { content: ""; position: absolute; top: 0; right: 0; width: 16px; height: 16px; background: var(--fold); clip-path: polygon(0 0, 100% 100%, 0 100%); border-radius: 0 0 0 3px; pointer-events: none; }
+  .card:hover { outline: 1px solid var(--color-accent); outline-offset: 2px; box-shadow: none; }
+  .card:hover .cardTitle { text-decoration: underline; text-underline-offset: 3px; }
+  .card:has(:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 3px; box-shadow: none; }
+  .cardTitle:focus-visible::after, .cardDetails:focus-visible::after { outline: none; }
+  /* 보이는 순서: 저장소 이름 → 제목 → 상태 표지 → (제목 없는 카드만) 작업 사실 첫 줄 → 근거 수. 저장소 이름과 표지를 따로 놓으려고 묶음 상자를 푼다. */
+  .cardMeta { display: contents; }
+  .card .repository { order: 0; flex: none; margin: 0; padding-right: 14px; line-height: 1.4; color: #34445b; }
+  .card h3 { order: 1; font-size: max(17px, var(--font-min)); line-height: 1.4; margin: 0; }
+  .card .badges { order: 2; }
+  .card .summary { display: none; }
+  /* 제목이 없으면 무슨 작업인지 알 수 있게 작업 사실 첫 줄을 보통 굵기로 2줄까지 보인다. 제목 자리를 채우는 값이 아니라 문단이다. */
+  .card[data-untitled] .summary { order: 3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin: 0; font-weight: 400; line-height: 1.5; color: var(--color-ink); }
+  .cardTitle { color: var(--color-ink); }
+  .cardTitle::after, .cardDetails::after { border-radius: 6px; }
+  .badge, .publicBadge { background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-line); border-radius: 6px; }
+  .warningBadge { background: #f7b8bd; color: #84232d; border: 1px solid #de8790; border-radius: 6px; }
+  .card .badges { gap: 5px; }
+  .card .badge, .card .publicBadge, .card .warningBadge { padding: 2px 7px; }
+  .cardFooter { order: 4; padding-top: 8px; border-color: rgb(32 43 56 / 15%); flex-wrap: wrap; gap: 8px; color: #34445b; }
+  .cardFooter > :last-child { color: #243c60; }
+  .primaryButton { background: var(--color-accent); border-color: var(--color-accent); }
+  .dialog input, .dialog textarea, .filter select { border-radius: 7px; }
+  .readOnlyNotice { border-radius: var(--radius-control); }
+}
+
+@media (min-width: 760px) and (max-width: 900px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

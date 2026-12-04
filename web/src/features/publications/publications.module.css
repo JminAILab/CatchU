@@ -186,3 +186,21 @@
   .grip { width: 44px; height: 44px; }
   .orderInput { width: 44px; height: 44px; }
 }
+
+/* #681: 프리셋에만 적용한다. 발행·수신 화면 및 공용 순서 부품의 동작은 바꾸지 않는다. */
+@media (min-width: 760px) {
+  .presetPage { padding-top: 32px; }
+  .presetPage h1 { font-size: 28px; }
+  .presetPage .panel { min-width: 0; border-radius: var(--radius-control); padding: 22px 24px; }
+  .presetPage .layout { gap: 24px; }
+  .presetPage .panel h2 { font-size: 20px; }
+  .presetPage .listHeading, .presetPage .actions, .presetPage .rowHead { flex-wrap: wrap; }
+  .presetPage .option, .presetPage .optionActive { border-radius: 7px; }
+  .presetPage .optionActive { background: #edf3fc; }
+  .presetPage .field input, .presetPage .fieldBox input { min-height: 44px; border-color: #c8d3e2; border-radius: 7px; }
+  .presetPage .primaryButton, .presetPage .secondaryButton, .presetPage .dangerButton { font-weight: 600; }
+  .presetPage .primaryButton { background: var(--color-accent); border-color: var(--color-accent); box-shadow: 0 4px 10px #36557812; }
+  .presetPage .dangerButton { border-color: #e3c1bd; }
+  .presetPage .kindBadge { border-radius: 4px; border: 1px solid var(--color-line); background: var(--color-background); }
+  .presetPage .error { background: #fbefed; color: var(--color-danger); border: 1px solid #e3c1bd; border-radius: var(--radius-control); }
+}

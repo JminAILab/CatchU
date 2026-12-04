@@ -194,22 +194,27 @@ export function AssetsView(props: AssetsViewProps) {
           <>
             <p className={styles.count} aria-live="polite">{props.dataMode === "api" ? "불러온 " : ""}{visibleItems.length}개의 캐치카드</p>
             <ul className={styles.grid}>
+              {/* 목록 항목은 카드뿐이고 서버가 준 순서 그대로다. 저장소 이름은 카드마다 맨 위에 둔다(#686 리뷰: 저장소별 제목 줄 없음). */}
               {visibleItems.map((item) => (
-                <li key={item.catchId} className={styles.card}>
-                  <div className={styles.cardMeta}>
-                    <p className={styles.repository}>{repositories.find((repo) => repo.repositoryId === item.repositoryId)?.name ?? "저장소 정보 없음"}</p>
-                    <StatusBadges item={item} />
-                  </div>
-                  {item.title !== null && <h3><button className={styles.cardTitle} onClick={(event) => {
-                    returnFocusRef.current = event.currentTarget;
-                    props.onOpen(item.catchId);
-                  }}><span className={styles.titleClamp}>{item.title}</span></button></h3>}
-                  <p className={styles.summary}>{item.workFacts[0] || "상세에서 근거를 확인해 주세요."}</p>
-                  <div className={styles.cardFooter}><span>근거 {item.evidence.length}개</span>
-                    {item.title === null ? <button className={styles.cardDetails} onClick={(event) => {
+                <li key={item.catchId} className={styles.card} data-visibility={item.visibility} data-catch-id={item.catchId}
+                  data-untitled={item.title === null ? "" : undefined}>
+                  <div className={styles.cardFace}>
+                    <div className={styles.cardMeta}>
+                      <p className={styles.repository}>{repositories.find((repo) => repo.repositoryId === item.repositoryId)?.name ?? "저장소 정보 없음"}</p>
+                      <StatusBadges item={item} />
+                    </div>
+                    {item.title !== null && <h3><button className={styles.cardTitle} onClick={(event) => {
                       returnFocusRef.current = event.currentTarget;
                       props.onOpen(item.catchId);
-                    }}>상세 보기 ↗</button> : <span>상세 보기 ↗</span>}
+                    }}><span className={styles.titleClamp}>{item.title}</span></button></h3>}
+                    {/* 작업 사실 첫 줄은 제목이 아닌 문단이다. PC에서는 제목 없는 카드(data-untitled)에만 보인다. */}
+                    <p className={styles.summary}>{item.workFacts[0] || "상세에서 근거를 확인해 주세요."}</p>
+                    <div className={styles.cardFooter}><span>근거 {item.evidence.length}개</span>
+                      {item.title === null ? <button className={styles.cardDetails} onClick={(event) => {
+                        returnFocusRef.current = event.currentTarget;
+                        props.onOpen(item.catchId);
+                      }}>상세 보기 ↗</button> : <span>상세 보기 ↗</span>}
+                    </div>
                   </div>
                 </li>
               ))}

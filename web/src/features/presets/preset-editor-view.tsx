@@ -149,7 +149,7 @@ export function PresetEditorView(props: PresetEditorViewProps) {
   const disabled = busy || state.left;
   const picked = new Set(state.items.map((item) => selectionKey(item.kind, item.sourceId)));
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${styles.presetPage}`}>
       <p className={styles.backLinkRow}>
         <Link href={routes.presets} className={styles.backLink} data-testid="preset-editor-back-link"><span aria-hidden="true">←</span>프리셋 목록</Link>
       </p>
