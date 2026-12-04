@@ -72,3 +72,31 @@
   .field input[type="file"]:focus-visible { outline: none; }
   .field input[type="file"]:focus-visible::file-selector-button { outline: 3px solid var(--color-focus); outline-offset: 1px; }
 }
+
+/* #681 후속: PC 시안(78231e0)의 본문 폭·제목 자리·열 비율·안내 상자·저장 줄. 759px 이하는 그대로다. */
+@media (min-width: 760px) {
+  /* 머리글이 아래 선까지 65px이라 위 여백 29px이면 제목 윗선이 시안과 같은 자리(화면 위에서 94px)에 온다. */
+  .page { max-width: 1240px; padding: 29px 32px 64px; }
+  .page h1 { line-height: 1.3; margin-bottom: 6px; }
+  .page h2 { font-size: 18px; }
+  .lead { margin-bottom: 20px; }
+  .layout, .pdfLayout { margin-top: 2px; }
+  .layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .list, .editor { border-radius: 12px; }
+  /* 민감 정보 안내는 회색 상자다. 개수 한도 같은 상태 알림(role)은 눈에 띄는 색을 그대로 둔다. */
+  .notice:not([role]) { padding: 10px 12px; border: 0; border-radius: 7px; background: #f5f7fa; color: #34445b; }
+  /* 저장 줄: 위에 구분선을 두고 [삭제]는 왼쪽, [저장]·[올리기]는 오른쪽에 둔다. */
+  .editor form > .actions { justify-content: flex-start; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--color-line); }
+  .editor form > .actions > .primaryButton { min-width: 120px; margin-left: auto; }
+  /* PDF 줄: [원본 보기]·[새 탭에서 열기]와 [삭제]를 한 줄에 둔다. 뷰어가 열리거나 안내가 뜨면 [삭제]는 아랫줄로 내려간다. */
+  .pdfRow { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 8px; }
+  .pdfRow > * { flex: 0 0 100%; min-width: 0; }
+  .pdfRow > p { margin-bottom: 0; }
+  .pdfRow > .pdfFailure, .pdfRow > .error { margin-top: 4px; }
+  .pdfRow > [data-testid="pdf-original"] { flex: 1 1 0; }
+  .pdfRow > [data-testid="pdf-original"]:has(> :nth-child(2)) { flex-basis: 100%; }
+  .pdfRow > .actions { flex: 0 0 auto; margin-top: 10px; }
+  .pdfRow > [data-testid="pdf-original"]:has(> :nth-child(2)) + .actions { margin-left: auto; }
+}
+/* 올리기 칸을 시안 비율로 넓힌다. 860px 이하에서는 위 규칙대로 한 칸이다. */
+@media (min-width: 861px) { .pdfLayout { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); } }

@@ -270,3 +270,11 @@
 @media (min-width: 760px) and (max-width: 900px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* #681 후속: PC 시안(78231e0)의 본문 폭과 제목 자리. 필터·카드 배치는 건드리지 않는다. 759px 이하는 그대로다. */
+@media (min-width: 760px) {
+  .workspace { max-width: 1240px; padding: 29px 32px 64px; }
+  .pageHeading .eyebrow { margin-bottom: 4px; }
+  .pageHeading h1 { line-height: 1.3; margin-bottom: 6px; }
+  .pageHeading > p:last-child { margin-bottom: 22px; }
+}

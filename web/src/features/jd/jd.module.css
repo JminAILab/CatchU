@@ -40,3 +40,37 @@
   .managementPage .list button[aria-pressed="true"] { background: #edf3fc; border-color: var(--color-accent); }
   .managementPage [role="alert"] { padding: 12px 14px; border: 1px solid #e3c1bd; border-radius: var(--radius-control); color: var(--color-danger); background: #fbefed; overflow-wrap: anywhere; }
 }
+
+/* #681 후속: PC 시안(78231e0)의 본문 폭·제목 자리·목록 단추·날짜·저장 줄. 759px 이하는 그대로다. */
+@media (min-width: 760px) {
+  /* 머리글이 아래 선까지 65px이라 위 여백 29px이면 제목 윗선이 시안과 같은 자리(화면 위에서 94px)에 온다. */
+  .managementPage { max-width: 1240px; padding: 29px 32px 64px; }
+  .managementPage h1 { line-height: 1.3; margin-bottom: 6px; }
+  .managementPage > p { margin: 0 0 22px; }
+  .managementPage h2 { font-size: 18px; }
+  .managementPage .management { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .managementPage .card { border-radius: 12px; }
+  /* 목록 칸: 제목 줄 오른쪽에 [목록 새로고침], 그 아래 [새 JD 작성]을 칸 폭 가득 둔다. 좁으면 [목록 새로고침]이 다음 줄로 내려간다. 단추 순서는 CSS로 바꾸지 않고 마크업이 PC 순서로 온다(lib/pc-layout). */
+  .managementPage .listCard { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+  .managementPage .listCard > * { flex: 0 0 100%; min-width: 0; }
+  .managementPage .listCard > h2 { flex: 1 1 auto; margin: 0; }
+  .managementPage .listActions { display: contents; }
+  .managementPage .listActions > [data-testid="jd-list-refresh"] { flex: 0 0 auto; }
+  .managementPage .listActions > [data-testid="jd-new"] { flex: 0 0 100%; margin-top: 10px; background: var(--color-accent); border-color: var(--color-accent); color: white; box-shadow: 0 4px 10px #36557812; }
+  .managementPage .listCard > p { margin: 12px 0 0; }
+  /* 목록 줄: 줄 전체가 상자이고 제목 단추 아래에 수정 시각을 둔다. 단추의 ::after가 상자를 덮어 어디를 눌러도 선택된다. 단추 이름은 제목뿐이다. */
+  .managementPage .list { margin: 12px 0 0; }
+  .managementPage .list > li { position: relative; margin: 6px 0 0; padding: 12px 14px; border: 1px solid var(--color-line); border-radius: 7px; background: var(--color-surface); }
+  .managementPage .list > li:first-child { margin-top: 0; }
+  .managementPage .list > li:has(button[aria-pressed="true"]) { background: #edf3fc; border-color: var(--color-accent); }
+  .managementPage .list button, .managementPage .list button[aria-pressed="true"] { display: block; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; line-height: 1.45; }
+  .managementPage .list button::after { content: ""; position: absolute; inset: -1px; border-radius: 7px; }
+  .managementPage .list button:focus-visible { outline: none; }
+  .managementPage .list button:focus-visible::after { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  .managementPage .list small { margin-top: 2px; }
+  .managementPage .listCard > [data-testid="jd-list-more"] { margin-top: 12px; }
+  /* 저장 줄: 위에 구분선을 두고 [JD 삭제]는 왼쪽, [저장]은 오른쪽에 둔다. */
+  .managementPage .editorActions { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--color-line); }
+  .managementPage .editorActions > button[type="submit"] { min-width: 120px; margin-left: auto; }
+  .managementPage .editorActions > button[type="button"] { color: var(--color-danger); border-color: #e3c1bd; }
+}
