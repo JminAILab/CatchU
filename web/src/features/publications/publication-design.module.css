@@ -9,27 +9,30 @@
   .publicationRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 8px; }
   .publicationRow > .rowHead { grid-column: 1 / -1; grid-row: 1; }
   .publicationRow > p { grid-column: 1 / -1; margin: 0; }
-  .publicationRow > .urlBox { grid-column: 1; grid-row: 2; align-self: stretch; padding: 10px 12px; border: 1px solid var(--color-line); border-radius: 7px; background: var(--color-background); color: var(--color-accent); display: flex; align-items: center; }
+  .publicationRow > .urlBox { grid-column: 1; grid-row: 2; align-self: stretch; padding: 10px 12px; border: 1px solid var(--color-line); border-radius: 7px; background: var(--color-background); color: #1b2a48; display: flex; align-items: center; }
   .publicationRow > .linkActions { grid-column: 2; grid-row: 2; margin: 0; align-self: start; max-width: 230px; }
   .publicationRow[data-state="STOPPED"] > .urlBox,
   .publicationRow[data-state="EXPIRED"] > .urlBox { color: var(--color-muted); }
   .detailLinkInfo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; align-items: start; }
   .detailLinkActions { margin-top: 0; max-width: 230px; }
-  .detailUrl { display: block; min-width: 0; padding: 10px 12px; border: 1px solid var(--color-line); border-radius: 7px; background: var(--color-background); color: var(--color-accent); }
+  /* 유효한 주소 글자는 시안의 짙은 남색이다. 중지·만료는 아래에서 회색으로 낮춘다. */
+  .detailUrl { display: block; min-width: 0; padding: 10px 12px; border: 1px solid var(--color-line); border-radius: 7px; background: var(--color-background); color: #1b2a48; }
   .page [data-state="STOPPED"] .detailUrl,
   .page [data-state="EXPIRED"] .detailUrl { color: var(--color-muted); }
   .detailState { display: inline-block; font-weight: 700; white-space: nowrap; }
   .detailLinkActions > span { min-width: 0; max-width: 100%; }
   .detailLinkActions input { min-width: 0; width: 100%; }
-  .page { position: relative; max-width: 1240px; padding: 32px 32px 64px; }
-  .page h1 { font-size: 28px; }
+  /* 제목 윗선을 시안과 같은 자리(화면 위에서 94px)에 둔다. 머리글이 아래 선까지 65px이라 위 여백은 29px이다. */
+  .page { position: relative; max-width: 1240px; padding: 29px 32px 64px; }
+  .page h1 { font-size: 28px; line-height: 1.3; }
   .panel { min-width: 0; padding: 22px 24px; border-radius: 12px; }
   .error { background: #fbefed; color: var(--color-danger); border: 1px solid #e3c1bd; border-radius: 7px; }
   .panel h2 { font-size: 18px; }
   .panel input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--color-accent); }
   .listHeading, .rowHead, .actions { flex-wrap: wrap; }
   .rowHead { justify-content: flex-start; }
-  .details { gap: 12px 16px; }
+  /* 표의 이름 열은 시안대로 120px로 고정한다. 긴 이름은 그 안에서 줄을 바꾼다. */
+  .details { grid-template-columns: 120px minmax(0, 1fr); gap: 12px 16px; }
   .details dt { color: var(--color-muted); font-weight: 400; }
   .panel input:not([type="checkbox"]) { border-color: #7f8fa4; border-radius: 7px; }
   .panel input[aria-invalid="true"] { border-color: var(--color-danger); }
@@ -62,7 +65,7 @@
   /* 완료 화면: 마크업 순서(표 → 안내 → 단추)는 두고 [URL 복사]·[링크 열기]만 링크 주소 행 오른쪽에 놓는다.
      표의 행을 바깥 격자에 맞추므로(subgrid) 표의 행 수 6이 바뀌면 span 값과 아래 행 번호도 함께 바꾼다. */
   @supports (grid-template-rows: subgrid) {
-    .doneGrid { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; column-gap: 16px; }
+    .doneGrid { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; column-gap: 16px; }
     .doneGrid > h2 { grid-column: 1 / -1; grid-row: 1; }
     .doneGrid > dl { grid-column: 1 / 3; grid-row: 2 / span 6; grid-template-columns: subgrid; grid-template-rows: subgrid; }
     .doneGrid > p { grid-column: 1 / -1; grid-row: 8; }
@@ -75,10 +78,10 @@
   }
   /* 목록: [새로 발행]을 화면 제목 줄 오른쪽에 둔다. 마크업 순서는 그대로다.
      단추가 제목·안내 글 위에 떠 있으므로 두 글의 오른쪽을 단추 폭(네 글자 + 안쪽 여백)만큼 비워, 글자를 키워도 겹치지 않게 한다. */
-  .listNew { position: absolute; top: 32px; right: 32px; }
+  .listNew { position: absolute; top: 29px; right: 32px; }
   .listPage > h1, .listPage > p { padding-right: calc(4em + 56px); }
   /* 상세: 「발행본 목록」을 제목 위의 돌아가기 링크로 보인다. 마크업 순서(제목 → 링크)는 그대로다. */
-  .detailHead { flex-direction: column-reverse; align-items: flex-start; gap: 4px; }
+  .detailHead { flex-direction: column-reverse; align-items: flex-start; gap: 6px; }
   .detailHead .backLink { min-height: 32px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--color-accent); font-weight: 600; }
   .detailHead .backLink::before { content: "←"; margin-right: 6px; }
   /* 화살표는 꾸밈이라 읽지 않게 한다. 이 문법을 모르는 브라우저는 윗줄을 쓴다. */

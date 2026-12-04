@@ -635,3 +635,18 @@ test("#682 완료 화면: 표는 여섯 행이고(CSS의 행 수와 같음) 상�
   assert.doesNotMatch(designCss.slice(0, designCss.indexOf("@supports (grid-template-rows: subgrid)")), /\.doneGrid/);
   assert.match(narrowCss, /\.doneLinks, \.doneNav \{ display: contents; \}/);
 });
+
+test("#682 시안 값: 표 이름 열 120px, 유효 주소 남색, 제목 윗선은 760px 이상에만 두고 좁은 폭 규칙은 그대로다", () => {
+  // 표 이름 열: 확인·완료·상세가 함께 쓰는 표와, 완료 화면이 표의 열을 물려받는 바깥 격자가 같은 폭이어야 한다.
+  assert.match(wideCss, /\.details \{ grid-template-columns: 120px minmax\(0, 1fr\);/);
+  assert.match(wideCss, /\.doneGrid \{ display: grid; grid-template-columns: 120px minmax\(0, 1fr\) auto;/);
+  // 유효 주소는 남색, 중지·만료는 그 뒤 규칙이 회색으로 낮춘다.
+  assert.match(wideCss, /\.publicationRow > \.urlBox \{[^}]*color: #1b2a48;/);
+  assert.match(wideCss, /\.detailUrl \{[^}]*color: #1b2a48;/);
+  assert.ok(wideCss.indexOf('[data-state="EXPIRED"] .detailUrl { color: var(--color-muted); }') > wideCss.indexOf(".detailUrl { display: block;"));
+  // 제목 윗선: 위 여백과 [새로 발행]의 자리가 같은 값이어야 단추가 제목 줄에 놓인다.
+  assert.match(wideCss, /\.page \{[^}]*padding: 29px 32px 64px;/);
+  assert.match(wideCss, /\.page h1 \{ font-size: 28px; line-height: 1\.3; \}/);
+  assert.match(wideCss, /\.listNew \{ position: absolute; top: 29px; right: 32px; \}/);
+  assert.doesNotMatch(narrowCss, /120px|#1b2a48|29px/);
+});
