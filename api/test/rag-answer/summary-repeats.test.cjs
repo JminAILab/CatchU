@@ -76,12 +76,54 @@ test('한 문장의 끝부분만 원문과 같은 항목은 바꾸지 않는다(
   }
 });
 
+/** 근거 하나와 그 근거를 인용한 항목 하나로 돌린 결과. */
+const withOneSource = (sourceText, itemText) => {
+  const item = cited(itemText, BODY_ID);
+  return { item, result: dropCopiedSourceText(item, [source(BODY_ID, sourceText)]) };
+};
+
+test('「다」로 끝나도 문장을 맺는 꼴이 아니면 자르지 않는다(나라 이름·이어 주는 말)', () => {
+  for (const [sourceText, itemText] of [
+    // PR #699 자동 리뷰가 든 사례: 「캐나다」에서 잘려 「작성자는 이전에 캐나다」만 남았다
+    ['저는 캐나다 밴쿠버에서 클라우드 시스템을 운영했습니다.', '작성자는 이전에 캐나다 밴쿠버에서 클라우드 시스템을 운영했습니다.'],
+    // 조사를 빼고 옮겨 원문에는 「캐나다」 바로 뒤에 그 글이 없다
+    ['2023년부터 캐나다에서 클라우드 시스템을 운영했습니다.', '작성자는 2023년부터 캐나다 클라우드 시스템을 운영했습니다.'],
+    ['프로젝트에서 백엔드 API 설계와 구현을 담당했습니다.', '작성자는 인턴으로 일하다 백엔드 API 설계와 구현을 담당했습니다.'],
+  ]) {
+    const { item, result } = withOneSource(sourceText, itemText);
+    assert.equal(result, item, itemText);
+  }
+});
+
+test('옮긴 글이 자르려는 자리를 넘어 이어져 있으면 자르지 않는다', () => {
+  for (const [sourceText, itemText] of [
+    // 「우간다」·「라이다」는 앞 글자가 문장을 맺는 꼴(받침 ㄴ·「이」)과 같지만, 원문에서 뒤의 글과 붙어 있다
+    ['저는 우간다 봉사단에서 교육 프로그램을 운영했습니다.', '작성자는 이전에 우간다 봉사단에서 교육 프로그램을 운영했습니다.'],
+    ['저는 라이다 센서 데이터를 처리하는 모듈을 만들었습니다.', '작성자는 이전에 라이다 센서 데이터를 처리하는 모듈을 만들었습니다.'],
+    // 원문의 두 문장을 이어 옮긴 글: 둘째 문장은 되풀이가 아니다
+    ['11월 5일에 분석 그래프에서 위험 재평가 단계를 제거했다. 새 구조는 근거를 먼저 만들고 설명을 뒤에 쓴다.',
+      '작성자는 11월 5일에 분석 그래프에서 위험 재평가 단계를 제거했다. 새 구조는 근거를 먼저 만들고 설명을 뒤에 쓴다.'],
+  ]) {
+    const { item, result } = withOneSource(sourceText, itemText);
+    assert.equal(result, item, itemText);
+  }
+});
+
+test('바꿔 쓴 문장을 「…한다」·「…이다」로 맺어도 뒤의 원문을 뺀다', () => {
+  assert.equal(dropCopiedSourceText(
+    cited('작성자는 관심 분야를 클라우드와 네트워크 운영이라고 설명한다 관심 분야는 클라우드와 네트워크 운영입니다.', BODY_ID), SOURCES).text,
+  '작성자는 관심 분야를 클라우드와 네트워크 운영이라고 설명한다');
+  assert.equal(dropCopiedSourceText(
+    cited('작성자의 관심 분야는 클라우드와 네트워크 운영이다 관심 분야는 클라우드와 네트워크 운영입니다.', BODY_ID), SOURCES).text,
+  '작성자의 관심 분야는 클라우드와 네트워크 운영이다');
+});
+
 test('옮긴 부분이나 남는 글이 짧으면 바꾸지 않는다', () => {
   const shortCopy = cited('작성자는 관심 분야를 운영이라고 적었다 운영입니다.', BODY_ID);
   assert.ok('운영입니다.'.length < REPEAT_MIN_LENGTH);
   assert.equal(dropCopiedSourceText(shortCopy, SOURCES), shortCopy);
-  const shortRest = cited('그렇다 관심 분야는 클라우드와 네트워크 운영입니다.', BODY_ID);
-  assert.ok('그렇다'.length < REPEAT_MIN_LENGTH);
+  const shortRest = cited('그렇게 했다 관심 분야는 클라우드와 네트워크 운영입니다.', BODY_ID);
+  assert.ok('그렇게 했다'.length < REPEAT_MIN_LENGTH);
   assert.equal(dropCopiedSourceText(shortRest, SOURCES), shortRest);
 });
 

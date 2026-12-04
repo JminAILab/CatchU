@@ -11,10 +11,30 @@ import type { AiSource, GatedItem } from '../ai-generation/ai-generation.types';
 export const REPEAT_MIN_LENGTH = 10;
 
 /**
- * 문장이 끝난 자리: 「다」나 「다.」 바로 뒤가 공백인 곳. 모델은 바꿔 쓴 문장을 「…라고 적었다」처럼 맺고 마침표 없이 원문을 잇는다.
- * 「보다」·「마다」와 홀로 쓴 「다」는 문장 끝이 아니어서 뺀다(떼면 문장이 끊긴다).
+ * 문장이 끝난 자리의 후보: 「다」나 「다.」 바로 뒤가 공백인 곳. 모델은 바꿔 쓴 문장을 「…라고 적었다」처럼 맺고 마침표 없이 원문을 잇는다.
+ * 후보 가운데 「다」 앞 글자가 문장을 맺는 꼴(closesSentence)인 곳만 문장 끝으로 본다.
  */
-const SENTENCE_END = /(?<![보마\s])다\.?(?=\s)/g;
+const SENTENCE_END = /다\.?(?=\s)/g;
+
+/** 한글 음절 한 글자의 받침 번호를 구하는 값(유니코드 한글 음절 영역). 받침 ㄴ은 4, ㅆ은 20이다. */
+const HANGUL_FIRST = 0xac00;
+const HANGUL_COUNT = 11172;
+const FINALS_PER_SYLLABLE = 28;
+const FINAL_NIEUN = 4;
+const FINAL_SSANG_SIOT = 20;
+
+/**
+ * 「다」 앞 글자가 문장을 맺는 꼴인가. 받침이 ㅆ(…했다·적었다)이나 ㄴ(…한다·된다)인 글자와 「니」(…입니다)·「이」(…이다)만 그렇게 본다.
+ * 「캐나다」·「일하다 보니」·「보다」·「마다」와 홀로 쓴 「다」는 문장 끝이 아니다(거기서 자르면 문장이 끊긴다).
+ */
+function closesSentence(previous: string | undefined): boolean {
+  if (previous === undefined) return false;
+  if (previous === '니' || previous === '이') return true;
+  const offset = previous.charCodeAt(0) - HANGUL_FIRST;
+  if (offset < 0 || offset >= HANGUL_COUNT) return false;
+  const final = offset % FINALS_PER_SYLLABLE;
+  return final === FINAL_NIEUN || final === FINAL_SSANG_SIOT;
+}
 
 /** 공백 문자 묶음을 공백 하나로 줄이고 앞뒤 공백을 뗀다. 항목 글과 자료 원문에 같게 쓴다(PDF 줄바꿈을 넘어 옮긴 글도 찾는다). */
 const collapseSpaces = (text: string): string => text.replace(/\s+/g, ' ').trim();
@@ -51,11 +71,22 @@ function isCopiedFromSources(text: string, sourceTexts: readonly string[]): bool
 }
 
 /**
+ * 옮긴 글이 자르려는 자리를 넘어 이어져 있는가. 앞 글의 마지막 낱말과 뒤 글의 첫머리가 자료 원문에 그대로 붙어 있으면 참이다.
+ * 그런 자리는 되풀이가 시작하는 곳이 아니라 한 덩어리로 옮긴 글의 가운데다(「…우간다 봉사단에서 …」, 원문의 두 문장을 이어 옮긴 글).
+ */
+function continuesAcross(head: string, tail: string, sourceTexts: readonly string[]): boolean {
+  const lastWord = collapseSpaces(head).split(' ').at(-1) ?? '';
+  const joined = `${lastWord} ${collapseSpaces(tail).slice(0, REPEAT_MIN_LENGTH)}`;
+  return sourceTexts.some((source) => source.includes(joined));
+}
+
+/**
  * 항목 글이 「바꿔 쓴 문장 + 그 항목이 인용한 자료 원문을 글자 그대로 옮긴 부분」이면 바꿔 쓴 문장만 남긴 항목을, 아니면 받은 항목 그대로 돌려준다.
  * - 인용이 붙은 항목(CITED)만 보고, 그 항목이 인용한 근거의 글(사본 필드 하나 전체)에서만 찾는다.
  * - 문장이 끝난 자리마다 앞에서부터 본다. 뒷부분이 모두 옮긴 글이고 앞부분은 옮긴 글이 아닐 때 그 자리에서 자른다.
  *   앞부분도 옮긴 글이면(글 전체가 원문 그대로) 자르지 않는다. 떼면 요약 문장이 남지 않기 때문이다.
  * - 문장이 끝난 자리가 아니면 자르지 않는다. 한 문장의 끝부분만 원문과 같은 항목은 떼면 문장이 끊긴다.
+ * - 옮긴 글이 그 자리를 넘어 이어져 있으면 자르지 않는다. 되풀이는 바꿔 쓴 문장 뒤에서 새로 시작하는 옮긴 글이다.
  */
 export function dropCopiedSourceText(item: GatedItem, sources: readonly AiSource[]): GatedItem {
   if (item.kind !== 'CITED') return item;
@@ -63,10 +94,13 @@ export function dropCopiedSourceText(item: GatedItem, sources: readonly AiSource
   const sourceTexts = sources.filter((source) => citedIds.has(source.sourceId)).map((source) => collapseSpaces(source.text));
   if (sourceTexts.length === 0) return item;
   for (const match of item.text.matchAll(SENTENCE_END)) {
+    if (!closesSentence(item.text[match.index - 1])) continue;
     const cut = match.index + match[0].length;
     const head = item.text.slice(0, cut);
+    const tail = item.text.slice(cut);
     if (collapseSpaces(head).length < REPEAT_MIN_LENGTH) continue;
-    if (!isCopiedFromSources(item.text.slice(cut), sourceTexts)) continue;
+    if (!isCopiedFromSources(tail, sourceTexts)) continue;
+    if (continuesAcross(head, tail, sourceTexts)) continue;
     if (isCopiedFromSources(head, sourceTexts)) return item;
     return { ...item, text: head.trimEnd() };
   }
