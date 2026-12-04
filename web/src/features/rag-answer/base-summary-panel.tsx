@@ -41,8 +41,7 @@ const ragAnswerApi = createRagAnswerApi({ client: api, baseUrl: process.env.NEXT
  * 받은 사람의 401·404 링크 오류는 onAccessLost로 넘기고 패널은 숨는다(C-11 rule).
  *
  * [다시 만들기]와 낭독(#691):
- * - 단추는 제목 줄과 목록 아래 두 곳에 그리고 CSS가 폭에 따라 하나만 보인다(760px 이상은 제목 줄, 그 아래는 목록 아래).
- *   숨은 쪽은 `display: none`이라 Tab 순서와 낭독에서 빠진다. 그래서 두 폭 모두 보이는 순서와 Tab 순서가 같다.
+ * - 단추는 모든 폭에서 제목 줄 오른쪽에 하나만 그린다(#676 최종 시안의 PC·모바일 배치).
  * - 요청하는 동안 단추를 `disabled`로 끄지 않고 `aria-disabled`로 막는다(질의응답 #543과 같은 방식). 끄면 초점이 풀려
  *   실패·한도 안내가 뜬 뒤에도 돌아오지 않는다. 중복 요청은 `regenerate`의 검사가 막는다.
  * - 접수되면 단추가 사라지므로 초점을 「만드는 중」 안내로 옮긴다. 이 안내는 `role="status"`다.
@@ -97,17 +96,17 @@ export function BaseSummaryPanel(props: BaseSummaryPanelProps) {
   if (state.kind === "hidden") return null;
   const display = state.kind === "ready" ? summaryDisplay(state.view, owner ? "owner" : "recipient") : null;
   const pending = state.kind === "ready" && state.view.status === "PENDING";
-  const regenerateButton = (place: string, testId: string) => (state.kind === "ready" && display?.showRegenerate ? (
-    <button type="button" className={`${styles.regenerate} ${place}`} aria-disabled={regenerating} data-testid={testId}
+  const regenerateButton = state.kind === "ready" && display?.showRegenerate ? (
+    <button type="button" className={styles.regenerate} aria-disabled={regenerating} data-testid="base-summary-regenerate-button"
       onClick={() => regenerate(state.view)}>
       {RAG_ANSWER_MESSAGES.regenerate}
     </button>
-  ) : null);
+  ) : null;
   return (
     <section className={styles.panel} aria-labelledby="base-summary-heading" data-testid="base-summary-panel">
       <div className={styles.head}>
         <h2 id="base-summary-heading" className={styles.heading}>{RAG_ANSWER_MESSAGES.summaryHeading}</h2>
-        {regenerateButton(styles.regenerateHead, "base-summary-regenerate-button")}
+        {regenerateButton}
       </div>
       {state.kind === "loading" && <p className={styles.notice} role="status" data-testid="base-summary-loading">…</p>}
       {state.kind === "error" && <p className={`${styles.error} ${styles.alertBox}`} role="alert" data-testid="base-summary-error">{state.message}</p>}
@@ -119,7 +118,6 @@ export function BaseSummaryPanel(props: BaseSummaryPanelProps) {
           {display.showItems && (
             <GatedItemView items={state.view.items} showEvidence={props.showEvidence} itemTitleOf={props.itemTitleOf} testId="base-summary-items" />
           )}
-          {regenerateButton(styles.regenerateFoot, "base-summary-regenerate-button-narrow")}
         </>
       )}
       {current?.notice && (
