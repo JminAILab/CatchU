@@ -167,3 +167,109 @@
   margin: 0;
   color: var(--color-danger);
 }
+
+/*
+ * AI 요약 패널의 PC 모양(#691, 기준 #676 최종 시안). 760px 미만은 위 규칙 그대로다.
+ * 항목 모양(.items·.label·.source)은 질의응답 답 항목도 함께 쓰며, 시안도 두 곳이 같은 모양이다.
+ * 단추·안내 상자의 그림(아이콘)은 넣지 않는다(#688 팀장 결정).
+ */
+.regenerateHead {
+  display: none;
+}
+
+@media (min-width: 760px) {
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 12px;
+  }
+
+  .head .heading {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .regenerateFoot {
+    display: none;
+  }
+
+  .regenerateHead {
+    display: inline-flex;
+  }
+
+  .regenerate {
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 5px 12px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 7px;
+    background: var(--color-surface);
+    color: #1b2a48;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .regenerate:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .regenerate[aria-disabled="true"] {
+    border-color: #bdc9d8;
+    background: #e8edf4;
+    color: #536477;
+    cursor: not-allowed;
+  }
+
+  .items {
+    margin: 0;
+    padding-left: 0;
+    gap: 0;
+    list-style: none;
+  }
+
+  .items > li {
+    padding: 12px 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .items > li:first-child {
+    padding-top: 4px;
+    border-top: 0;
+  }
+
+  .label {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 9px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-background);
+    color: var(--color-body);
+    font-weight: 600;
+  }
+
+  .source {
+    color: var(--color-accent);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+
+  .alertBox {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid #e3c1bd;
+    border-radius: 7px;
+    background: var(--color-danger-wash);
+  }
+
+  .alertWarn {
+    border-color: #ead9a8;
+    background: #fbf5e4;
+    color: #746133;
+  }
+}
