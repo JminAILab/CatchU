@@ -1160,7 +1160,7 @@
   animation-fill-mode: both;
 }
 .home :global(.hd-demo.is-paused [data-a]),
-.home :global(.hd-hold .hd-demo [data-a]) {
+.home:global(.hd-hold) :global(.hd-demo [data-a]) {
   animation-play-state: paused;
 }
 .home :global(.hd-demo.is-on [data-a="cur1"]) {
