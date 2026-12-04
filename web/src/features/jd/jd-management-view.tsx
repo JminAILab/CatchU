@@ -1,3 +1,4 @@
+import { useFocusAfterSave } from "../../lib/focus-after-save.ts";
 import type { JdManagementModel, JdManagementState } from "./jd-management-model";
 import styles from "./jd.module.css";
 
@@ -31,14 +32,16 @@ export function DeleteJdConfirm({ state, model }: { state: JdManagementState; mo
   </section>;
 }
 
+/** 저장하는 동안 잠갔던 칸·단추 때문에 문서로 빠진 초점은 저장이 끝나면 누른 곳으로 돌려준다(`useFocusAfterSave`). */
 export function JdEditor({ state, model, canUpdate }: { state: JdManagementState; model: JdManagementModel; canUpdate: boolean }) {
+  const rememberFocus = useFocusAfterSave(state.editState === "saving");
   if (!state.editorOpen) return <section className={styles.card}><p>JD를 선택하거나 새로 작성해 주세요.</p></section>;
   const busy = state.editState === "saving" || state.deleting || state.editState === "loading";
   return <section className={styles.card} aria-label="JD 편집">
     <h2>{state.selectedId ? "JD 편집" : "새 JD 작성"}</h2>
     <p>제목 200자·본문 20,000자까지 입력할 수 있습니다. 입력을 자동으로 잘라내지 않습니다.</p>
     {state.editState === "loading" && <p role="status">JD를 불러오고 있습니다.</p>}
-    <form data-testid="jd-editor-form" onSubmit={(event) => { event.preventDefault(); void model.save(); }}>
+    <form data-testid="jd-editor-form" onSubmit={(event) => { event.preventDefault(); rememberFocus(); void model.save(); }}>
       <label className={styles.field}>제목
         <input data-testid="jd-title" value={state.draft.title} disabled={busy} onChange={(e) => model.change({ ...state.draft, title: e.target.value })} />
       </label>
