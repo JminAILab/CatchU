@@ -81,12 +81,38 @@ function continuesAcross(head: string, tail: string, sourceTexts: readonly strin
 }
 
 /**
+ * 되풀이로 보려면 뒤 글의 낱말 가운데 앞 글에도 나오는 낱말이 이 수 이상이고 뒤 글 낱말의 이 비율 이상이어야 한다.
+ * 사용 리뷰가 들어온 발행본의 되풀이 16개에서 가장 낮은 값이 7개 가운데 2개였다(docs/base-summary-repeats.md 「확인」).
+ */
+const REPEAT_MIN_SHARED_WORDS = 2;
+const REPEAT_MIN_SHARED_RATIO = 0.25;
+
+/** 낱말이 같은지는 첫 두 글자로 본다. 조사·어미가 달라도(운영입니다·운영이라고) 같은 낱말로 치려는 것이다. */
+const WORD_STEM_LENGTH = 2;
+
+/** 낱말 앞뒤에 붙은 문장 부호. */
+const EDGE_MARKS = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
+
+/**
+ * 뒤 글이 앞 글의 내용을 되풀이하는가. 뒤 글의 낱말(두 글자 이상) 가운데 첫 두 글자가 앞 글에도 나오는 낱말을 센다.
+ * 한 문장의 앞부분과 뒷부분은 낱말이 겹치지 않아서(「작성자는 이전에 우간다」와 「교육 프로그램을 운영했습니다.」) 여기서 걸러진다.
+ */
+function repeatsHead(head: string, tail: string): boolean {
+  const headText = collapseSpaces(head);
+  const words = collapseSpaces(tail).split(' ').map((word) => word.replace(EDGE_MARKS, ''))
+    .filter((word) => word.length >= WORD_STEM_LENGTH);
+  const shared = words.filter((word) => headText.includes(word.slice(0, WORD_STEM_LENGTH))).length;
+  return shared >= REPEAT_MIN_SHARED_WORDS && shared >= words.length * REPEAT_MIN_SHARED_RATIO;
+}
+
+/**
  * 항목 글이 「바꿔 쓴 문장 + 그 항목이 인용한 자료 원문을 글자 그대로 옮긴 부분」이면 바꿔 쓴 문장만 남긴 항목을, 아니면 받은 항목 그대로 돌려준다.
  * - 인용이 붙은 항목(CITED)만 보고, 그 항목이 인용한 근거의 글(사본 필드 하나 전체)에서만 찾는다.
  * - 문장이 끝난 자리마다 앞에서부터 본다. 뒷부분이 모두 옮긴 글이고 앞부분은 옮긴 글이 아닐 때 그 자리에서 자른다.
  *   앞부분도 옮긴 글이면(글 전체가 원문 그대로) 자르지 않는다. 떼면 요약 문장이 남지 않기 때문이다.
  * - 문장이 끝난 자리가 아니면 자르지 않는다. 한 문장의 끝부분만 원문과 같은 항목은 떼면 문장이 끊긴다.
  * - 옮긴 글이 그 자리를 넘어 이어져 있으면 자르지 않는다. 되풀이는 바꿔 쓴 문장 뒤에서 새로 시작하는 옮긴 글이다.
+ * - 뒤 글이 앞 글의 내용을 되풀이하지 않으면 자르지 않는다. 원문과 같아도 앞에 없는 내용이면 요약의 일부다.
  */
 export function dropCopiedSourceText(item: GatedItem, sources: readonly AiSource[]): GatedItem {
   if (item.kind !== 'CITED') return item;
@@ -101,6 +127,7 @@ export function dropCopiedSourceText(item: GatedItem, sources: readonly AiSource
     if (collapseSpaces(head).length < REPEAT_MIN_LENGTH) continue;
     if (!isCopiedFromSources(tail, sourceTexts)) continue;
     if (continuesAcross(head, tail, sourceTexts)) continue;
+    if (!repeatsHead(head, tail)) continue;
     if (isCopiedFromSources(head, sourceTexts)) return item;
     return { ...item, text: head.trimEnd() };
   }
