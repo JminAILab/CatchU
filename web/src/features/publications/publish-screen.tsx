@@ -259,6 +259,37 @@ export function publishStatusLines(status: PublishStatus, blockedLines: readonly
   }
 }
 
+/** 단계 표시의 순서. 앞 단계는 지난 단계로 표시한다(#682). */
+const STEPS = [["edit", "입력"], ["confirm", "확인"], ["done", "완료"]] as const;
+
+/** 지난 단계의 체크 그림. 뜻은 옆의 숨은 글 「(마침)」이 전한다. */
+function StepCheck() {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+/** 발행 단계 표시(#682). 지난 단계는 체크 그림과 숨은 글 「(마침)」으로, 지금 단계는 `aria-current`와 「(현재 단계)」로 알린다. 760px 미만에서는 숨긴다. */
+export function PublishSteps({ step: current }: { step: (typeof STEPS)[number][0] }) {
+  const currentIndex = STEPS.findIndex(([name]) => name === current);
+  return (
+    <ol className={design.steps} aria-label="발행 단계">
+      {STEPS.map(([step, label], index) => {
+        const done = index < currentIndex;
+        return (
+          <li key={step} aria-current={step === current ? "step" : undefined} data-done={done || undefined}>
+            <span aria-hidden="true">{done ? <StepCheck /> : index + 1}</span>{label}
+            {step === current && <span className="visually-hidden"> (현재 단계)</span>}
+            {done && <span className="visually-hidden"> (마침)</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /** 회원 가드((member) 레이아웃) 안의 발행 화면(U4 W3). */
 export function PublishPage() {
   return <PublishScreen api={clients} />;
@@ -303,24 +334,17 @@ export function PublishScreen({ api: client, deps, consent }: { api: PublishClie
     <main ref={pageRef} className={`${styles.page} ${design.page}`}>
       <h1>발행</h1>
       <p className={styles.lead}>프리셋을 골라 발행 시각의 내용을 고정한 발행본과 링크를 만듭니다.</p>
-      <ol className={design.steps} aria-label="발행 단계">
-        {([['edit', '입력'], ['confirm', '확인'], ['done', '완료']] as const).map(([step, label], index) => (
-          <li key={step} aria-current={view.step === step ? "step" : undefined}>
-            <span aria-hidden="true">{index + 1}</span>{label}
-            {view.step === step && <span className="visually-hidden"> (현재 단계)</span>}
-          </li>
-        ))}
-      </ol>
+      <PublishSteps step={view.step} />
       {consentHook.dialog}
       {view.step === "done" && view.result ? <PublishDoneView result={view.result} onNew={model.reset} />
         : view.step === "confirm" ? (
           <PublishConfirmView presets={view.selected} title={view.title} usePassword={view.usePassword} submitting={submitting}
             lockSeconds={lockSeconds} statusLines={statusLines} onBack={model.backToEdit} onSubmit={() => { void model.submit(); }} />
         ) : (
-          <div className={styles.layout}>
+          <div className={`${styles.layout} ${design.editLayout}`}>
             <PresetPickerView presets={view.presets} selected={view.selected} disabled={submitting}
               onRetry={() => { void model.loadPresets(); }} onToggle={model.togglePreset} />
-            <div className={styles.column}>
+            <div className={`${styles.column} ${design.editColumn}`}>
               <SelectedPresetsView presets={view.selected} disabled={submitting}
                 onMove={model.move} onRemove={model.remove} />
               <PublishFormView title={view.title} usePassword={view.usePassword} password={view.password} disabled={submitting} statusLines={statusLines}

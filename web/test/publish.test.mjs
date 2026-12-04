@@ -64,7 +64,7 @@ const hooks = registerHooks({
     return nextLoad(url, context);
   },
 });
-const { PublishScreen, createPublishModel, passthroughConsent, publishStatusLines } = await import(screenUrl.href);
+const { PublishScreen, PublishSteps, createPublishModel, passthroughConsent, publishStatusLines } = await import(screenUrl.href);
 const { PresetPickerView, PublishConfirmView, PublishDoneView, PublishFormView, SelectedPresetsView } = await import(viewUrl.href);
 hooks.deregister();
 
@@ -584,4 +584,51 @@ test("#677 제목 없는 캐치카드는 「제목 없는 캐치카드」로, �
     restriction: null, confirmation: { workFactsConfirmed: true, contributionConfirmed: true },
   });
   assert.equal(source.title, "제목 없는 캐치카드");
+});
+
+// ── #682 PC 디자인 보완: 마크업은 여기서, 배치 규칙은 CSS 글로 본다(CSS 묶음은 시험에서 빈 객체다). 실제 배치는 브라우저에서 확인한다.
+const designCss = readFileSync(new URL("../src/features/publications/publication-design.module.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const wideCss = designCss.slice(designCss.indexOf("@media (min-width: 760px)"));
+const narrowCss = designCss.slice(0, designCss.indexOf("@media (min-width: 760px)"));
+
+test("#682 단계 표시: 지난 단계만 체크 그림·data-done·숨은 「(마침)」을 갖고, 지금 단계만 aria-current와 「(현재 단계)」를 갖는다", () => {
+  const items = (step) => [...renderToStaticMarkup(createElement(PublishSteps, { step })).matchAll(/<li[^>]*>.*?<\/li>/g)].map((m) => m[0]);
+  const edit = items("edit");
+  assert.equal(edit.length, 3);
+  assert.match(edit[0], /^<li aria-current="step"><span aria-hidden="true">1<\/span>입력<span class="visually-hidden"> \(현재 단계\)<\/span><\/li>$/);
+  for (const li of edit) assert.doesNotMatch(li, /data-done|마침|<svg/);
+  const confirm = items("confirm");
+  assert.match(confirm[0], /^<li data-done="true"><span aria-hidden="true"><svg[^>]*focusable="false"[^>]*>.*<\/svg><\/span>입력<span class="visually-hidden"> \(마침\)<\/span><\/li>$/);
+  assert.match(confirm[1], /^<li aria-current="step"><span aria-hidden="true">2<\/span>확인/);
+  assert.equal(confirm[2], '<li><span aria-hidden="true">3</span>완료</li>');
+  const done = items("done");
+  assert.deepEqual(done.map((li) => [/data-done="true"/.test(li), /\(마침\)/.test(li), /aria-current="step"/.test(li)]), [[true, true, false], [true, true, false], [false, false, true]]);
+  assert.match(renderToStaticMarkup(createElement(PublishSteps, { step: "done" })), /^<ol[^>]*aria-label="발행 단계">/);
+  assert.match(narrowCss, /\.steps \{ display: none; \}/);
+});
+
+test("#682 확인 표: 비밀번호 없음의 안내 칸은 같은 이름의 둘째 설명으로 남고, 모든 폭에서 값 열에 놓는 규칙이 있다", () => {
+  const html = renderToStaticMarkup(createElement(PublishConfirmView, {
+    presets: chosen([P1, "가"]), title: "지원용", usePassword: false, submitting: false, lockSeconds: 0, statusLines: null, onBack: noop, onSubmit: noop,
+  }));
+  const dl = html.slice(html.indexOf("<dl"), html.indexOf("</dl>"));
+  assert.deepEqual([...dl.matchAll(/<(dt|dd)[ >]/g)].map((m) => m[1]).join(" "), "dt dd dt dd dt dd dd dt dd");
+  assert.match(narrowCss, /\.details > dd \+ dd \{ grid-column: 2; \}/);
+});
+
+test("#682 완료 화면: 표는 여섯 행이고(CSS의 행 수와 같음) 상태는 표지 안에, 단추는 복사·열기 묶음 다음에 이동 묶음 순서로 있다", () => {
+  const html = renderToStaticMarkup(createElement(PublishDoneView, { result: { ...published(), title: "지원용" }, onNew() {} }));
+  assert.match(html, /data-testid="publish-done" data-state="ACTIVE"/);
+  assert.deepEqual([...html.matchAll(/<dt>([^<]*)<\/dt>/g)].map((m) => m[1]), ["제목", "링크 주소", "상태", "발행 시각", "만료 시각", "비밀번호"]);
+  assert.match(wideCss, /\.doneGrid > dl \{[^}]*grid-row: 2 \/ span 6;/);
+  assert.match(wideCss, /\.doneGrid > p \{[^}]*grid-row: 8;/);
+  assert.match(html, /<dd data-testid="publish-result-state"><span[^>]*>유효<\/span><\/dd>/);
+  const order = [...html.matchAll(/data-testid="(publication-copy-url|publication-open-link|publish-result-detail-link|publish-result-list-link|publish-new-button)"/g)].map((m) => m[1]);
+  assert.deepEqual(order, ["publication-copy-url", "publication-open-link", "publish-result-detail-link", "publish-result-list-link", "publish-new-button"]);
+  assert.ok(html.indexOf("</dl>") < html.indexOf("publication-copy-url"), "단추는 표와 안내 뒤");
+  // 배치 바꾸기는 subgrid를 아는 브라우저에서만 하고, 묶음은 그 밖에서 없는 것처럼 놓인다(기존 한 줄 배치).
+  const block = wideCss.slice(wideCss.indexOf("@supports (grid-template-rows: subgrid)"));
+  assert.match(block, /\.doneGrid \{ display: grid;/);
+  assert.doesNotMatch(designCss.slice(0, designCss.indexOf("@supports (grid-template-rows: subgrid)")), /\.doneGrid/);
+  assert.match(narrowCss, /\.doneLinks, \.doneNav \{ display: contents; \}/);
 });

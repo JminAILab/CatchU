@@ -14,8 +14,11 @@ export type { ClipboardLike };
  */
 export const copyUrl = copyText;
 
-/** [URL 복사]. 상태와 관계없이 보인다(#416 2026-11-03). 성공 뒤에만 완료를 표시하고 실패하면 주소를 직접 복사하게 보여 준다. */
-export function CopyUrlButton({ url, disabled = false }: { url: string; disabled?: boolean }) {
+/**
+ * [URL 복사]. 상태와 관계없이 보인다(#416 2026-11-03). 성공 뒤에만 완료를 표시하고 실패하면 주소를 직접 복사하게 보여 준다.
+ * `emphasis`는 발행 완료 화면에서만 켠다: 760px 이상에서 주된 단추 모양이 된다(#682). 동작과 좁은 화면 모양은 같다.
+ */
+export function CopyUrlButton({ url, disabled = false, emphasis = false }: { url: string; disabled?: boolean; emphasis?: boolean }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const manual = useRef<HTMLInputElement>(null);
   const copy = async () => {
@@ -25,7 +28,7 @@ export function CopyUrlButton({ url, disabled = false }: { url: string; disabled
   useEffect(() => { if (status === "failed") manual.current?.select(); }, [status]);
   return (
     <span className={styles.copy}>
-      <button type="button" className={`${styles.secondaryButton} ${design.secondaryButton}`} data-testid="publication-copy-url" disabled={disabled}
+      <button type="button" className={`${styles.secondaryButton} ${design.secondaryButton}${emphasis ? ` ${design.copyEmphasis}` : ""}`} data-testid="publication-copy-url" disabled={disabled}
         onClick={() => void copy()}>{status === "failed" ? "다시 복사" : "URL 복사"}</button>
       {status === "copied" && <span className={styles.ok} role="status">URL을 복사했습니다.</span>}
       {status === "failed" && (

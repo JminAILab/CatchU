@@ -11,4 +11,15 @@
   .page input[type="password"] { min-height: 44px; border-radius: 7px; border-color: #7f8fa4; }
   .page button { border-radius: 7px; }
   .page button[type="submit"] { min-height: 44px; font-weight: 600; }
+  /* 비밀번호 입력·열람 불가: 제목을 상자 밖에 두고 가운데 좁은 폭으로 놓는다. 마크업과 초점 순서는 그대로다. */
+  .page > section[aria-labelledby="recipient-password"],
+  .page > section[aria-labelledby="recipient-unavailable"] { justify-self: center; width: 100%; padding: 0; border: 0; background: none; }
+  .page > section[aria-labelledby="recipient-password"] > form { margin-top: 20px; padding: 22px 24px; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-surface); }
+  .page > section[aria-labelledby="recipient-password"] > form > div:first-child { margin-top: 0; }
+  .page > section[aria-labelledby="recipient-password"] input[type="password"] { max-width: none; }
+  .page > section[aria-labelledby="recipient-password"] > form > div:last-child { justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--color-line); }
+  /* 틀린 비밀번호·통신 실패 안내는 붉은 상자로 보인다. 비어 있을 때는 자리만 남긴다. */
+  .page > section[aria-labelledby="recipient-password"] > form > p[role="alert"]:not(:empty) { padding: 12px 14px; border: 1px solid #e3c1bd; border-radius: 7px; background: var(--color-danger-wash); }
+  /* 열람 가능: 발행본 제목은 상자 없이 화면 제목으로 보인다. */
+  .page section[aria-labelledby="recipient-title"] { padding: 0; border: 0; background: none; }
 }

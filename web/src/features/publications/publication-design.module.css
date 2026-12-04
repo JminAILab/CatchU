@@ -1,4 +1,8 @@
 /* #682 PC 발행 화면. 프리셋(#681)과 공유하는 기본 CSS·순서 부품은 변경하지 않는다. */
+/* 확인 표: 비밀번호 없음일 때 덧붙는 안내 칸이 이름 열로 밀려 다음 행이 어긋나지 않게 값 열에 둔다(모든 폭). */
+.details > dd + dd { grid-column: 2; }
+/* 완료 화면의 단추 묶음. 760px 미만에서는 묶음이 없는 것처럼 한 줄에 놓여 기존 배치와 같다. */
+.doneLinks, .doneNav { display: contents; }
 .steps { display: none; }
 .page h2[tabindex="-1"]:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }
 @media (min-width: 760px) {
@@ -17,11 +21,12 @@
   .detailState { display: inline-block; font-weight: 700; white-space: nowrap; }
   .detailLinkActions > span { min-width: 0; max-width: 100%; }
   .detailLinkActions input { min-width: 0; width: 100%; }
-  .page { padding-top: 32px; }
+  .page { position: relative; max-width: 1240px; padding: 32px 32px 64px; }
   .page h1 { font-size: 28px; }
-  .panel { min-width: 0; padding: 22px 24px; border-radius: var(--radius-control); }
+  .panel { min-width: 0; padding: 22px 24px; border-radius: 12px; }
   .error { background: #fbefed; color: var(--color-danger); border: 1px solid #e3c1bd; border-radius: 7px; }
-  .panel h2 { font-size: 20px; }
+  .panel h2 { font-size: 18px; }
+  .panel input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--color-accent); }
   .listHeading, .rowHead, .actions { flex-wrap: wrap; }
   .rowHead { justify-content: flex-start; }
   .details { gap: 12px 16px; }
@@ -31,7 +36,7 @@
   .primaryButton, .secondaryButton, .dangerButton { border-radius: 7px; font-weight: 600; }
   .primaryButton { background: var(--color-accent); border-color: var(--color-accent); box-shadow: 0 4px 10px #36557812; }
   .dangerButton { border-color: #e3c1bd; }
-  .state { border-radius: 4px; padding: 3px 8px; }
+  .state { border-radius: 999px; padding: 3px 10px; }
   .rowHead .state, .detailState { background: var(--color-background); color: var(--color-muted); border: 1px solid var(--color-line); }
   .page [data-state="ACTIVE"] .state { background: #edf3fc; color: var(--color-accent); border-color: #c7d8ef; }
   .snapshotItem { border-radius: var(--radius-control); padding: 18px 20px; }
@@ -41,4 +46,44 @@
   .steps li > span[aria-hidden] { display: inline-flex; justify-content: center; align-items: center; width: 24px; height: 24px; border: 1px solid var(--color-line); border-radius: 50%; background: var(--color-surface); }
   .steps li[aria-current] { color: var(--color-accent); }
   .steps li[aria-current] > span[aria-hidden] { color: white; background: var(--color-accent); border-color: var(--color-accent); }
+  .steps li[data-done] { color: var(--color-ink); }
+  .steps li[data-done] > span[aria-hidden] { color: var(--color-accent); border-color: var(--color-accent); }
+  /* 입력 단계: 시안의 열 비율과 오른쪽 묶음 간격. 패널 아래 여백은 격자 간격과 겹치지 않게 뺀다. */
+  .editLayout { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+  .editLayout .panel { margin-bottom: 0; }
+  .editColumn { gap: 18px; }
+  /* 확인·완료 단계는 한 상자를 좁게 둔다. 행동 줄은 구분선 아래에 두고, 확인 단계는 [돌아가서 수정하기]를 왼쪽에 둔다. */
+  .single { max-width: 760px; }
+  .actions { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--color-line); }
+  .confirmActions { justify-content: space-between; }
+  /* 완료 화면: [URL 복사]가 주된 단추이고 [발행본 상세 보기]는 보통 단추다. */
+  .secondaryButton.copyEmphasis { background: var(--color-accent); border-color: var(--color-accent); color: white; box-shadow: 0 4px 10px #36557812; }
+  .primaryButton.doneDetailLink { background: var(--color-surface); border-color: #c9d2df; color: #34465e; box-shadow: none; }
+  /* 완료 화면: 마크업 순서(표 → 안내 → 단추)는 두고 [URL 복사]·[링크 열기]만 링크 주소 행 오른쪽에 놓는다.
+     표의 행을 바깥 격자에 맞추므로(subgrid) 표의 행 수 6이 바뀌면 span 값과 아래 행 번호도 함께 바꾼다. */
+  @supports (grid-template-rows: subgrid) {
+    .doneGrid { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; column-gap: 16px; }
+    .doneGrid > h2 { grid-column: 1 / -1; grid-row: 1; }
+    .doneGrid > dl { grid-column: 1 / 3; grid-row: 2 / span 6; grid-template-columns: subgrid; grid-template-rows: subgrid; }
+    .doneGrid > p { grid-column: 1 / -1; grid-row: 8; }
+    .doneGrid > .doneActions { display: contents; }
+    .doneLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; grid-column: 3; grid-row: 3; align-self: start; }
+    .doneNav { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; grid-row: 9; margin-top: 8px; }
+  }
+  /* 목록: [새로 발행]을 화면 제목 줄 오른쪽에 둔다. 마크업 순서는 그대로다.
+     단추가 제목·안내 글 위에 떠 있으므로 두 글의 오른쪽을 단추 폭(네 글자 + 안쪽 여백)만큼 비워, 글자를 키워도 겹치지 않게 한다. */
+  .listNew { position: absolute; top: 32px; right: 32px; }
+  .listPage > h1, .listPage > p { padding-right: calc(4em + 56px); }
+  /* 상세: 「발행본 목록」을 제목 위의 돌아가기 링크로 보인다. 마크업 순서(제목 → 링크)는 그대로다. */
+  .detailHead { flex-direction: column-reverse; align-items: flex-start; gap: 4px; }
+  .detailHead .backLink { min-height: 32px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--color-accent); font-weight: 600; }
+  .detailHead .backLink::before { content: "←"; margin-right: 6px; }
+  /* 화살표는 꾸밈이라 읽지 않게 한다. 이 문법을 모르는 브라우저는 윗줄을 쓴다. */
+  .detailHead .backLink::before { content: "←" / ""; }
+  .detailHead .backLink:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .infoNotice { background: var(--color-background); border-color: var(--color-line); border-radius: 7px; }
+  .plainNotice { margin: 10px 0 0; padding: 0; border: 0; background: none; color: var(--color-muted); }
+  .closedNote { margin-top: 10px; color: var(--color-ink); font-weight: 600; }
+  /* [링크 중지]는 보통 단추로, [발행본 삭제]만 위험 색으로 둔다. */
+  .dangerButton.stopButton { color: #34465e; border-color: #c9d2df; }
 }

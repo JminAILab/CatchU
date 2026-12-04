@@ -6,5 +6,6 @@
 - 발행 프리셋 U3: `publications-owner.test.mjs`에 상세의 프리셋 탭 줄·받은 사람 화면과 같은 표시·요약 출처로 다른 탭 열기를, `reader-tabs.test.mjs`에 탭 줄·묶기·출처 이동 상태·사본 프리셋 칸 검사를 더했다.
 - 새 Catch NC2: `github-link-name.test.mjs`에 본인 커밋 목록·표지 판정을, `publications-owner.test.mjs`·`../../../test/recipient.test.mjs`에 새 칸 모양 검사·받은 사람 칸 옮기기·저장소 줄·작성 시점·한계 목록·옛 사본·표지 자리(링크·강조 밖)·흉내 글을 더했다.
 - 긴 글 접기(#607): `node --test test/snapshot-fold.test.mjs`. 접는 기준과 12·13줄, 18·19줄 경계, 칸 제목·여백을 뺀 줄 수와 접힌 높이, 펼침 규칙, 접는 틀의 단추·`aria-expanded`·높이 제한, 사본에서 원문 전체가 그대로 그려지는지와 틀 밖에 둘 칸, 숨긴 탭의 패널에도 접는 틀과 원문이 있는지, 단추가 없어질 때 초점을 넘길 조건을 본다. 실제 줄 수 재기·폭 변경·탭을 열 때 다시 세기·출처 이동 차례·초점 이동은 DOM이 필요해 브라우저에서 확인한다.
+- PC 디자인 보완(#682): `publish.test.mjs`에 단계 표시(지난 단계의 체크 그림·`data-done`·「(마침)」, 지금 단계의 `aria-current`), 확인 표의 설명 칸 순서와 값 열 규칙, 완료 화면의 표 행 수(CSS의 `span`과 같은지)·상태 표지·단추 순서·`subgrid` 조건을 더했다. CSS 묶음은 시험에서 빈 객체라 배치 규칙은 CSS 글로만 본다. 실제 배치·글자 확대·키보드 초점·`subgrid` 대체 배치는 브라우저에서 확인한다.
 - 커버리지: `node --test --experimental-test-coverage --test-coverage-include="src/features/publications/**/*.{ts,tsx}" test/publish.test.mjs test/publications-owner.test.mjs`.
 

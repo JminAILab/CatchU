@@ -74,7 +74,7 @@ export function PublicationsListScreen({ api: client, deps }: { api: Publication
   useEffect(() => { void model.load(); return () => model.dispose(); }, [model]);
 
   return (
-    <main className={`${styles.page} ${design.page}`}>
+    <main className={`${styles.page} ${design.page} ${design.listPage}`}>
       <h1>발행본</h1>
       <p className={styles.lead}>발행한 고정 사본과 링크입니다. 중지·만료된 발행본도 여기서 볼 수 있습니다.</p>
       <PublicationsListView state={view.list.state} items={view.list.items} errorText={view.list.errorText}

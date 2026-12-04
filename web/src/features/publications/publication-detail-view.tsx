@@ -43,9 +43,9 @@ export function PublicationDetailView(props: PublicationDetailViewProps) {
   const hasCatch = detail.snapshot.items.some((item) => item.itemKind === "CATCH");
   return (
     <article data-testid="publication-detail" data-state={detail.state}>
-      <div className={`${styles.listHeading} ${design.listHeading}`}>
+      <div className={`${styles.listHeading} ${design.listHeading} ${design.detailHead}`}>
         <h1>{detail.snapshot.title}</h1>
-        <Link className={`${styles.secondaryButton} ${design.secondaryButton}`} href={routes.publications} data-testid="publication-detail-list-link">발행본 목록</Link>
+        <Link className={`${styles.secondaryButton} ${design.secondaryButton} ${design.backLink}`} href={routes.publications} data-testid="publication-detail-list-link">발행본 목록</Link>
       </div>
       <section className={`${styles.panel} ${design.panel}`} aria-labelledby="publication-link-title">
         <h2 id="publication-link-title">링크</h2>
@@ -62,9 +62,9 @@ export function PublicationDetailView(props: PublicationDetailViewProps) {
             <OpenLinkAnchor url={detail.url} state={detail.state} />
           </div>
         </div>
-        <p className={styles.notice} data-testid="publication-fixed-notice">{FIXED_COPY_NOTICE}</p>
-        {hasCatch && <p className={styles.notice} data-testid="publication-private-notice">{SOURCE_PRIVATE_NOTICE}</p>}
-        {detail.state !== "ACTIVE" && <p className={styles.small} data-testid="publication-detail-closed">
+        <p className={`${styles.notice} ${design.infoNotice}`} data-testid="publication-fixed-notice">{FIXED_COPY_NOTICE}</p>
+        {hasCatch && <p className={`${styles.notice} ${design.plainNotice}`} data-testid="publication-private-notice">{SOURCE_PRIVATE_NOTICE}</p>}
+        {detail.state !== "ACTIVE" && <p className={`${styles.small} ${design.closedNote}`} data-testid="publication-detail-closed">
           {detail.state === "STOPPED" ? "중지한 링크는 되살릴 수 없습니다." : "만료된 링크는 연장할 수 없습니다."} 다시 보내려면 새로 발행하세요.
         </p>}
         {typeof props.stopState === "object" && <p role="alert" className={`${styles.error} ${design.error}`} data-testid="publication-stop-error">{props.stopState.error}</p>}
@@ -73,7 +73,7 @@ export function PublicationDetailView(props: PublicationDetailViewProps) {
         {props.deleteState === "deleting" && <p role="status">발행본을 삭제하고 있습니다.</p>}
         <div className={`${styles.actions} ${design.actions}`}>
           {detail.state === "ACTIVE" && (
-            <button type="button" className={`${styles.dangerButton} ${design.dangerButton}`} data-testid="publication-stop-button" disabled={busy} onClick={props.onStop}>
+            <button type="button" className={`${styles.dangerButton} ${design.dangerButton} ${design.stopButton}`} data-testid="publication-stop-button" disabled={busy} onClick={props.onStop}>
               {props.stopState === "requesting" ? "중지 중…" : "링크 중지"}
             </button>
           )}

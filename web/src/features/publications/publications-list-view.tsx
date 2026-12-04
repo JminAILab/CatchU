@@ -27,7 +27,7 @@ export function PublicationsListView(props: PublicationsListViewProps) {
     <section className={`${styles.panel} ${design.panel}`} aria-labelledby="publications-list-title" data-testid="publications-list">
       <div className={`${styles.listHeading} ${design.listHeading}`}>
         <h2 id="publications-list-title">내 발행본</h2>
-        <Link className={`${styles.primaryButton} ${design.primaryButton}`} href={routes.publicationNew} data-testid="publications-new-link">새로 발행</Link>
+        <Link className={`${styles.primaryButton} ${design.primaryButton} ${design.listNew}`} href={routes.publicationNew} data-testid="publications-new-link">새로 발행</Link>
       </div>
       {props.state === "loading" ? <p role="status">발행본 목록을 불러오고 있습니다.</p>
         : props.state === "error" ? <div role="alert" className={`${styles.error} ${design.error}`}>
