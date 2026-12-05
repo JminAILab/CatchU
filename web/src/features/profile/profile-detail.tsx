@@ -17,8 +17,11 @@ import styles from "./profile.module.css";
  * [GitHub 연결 상태]는 GitHub 연동 화면(/profile/github, #253)으로 간다. 연결 상태는 그 화면이 조회한다.
  * [Claude 연결]은 연결 관리 화면(/profile/claude, 12월 intent U6 BR7.5)으로 간다.
  * 프로필 수정에서 저장하고 넘어왔으면 「프로필을 저장했습니다.」를 한 번 보이고 초점을 제목에 둔다(#680).
- * 안내 칸(`role="status"`)은 비어 있을 때도 그려 두고 글만 나중에 넣는다. 글이 든 채 새로 생긴 칸은 화면 낭독기가 읽지 않을 수 있다.
+ * 안내 칸(`role="status"`)은 비어 있을 때도 그려 두고, 초점을 옮긴 뒤 잠깐 있다가 글을 넣는다. 글이 든 채 새로 생긴 칸은 화면 낭독기가 읽지 않을 수 있다.
  */
+/** 초점을 제목으로 옮긴 뒤 저장 안내 글을 넣기까지 기다리는 시간. */
+const SAVED_NOTICE_DELAY_MS = 300;
+
 export function ProfileDetail() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failed, setFailed] = useState(false);
@@ -31,9 +34,11 @@ export function ProfileDetail() {
   const shown = profile !== null;
   useEffect(() => {
     if (!shown || !handed.current) return;
-    handed.current = false;
-    setSavedNotice(true);
+    // 초점을 먼저 옮기고 안내 글은 조금 뒤에 넣는다. 같은 순간에 하면 화면 낭독기가 막 생긴 빈 안내 칸을 알기 전에 글이 들어가고,
+    // 초점 이동 낭독이 안내를 끊어 「프로필을 저장했습니다.」가 들리지 않았다(NVDA 청취, PR #704).
     headingRef.current?.focus();
+    const timer = window.setTimeout(() => { handed.current = false; setSavedNotice(true); }, SAVED_NOTICE_DELAY_MS);
+    return () => window.clearTimeout(timer);
   }, [shown]);
   useEffect(() => {
     const abort = new AbortController();

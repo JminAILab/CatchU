@@ -28,5 +28,7 @@ test('연결: 수정 화면은 저장 성공 때만 표시를 남기고, 상세 
   assert.match(detail, /useEffect\(\(\) => \{ if \(profileSavedNotice\.take\(\)\) handed\.current = true; \}, \[\]\);/);
   assert.match(detail, /<p className=\{styles\.savedNotice\} role="status"[^>]*>\{savedNotice \? PROFILE_SAVED_TEXT : ""\}<\/p>/);
   assert.match(detail, /<h1 ref=\{headingRef\} tabIndex=\{-1\}/);
-  assert.match(detail, /setSavedNotice\(true\);\n\s+headingRef\.current\?\.focus\(\);/);
+  // 초점을 먼저 옮기고 안내 글은 그 뒤에 넣는다(같은 순간에 하면 NVDA가 안내를 읽지 않았다).
+  assert.match(detail, /headingRef\.current\?\.focus\(\);\n\s+const timer = window\.setTimeout\(\(\) => \{ handed\.current = false; setSavedNotice\(true\); \}, SAVED_NOTICE_DELAY_MS\);\n\s+return \(\) => window\.clearTimeout\(timer\);/);
+  assert.match(detail, /const SAVED_NOTICE_DELAY_MS = 300;/);
 });
