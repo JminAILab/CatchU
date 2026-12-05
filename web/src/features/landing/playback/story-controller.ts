@@ -207,8 +207,10 @@ function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: Motion
   const syncFeature = (key: StoryKey) => {
     const index = KEYS.indexOf(key);
     buttons.forEach((button, i) => {
-      if (i === index) button.setAttribute("aria-current", "step");
-      else button.removeAttribute("aria-current");
+      // 값이 그대로면 다시 쓰지 않는다. 같은 값을 다시 쓰면 화면 낭독기가 「현재 단계」를 한 번 더 읽을 수 있다(#680).
+      const current = button.getAttribute("aria-current") === "step";
+      if (i === index && !current) button.setAttribute("aria-current", "step");
+      else if (i !== index && current) button.removeAttribute("aria-current");
     });
     if (motionState.copyKey !== key) {
       motionState.copyKey = key;
