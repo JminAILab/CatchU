@@ -34,8 +34,8 @@ export function ProfileDetail() {
   const shown = profile !== null;
   useEffect(() => {
     if (!shown || !handed.current) return;
-    // 초점을 먼저 옮기고 안내 글은 조금 뒤에 넣는다. 같은 순간에 하면 화면 낭독기가 막 생긴 빈 안내 칸을 알기 전에 글이 들어가고,
-    // 초점 이동 낭독이 안내를 끊어 「프로필을 저장했습니다.」가 들리지 않았다(NVDA 청취, PR #704).
+    // 초점을 먼저 옮기고 안내 글은 조금 뒤에 넣는다. 같은 순간에 한 판본에서는 NVDA가 제목만 읽고 「프로필을 저장했습니다.」를 읽지 않았고,
+    // 이렇게 늦춘 판본에서는 제목 다음에 한 번 읽었다(PR #704 청취). 읽지 않은 정확한 원인은 확정하지 않았다.
     headingRef.current?.focus();
     const timer = window.setTimeout(() => { handed.current = false; setSavedNotice(true); }, SAVED_NOTICE_DELAY_MS);
     return () => window.clearTimeout(timer);
