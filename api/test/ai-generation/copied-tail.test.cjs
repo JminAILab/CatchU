@@ -12,9 +12,13 @@ const ORDER_LINE = '주문이 2만 건을 넘자 목록의 뒤쪽 페이지가 3
 const PR_LINE = 'PR 제목: "주문 목록 조회를 커서 방식으로 바꾼다"';
 const cite = (text, start = 0) => [blockCitation(0, start, start + 1, text)];
 
-/** 기본 요약처럼 되풀이 조각 빼기를 켜고 줄로 잇는다. [줄 글, 그 줄의 인용 수]. */
-const joined = (content, dropCopiedTails = true) =>
-  joinResponseLines(toProviderResponse(messageBody(content)), { dropCopiedTails }).map((line) => [line.text, line.citations.length]);
+/**
+ * 기본 요약처럼 되풀이 조각 빼기를 켜고 줄로 잇는다. [줄 글, 그 줄의 인용 수].
+ * nextLine은 인용한 줄의 다음 줄이고, 인용한 줄은 인용 글 한 줄로 둔다(게이트는 둘 다 인용 문서로 채운다).
+ */
+const joined = (content, dropCopiedTails = true, nextLine = null) =>
+  joinResponseLines(toProviderResponse(messageBody(content)), { dropCopiedTails, citedLinesOf: (citation) => ({ lines: [citation.citedText ?? ''], next: nextLine }) })
+    .map((line) => [line.text, line.citations.length]);
 
 test('완료 기준 1·2: 바꿔 쓴 문장 뒤에 따로 온 원문 조각은 글에서 빠지고, 인용은 그 줄에 남는다', () => {
   assert.deepEqual(joined([
@@ -109,6 +113,42 @@ test('한 조각이 줄을 넘으면 원문을 옮긴 줄만 고치고 다음 �
   ]), [[`- 작성자는 "${ORDER_LINE}"라고 적었다.`, 1], ['- 작성자는 꾸준히 협업했다', 0]]);
 });
 
+test('인용한 줄이 목록 기호로 시작하면 기호 뒤부터 옮긴 조각도 뺀다', () => {
+  for (const marker of ['- ', '• ', '(1) ', '① ', '1) ']) {
+    const listed = `${marker}주문 서버 장애 대응을 맡아 복구 시간을 줄였습니다.`;
+    assert.deepEqual(joined([fragment('- 작성자는 주문 서버 장애 대응을 맡아 복구 시간을 줄였다고 적었다. '), fragment('주문 서버 장애 대응을 맡아 복구 시간을 줄였습니다.', cite(listed))]),
+      [['- 작성자는 주문 서버 장애 대응을 맡아 복구 시간을 줄였다고 적었다.', 1]], marker);
+  }
+});
+
+// PDF에서 문장 가운데서 줄이 바뀐 원문(지어낸 글). 모델이 첫 줄만 인용하고 문장은 다음 줄까지 옮길 때가 있다.
+const WRAP_LINE = '이 구조로 바꾼 뒤 배송 조회 API 평균 응답 시간이 800ms에서 120ms로 줄었고,';
+const WRAP_NEXT = '같은 기간 오류율도 2.1%에서 0.3%로 낮아졌습니다. 이후 팀원과 장애 대응 문서를 정리했습니다.';
+const WRAP_HEAD = '- 작성자는 배송 조회 API 응답 시간이 800ms에서 120ms로, 오류율이 2.1%에서 0.3%로 낮아졌다고 적었다.';
+const WRAP_COPY = `${WRAP_LINE} 같은 기간 오류율도 2.1%에서 0.3%로 낮아졌습니다.`;
+
+test('인용한 줄이 문장 가운데서 끝나면 다음 줄의 첫 문장 끝까지 옮긴 조각도 빼고, 그 너머까지 옮겼거나 다음 줄이 다른 항목이면 그대로다', () => {
+  assert.deepEqual(joined([fragment(`${WRAP_HEAD} `), fragment(WRAP_COPY, cite(WRAP_LINE))], true, WRAP_NEXT), [[WRAP_HEAD, 1]]);
+  // 다음 줄의 첫 문장 가운데까지 옮겼어도 뺀다
+  const partial = `${WRAP_LINE} 같은 기간 오류율도 2.1%에서 0.3%로`;
+  assert.deepEqual(joined([fragment(`${WRAP_HEAD} `), fragment(partial, cite(WRAP_LINE))], true, WRAP_NEXT), [[WRAP_HEAD, 1]]);
+  // 다음 줄의 둘째 문장까지 옮겼다: 인용 상자에 보이지 않는 글이 더 사라지므로 그대로다
+  const beyond = `${WRAP_COPY} 이후 팀원과`;
+  assert.deepEqual(joined([fragment(`${WRAP_HEAD} `), fragment(beyond, cite(WRAP_LINE))], true, WRAP_NEXT), [[`${WRAP_HEAD} ${beyond}`, 1]]);
+  // 다음 줄을 모르면(줄이 없음, 빈 줄 뒤, 다른 쪽) 그대로다
+  assert.deepEqual(joined([fragment(`${WRAP_HEAD} `), fragment(WRAP_COPY, cite(WRAP_LINE))], true, null), [[`${WRAP_HEAD} ${WRAP_COPY}`, 1]]);
+  // 인용한 줄이 문장을 맺었다(「.」, 「…줄였습니다」처럼 어미로 끝남): 다음 줄은 다른 문장이다
+  for (const closed of ['이 구조로 바꾼 뒤 배송 조회 API 평균 응답 시간이 800ms에서 120ms로 줄었습니다.', '이 구조로 바꾼 뒤 배송 조회 API 평균 응답 시간을 800ms에서 120ms로 줄였습니다']) {
+    const copy = `${closed} 같은 기간 오류율도 2.1%에서 0.3%로 낮아졌습니다.`;
+    assert.deepEqual(joined([fragment(`${WRAP_HEAD} `), fragment(copy, cite(closed))], true, WRAP_NEXT), [[`${WRAP_HEAD} ${copy}`, 1]], closed);
+  }
+  // 다음 줄이 목록 기호·항목 번호로 시작한다
+  for (const listed of ['- 같은 기간 오류율도 2.1%에서 0.3%로 낮아졌습니다.', '2) 같은 기간 오류율도 2.1%에서 0.3%로 낮아졌습니다.']) {
+    const copy = `${WRAP_LINE} ${listed}`;
+    assert.deepEqual(joined([fragment(`${WRAP_HEAD} `), fragment(copy, cite(WRAP_LINE))], true, listed), [[`${WRAP_HEAD} ${copy}`, 1]], listed);
+  }
+});
+
 function gateWith(responses) {
   const recorder = recordingFetch(responses);
   return createCheckedAiGenerationGate({ apiKey: FAKE_KEY, fetch: recorder.fetch });
@@ -123,4 +163,37 @@ test('게이트: 기본 요약만 원문 조각을 빼고 인용 상자의 원�
     [['CITED', `작성자는 "${ORDER_LINE}"라고 적었다.`, [ORDER_LINE]]]);
   const qna = await gateWith([jsonResponse(messageBody(content))]).generate(request({ feature: 'QNA', sources, userText: '어떤 문제가 있었나요?' }));
   assert.deepEqual(qna.items.map((item) => item.text), [`작성자는 "${ORDER_LINE}"라고 적었다. ${ORDER_LINE}`]);
+});
+
+test('게이트: 다음 줄은 인용 문서에서 원문에 빈 줄 없이 이어진 줄만 보고, 인용 상자는 인용한 줄만 보인다', async (t) => {
+  captureLogs(t);
+  const content = [fragment(`${WRAP_HEAD} `), fragment(WRAP_COPY, cite(WRAP_LINE))];
+  const summary = (text) => gateWith([jsonResponse(messageBody(content))])
+    .generate(request({ feature: 'BASE_SUMMARY', sources: [source({ sourceId: 'pdf-3', sourceKind: 'AUTHOR_MATERIAL', text })] }));
+  const joinedLines = await summary(`${WRAP_LINE}\r\n${WRAP_NEXT}`);
+  assert.deepEqual(joinedLines.items.map((item) => [item.text, item.citations.map((citation) => citation.quote)]),
+    [[WRAP_HEAD.slice(2), [WRAP_LINE]]]);
+  const blankBetween = await summary(`${WRAP_LINE}\n\n${WRAP_NEXT}`);
+  assert.deepEqual(blankBetween.items.map((item) => item.text), [`${WRAP_HEAD.slice(2)} ${WRAP_COPY}`]);
+});
+
+test('게이트: 여러 줄을 인용했으면 마침표 없이 끝난 줄 다음 줄의 첫머리부터 옮긴 조각도 빼고, 다음 줄 첫 문장 끝 뒤의 닫는 괄호까지 본다', async (t) => {
+  captureLogs(t);
+  const summary = (text, content) => gateWith([jsonResponse(messageBody(content))])
+    .generate(request({ feature: 'BASE_SUMMARY', sources: [source({ sourceId: 'pdf-1', sourceKind: 'AUTHOR_MATERIAL', text })] }));
+  // 이력서 줄처럼 마침표 없이 끝난 첫 줄 뒤, 둘째 줄의 처음부터 옮겼다
+  const resume = ['2021~2023 결제 서비스 백엔드 개발', '주문 API 설계와 결제 연동을 맡아 결제 실패율을 낮췄습니다.'];
+  const head = '- 작성자는 주문 API 설계와 결제 연동을 맡아 결제 실패율을 낮췄다고 적었다.';
+  const second = await summary(resume.join('\n'), [fragment(`${head} `), fragment(resume[1], [blockCitation(0, 0, 2, resume.join(''))])]);
+  assert.deepEqual(second.items.map((item) => [item.text, item.citations.map((citation) => citation.quote)]), [[head.slice(2), [resume.join('\n')]]]);
+  // 둘째 줄의 가운데부터 옮겼으면 그대로다
+  const middle = '결제 연동을 맡아 결제 실패율을 낮췄습니다.';
+  const kept = await summary(resume.join('\n'), [fragment(`${head} `), fragment(middle, [blockCitation(0, 0, 2, resume.join(''))])]);
+  assert.deepEqual(kept.items.map((item) => item.text), [`${head.slice(2)} ${middle}`]);
+  // 다음 줄의 첫 문장이 괄호 안에서 끝났다: 닫는 괄호까지가 첫 문장이다
+  const pdf = ['결제 서버를 나눈 뒤 주문 API 평균 응답 시간을 800ms에서 120ms로', '단축 완료.) 오류율도 2.1%에서 0.3%로 낮아졌습니다.'];
+  const copied = `${pdf[0]} 단축 완료.)`;
+  const pdfHead = '- 작성자는 결제 서버를 나눠 주문 API 평균 응답 시간을 120ms로 단축했다고 적었다.';
+  const closed = await summary(pdf.join('\n'), [fragment(`${pdfHead} `), fragment(copied, [blockCitation(0, 0, 1, pdf[0])])]);
+  assert.deepEqual(closed.items.map((item) => item.text), [pdfHead.slice(2)]);
 });
