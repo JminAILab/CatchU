@@ -2,7 +2,6 @@
 // 하루 횟수를 세지 않고 작업 출처를 보지 않으며 base_summary 행만 보고 생성 여부를 정한다(BR5.3). 시도는 1회다.
 // 생성 실패(사본 읽기·근거 모양·게이트 예외)는 조건부 FAILED로 쓰고 정상 반환하며, DB 오류는 로그 뒤 다시 던진다(AiRun이 실패로 기록).
 // AI 호출 중에는 트랜잭션을 열어 두지 않는다(logical-components 「공유 자원」).
-// 게이트를 지난 항목 글에서 되풀이된 원문만 뺀 뒤 저장한다(#698, summary-repeats.ts).
 import { DataSource, type EntityManager } from 'typeorm';
 import type { AiGenerationGate, GatedOutput } from '../ai-generation/ai-generation.types';
 import type { AiRunHandler } from '../ai-run/ai-run';
@@ -15,7 +14,6 @@ import { BASE_SUMMARY_INSTRUCTION } from './rag-answer-config';
 import {
   type BaseSummaryHandled, type BaseSummaryOutcome, createRagAnswerLogger, elapsedMs, type RagAnswerLogger, writeRagAnswerLog,
 } from './rag-answer-log';
-import { dropCopiedSourceText } from './summary-repeats';
 import { buildSummarySources } from './summary-sources';
 
 export interface BaseSummaryHandlerDeps {
@@ -124,11 +122,9 @@ export function createBaseSummaryHandler(deps: BaseSummaryHandlerDeps): AiRunHan
     try {
       const sources = await step(() => buildSummarySources(snapshot));
       if (sources.length === 0) return failed(progress, new NoSummarySources()); // 근거 0개 = 0개 처리(BR5.1)
-      const generated = await step(() => gate.generate({
+      output = await step(() => gate.generate({
         feature: 'BASE_SUMMARY', instruction: BASE_SUMMARY_INSTRUCTION, sources, userText: null, publicationText: null, model: 'HAIKU',
       }));
-      // 바꿔 쓴 문장 뒤에 그대로 다시 붙은 원문은 항목 글에서 뺀다(#698). 인용과 항목 수는 그대로다.
-      output = { ...generated, items: generated.items.map((item) => dropCopiedSourceText(item, sources)) };
     } catch (error) {
       if (error instanceof GenerationStepFailed) return failed(progress, error.original);
       throw error;

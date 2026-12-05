@@ -61,7 +61,7 @@ export class CheckedAiGenerationGate implements AiGenerationGate {
       if (plan.kind === 'SKIP') return this.finish(log, startedAt, { items: [], droppedCount: 0 });
       const response = await this.callOnce(plan, request.model);
       Object.assign(log, responseFields(response));
-      // 기본 요약만 줄 끝에서 원문을 한 번 더 옮긴 조각의 글을 뺀다(#698 후속). 질의응답 스트림·JD는 그대로다.
+      // 기본 요약만 줄 끝에서 원문을 한 번 더 옮긴 조각의 글을 뺀다(#698). 질의응답 스트림·JD는 그대로다.
       const collected = collectResponseItems(response, request, plan.documents, isJd ? JD_HEADINGS : undefined,
         { dropCopiedTails: request.feature === 'BASE_SUMMARY' });
       recordCollected(log, collected);

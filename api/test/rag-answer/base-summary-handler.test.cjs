@@ -74,21 +74,6 @@ test('행 없음·시한 전: PENDING(마감 = 발행 + 10분)을 만들고 사�
   assert.ok(!JSON.stringify(logger.entries).includes('요약 하나'), '로그에 항목 글이 없다');
 });
 
-test('#698 바꿔 쓴 문장 뒤에 인용한 자료 원문을 그대로 다시 붙인 항목은 바꿔 쓴 문장만 저장하고, 인용과 다른 항목은 그대로 둔다', async () => {
-  const value = await publication();
-  // 합성 발행본의 텍스트 자료 본문은 '합성 자료 본문이다.'이고 근거 ID는 `{publishedItemId}/body`다(summary-sources.ts).
-  // 인용 상자에도 그 본문이 보인다.
-  const repeated = citedItem('작성자는 합성 자료의 본문이라고 적었다 합성 자료 본문이다.', `${value.items[1].publishedItemId}/body`);
-  repeated.citations[0].quote = '합성 자료 본문이다.';
-  const interpretation = { kind: 'AI_INTERPRETATION', text: '작성자는 합성 자료의 본문이라고 적었다 합성 자료 본문이다.', jdRole: null, citations: [] };
-  gate.output = { items: [repeated, citedItem('요약 둘'), interpretation], droppedCount: 0 };
-  await run(value.publicationId);
-  const saved = await row(value.publicationId);
-  assert.equal(saved.status, 'DONE');
-  assert.deepEqual(saved.items, [{ ...repeated, text: '작성자는 합성 자료의 본문이라고 적었다' }, gate.output.items[1], interpretation]);
-  assert.equal(handled()[0].itemCount, 3, '항목 수는 그대로다');
-});
-
 test('남은 항목이 0개면 FAILED로 쓴다(BR5.4). 행이 PENDING이고 마감 전이면 생성만 한다', async () => {
   const value = await publication();
   await setRow(value.publicationId, 'PENDING', new Date('2026-11-02T03:20:00.000Z'));

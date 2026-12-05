@@ -60,7 +60,7 @@ export function assertUsableStop(response: ProviderResponse): void {
   if (response.stopReason === 'OTHER') throw new AiProviderError('UNEXPECTED_STOP', { requestId: response.requestId });
 }
 
-/** 줄로 잇기의 선택. dropCopiedTails(BASE_SUMMARY만): 줄 끝에서 원문을 한 번 더 옮긴 조각의 글을 뺀다(copied-tail.ts, #698 후속). */
+/** 줄로 잇기의 선택. dropCopiedTails(BASE_SUMMARY만): 줄 끝에서 원문을 한 번 더 옮긴 조각의 글을 뺀다(copied-tail.ts, #698). */
 export interface JoinOptions {
   dropCopiedTails?: boolean;
 }

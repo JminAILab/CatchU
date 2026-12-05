@@ -1,4 +1,4 @@
-// 기본 요약의 되풀이 조각 빼기(#698 후속, src/ai-generation/copied-tail.ts). 기대 결과는 #698 완료 기준 1~7에서 가져왔다.
+// 기본 요약의 되풀이 조각 빼기(#698, src/ai-generation/copied-tail.ts). 기대 결과는 #698 완료 기준 1~7에서 가져왔다.
 // 응답 모양은 2026-12-04에 합성 발행본으로 받아 둔 응답(바꿔 쓴 문장 뒤에 인용이 붙은 원문 조각이 따로 온 꼴)을 본떴다.
 // 글은 모두 지어낸 글이다. 실제 Claude를 부르지 않는다.
 const assert = require('node:assert/strict');
