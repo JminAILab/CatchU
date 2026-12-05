@@ -1,7 +1,7 @@
 import type { MotionPreference } from "./motion";
 import { createScenePlayer, renderScene, sceneOffset, type ScenePosition } from "./scene-renderer";
 import { clamp01, createFrame, need, setStyle, setText, type Scope } from "./scope";
-import { mapStep } from "./story-controller";
+import { mapStep, reducedPick } from "./story-controller";
 import { planFit, readViewport, type FitPlan, type ViewportMetrics } from "./viewport-fit";
 
 /**
@@ -353,7 +353,8 @@ export function mountRecipient(page: HTMLElement, scope: Scope, motion: MotionPr
       if (document.hidden || !bounds.length) return;
       const index = desired();
       if (reduced()) {
-        if (window.scrollY >= bounds[0] && index !== active) select(index);
+        const next = reducedPick(window.scrollY, bounds[0], active, index);
+        if (next !== null) select(next);
         pending = -1;
         return;
       }

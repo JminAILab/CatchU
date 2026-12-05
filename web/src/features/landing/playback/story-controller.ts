@@ -91,6 +91,17 @@ export function mountStory(page: HTMLElement, scope: Scope, motion: MotionPrefer
   }
 }
 
+/**
+ * 동작 줄이기에서 지금 골라야 할 단계. 바꿀 것이 없으면 null이다(기능·면접관 구간이 함께 쓴다).
+ * - 구간이 고정되는 지점(`start`)에 닿기 전에는 처음 단계를 고르지 않는다.
+ * - 한 번 고른 뒤에는 구간 위로 올라가도 스크롤 위치의 단계(위에서는 첫 단계)로 되돌린다.
+ *   되돌리지 않으면 다시 내려올 때 고정되기 전까지 마지막 단계가 보인다(#680).
+ */
+export function reducedPick(scrollY: number, start: number, active: number, index: number): number | null {
+  if (index === active) return null;
+  return scrollY >= start || active >= 0 ? index : null;
+}
+
 function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: MotionPreference) {
   if (!("requestAnimationFrame" in window) || !("ResizeObserver" in window)) throw new Error("story scroll prerequisites missing");
   const steps: Step[] = STEP_DEFS.map(([key, label, segments, result]) => ({ key, label, segments, result, duration: segments.reduce((sum, segment) => sum + segment[3], 0), elapsed: 0, done: false }));
@@ -173,7 +184,8 @@ function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: Motion
     if (document.hidden) return;
     const index = desired();
     if (reduced()) {
-      if (window.scrollY >= bounds[0] && index !== active) select(index);
+      const next = reducedPick(window.scrollY, bounds[0], active, index);
+      if (next !== null) select(next);
       pending = -1;
       return;
     }
