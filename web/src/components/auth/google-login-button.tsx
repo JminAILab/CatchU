@@ -32,7 +32,7 @@ export function GoogleLoginButton({ startGoogleLogin }: {
         onClick={() => { void control.press(new URLSearchParams(window.location.search).get("next")); }}
       >
         <GoogleMark />
-        {view.busy ? authScreenMessages.googleStarting : "Google로 로그인"}
+        {view.busy ? authScreenMessages.googleStarting : "Google 계정으로 계속하기"}
       </button>
       {view.notice && <p className={styles.error} role="alert">{view.notice}</p>}
     </>

@@ -60,20 +60,6 @@
   font-weight: 700;
 }
 
-.startButton {
-  padding: 8px 16px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font-size: max(15px, var(--font-min));
-  text-decoration: none;
-}
-
-.startButton:hover {
-  border-color: var(--color-accent);
-}
-
 .profileWrap {
   position: relative;
 }
