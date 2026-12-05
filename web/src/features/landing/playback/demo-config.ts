@@ -1,6 +1,7 @@
 /**
  * 합성 시연의 시간표. 장면별 길이(ms), 장면 아래 자막, 포인터 동작(이동 시작·도착·클릭·끝 시각)을 담는다.
- * 값은 확정 디자인(60번 검토본)의 것이다. 시각은 각 장면 안에서 잰다. 화면 속 요소의 표시 시각(data-from 등)은 demos/의 마크업에 있다.
+ * 값은 확정 디자인(60번 검토본)의 것이다. 저장소 장면의 자막과 포인터 대상은 #687에서 앱의 저장소 관리 흐름(행의 [분석 요청] → 동의 모달)에 맞췄고 시각은 그대로 두었다.
+ * 시각은 각 장면 안에서 잰다. 화면 속 요소의 표시 시각(data-from 등)은 demos/의 마크업에 있다.
  */
 export type DemoKey = "hero" | "records" | "evidence" | "verification" | "publication" | "recipient";
 
@@ -29,8 +30,8 @@ export const demoConfig: Record<DemoKey, DemoConfig> = {
     durations: [6000, 8000, 8500, 6000, 7000, 9600, 6500],
     captions: [
       "GitHub에 남긴 작업 기록에서 시작합니다.",
-      "저장소 선택 → 분석하기 · 실제로는 동의 뒤에 분석합니다",
-      "분석 완료 → 만들어진 캐치카드 보기",
+      "등록된 저장소 → 분석 요청 → 분석 안내를 읽고 동의하고 분석 요청",
+      "분석이 끝나면 같은 행에서 캐치카드 보기",
       "상세 보기로 같은 작업의 내용·근거 확인 · 아직 미공개",
       "한 일의 요약과 연결된 근거 확인 · 원본은 GitHub 새 탭에서 엽니다",
       "캐치카드 내용이 맞는지 보기 → 공개 켜기 · 언제든 다시 숨기기",
@@ -39,8 +40,8 @@ export const demoConfig: Record<DemoKey, DemoConfig> = {
     actions: [
       [],
       [
-        { target: "repository", start: 1200, arrive: 1900, click: 2400, end: 2850, kind: "click" },
-        { target: "analyze-repository", start: 5000, arrive: 5700, click: 6400, end: 6850, kind: "click" },
+        { target: "request", start: 1200, arrive: 1900, click: 2400, end: 2850, kind: "click" },
+        { target: "consent-request", start: 5000, arrive: 5700, click: 6400, end: 6850, kind: "click" },
       ],
       [
         { target: "show-catches", start: 5700, arrive: 6400, click: 7100, end: 7550, kind: "click" },
@@ -61,13 +62,13 @@ export const demoConfig: Record<DemoKey, DemoConfig> = {
   records: {
     durations: [17500, 9500, 5000],
     captions: [
-      "저장소 선택 확인 → 분석 안내 읽기 → 동의하고 분석 요청",
-      "분석 중 → 상태 새로고침 → 이 저장소 캐치카드 보기",
+      "등록된 저장소 → 분석 요청 → 분석 안내 읽기 → 동의하고 분석 요청",
+      "분석 중 → 상태 새로고침 → 같은 행의 캐치카드 보기",
       "분석된 캐치카드 목록 미리보기 · 상세 확인은 다음 기능에서",
     ],
     actions: [
       [
-        { target: "repository", start: 900, arrive: 1550, click: 2000, end: 2450, kind: "click" },
+        { target: "request", start: 900, arrive: 1550, click: 2000, end: 2450, kind: "click" },
         { target: "consent-request", start: 11000, arrive: 11650, click: 12200, end: 12650, kind: "click" },
       ],
       [

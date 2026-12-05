@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { repositoryManagementText } from './repository-management-text.mjs';
 import { createAccessTokenStore } from '../src/lib/access-token.ts';
 import { createApiClient } from '../src/lib/api-client.ts';
 import {
@@ -213,6 +214,19 @@ test('상태 표시: 세 상태의 이름이 서로 다르고, 연결됨만 내 
   assert.deepEqual(connected.action, { kind: 'link', label: '내 자산에서 저장소 관리', href: '/assets' });
   assert.equal(connected.account, 'octo');
   for (const view of [disconnected, reauth, connected]) assert.doesNotMatch(JSON.stringify(view), /해제|연결 전/);
+});
+
+// #687: 연동 화면의 저장소 안내는 #665 뒤의 저장소 관리 흐름을 말한다. GitHub를 「연결」한다는 말은 이 화면 글자 그대로다.
+// 기대: 연결됨 설명은 저장소 관리에서 등록하고 「등록된 저장소」의 [분석 요청]으로 요청한다고 말하고,
+//   재연결 필요 설명의 저장소 부분은 저장소 관리의 같은 안내와 같다. 저장소 관리의 이름과 글자는 그 화면 코드에서 읽어 맞춰 본다.
+// 실패 조건: 「저장소를 연결」·「저장소 연결」이 남음, 저장소 관리의 이름·글자가 바뀌었는데 연동 화면 글자가 그대로임.
+test('상태 표시: 저장소 안내는 저장소를 연결한다고 하지 않고, 저장소 관리에서 등록한 뒤 「등록된 저장소」의 [분석 요청]으로 요청한다고 말한다(#687)', () => {
+  const { area, registeredTab, requestButton, reauthClause } = repositoryManagementText;
+  const reauth = connectionStatusView(REAUTH, { retried: false, ...ON });
+  const connected = connectionStatusView(CONNECTED, { retried: false, ...ON });
+  assert.equal(connected.description, `저장소는 내 자산의 ${area}에서 등록하고, 분석은 「${registeredTab}」의 [${requestButton}]으로 요청합니다.`);
+  assert.equal(reauth.description, `GitHub 연결을 다시 확인해 주세요. 다시 연결해야 ${reauthClause}`);
+  for (const view of [reauth, connected]) assert.doesNotMatch(view.description, /저장소를 연결|저장소 연결|저장소 선택/);
 });
 
 test('상태 표시: 취소·실패 안내 뒤 미연결이면 버튼은 [다시 연결]이다', () => {

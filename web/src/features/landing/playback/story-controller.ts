@@ -25,10 +25,10 @@ type Segment = readonly [scene: number, from: number, to: number, duration: numb
 type Step = { key: StoryKey; label: string; segments: readonly Segment[]; result: string; duration: number; elapsed: number; done: boolean };
 
 const STEP_DEFS: ReadonlyArray<readonly [StoryKey, string, readonly Segment[], string]> = [
-  ["records", "저장소 목록·선택", [[0, 0, 2600, 2600], [0, 5000, 5000, 200]], "선택한 저장소와 분석 안내를 읽습니다. 선택만으로 분석을 요청하지 않습니다."],
-  ["records", "분석 안내·요청", [[0, 10500, 14000, 3000]], "동의하고 분석 요청 → 요청 접수. 분석 완료와 구분합니다."],
-  ["records", "분석 중·완료", [[1, 1500, 5000, 3500]], "상태 새로고침 후 분석 완료 결과를 확인합니다. 실제 분석 시간을 나타내지 않습니다."],
-  ["records", "Catch 목록", [[1, 7200, 9300, 2100], [2, 0, 0, 250]], "이 저장소 캐치카드 보기 → sample-project의 캐치카드 목록."],
+  ["records", "등록된 저장소·분석 요청", [[0, 0, 2600, 2600], [0, 5000, 5000, 200]], "등록된 저장소 행의 분석 요청 → 동의 모달이 열립니다. 여는 것만으로 분석을 요청하지 않습니다."],
+  ["records", "분석 안내·요청", [[0, 10500, 14000, 3000]], "분석 안내를 읽고 동의하고 분석 요청 → 요청 접수. 분석 완료와 구분합니다."],
+  ["records", "분석 중·완료", [[1, 1500, 5000, 3500]], "같은 행에서 상태 새로고침 후 분석 결과를 확인합니다. 실제 분석 시간을 나타내지 않습니다."],
+  ["records", "캐치카드 목록", [[1, 7200, 9300, 2100], [2, 0, 0, 250]], "같은 행의 캐치카드 보기 → sample-project의 캐치카드 목록."],
   ["evidence", "Catch 설명 읽기", [[0, 0, 0, 0]], "캐치카드 내용과 해당 근거 항목을 읽습니다."],
   ["evidence", "근거 열기·원본 확인", [[0, 2500, 4600, 2100], [1, 0, 0, 200]], "원본 근거 열기 → GitHub 새 탭. 시연 안의 탭 전환이며 실제 새 탭은 열지 않습니다."],
   ["evidence", "코드 패널 확대", [[1, 1800, 3100, 1300]], "GitHub 새 탭에서 변경 부분을 확인합니다. CatchU 안의 코드 화면이 아닙니다."],
@@ -385,15 +385,13 @@ function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: Motion
       player.root.style.removeProperty("--stage-height38");
       player.caption.style.minHeight = "0";
     }
-    for (const name of ["--stage-height37", "--caption-height37", "--notice-fit37", "--public-fit37", "--publication-fit37"]) story.style.removeProperty(name);
+    for (const name of ["--stage-height37", "--caption-height37", "--public-fit37", "--publication-fit37"]) story.style.removeProperty(name);
     const base = getComputedStyle(story);
     const read = (name: string, fallback: number) => parseFloat(base.getPropertyValue(name)) || fallback;
     const baseline = read("--feature-stage-height", 616);
-    const baseNotice = read("--notice-height", 152);
     const basePublic = read("--public-height", 184);
     const basePublication = read("--publication-height", 454);
     const inset = read("--feature-inset", 14);
-    let notice = 0;
     let publicBlock = 0;
     let publication = 0;
     let maximum = 0;
@@ -413,8 +411,6 @@ function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: Motion
           for (const time of sampleTimes(player, scene)) {
             probe(player, scene, time);
             const frame = player.frames[scene];
-            const noticeBox = frame.querySelector<HTMLElement>(".notice-reserve21");
-            if (noticeBox) notice = Math.max(notice, naturalHeight(noticeBox));
             const publicBox = frame.querySelector<HTMLElement>(".public-block");
             if (publicBox) publicBlock = Math.max(publicBlock, naturalHeight(publicBox));
             const edit = frame.querySelector<HTMLElement>(".publication-edit22");
@@ -433,7 +429,6 @@ function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: Motion
         }
       }
       const reserve = (value: number, baseValue: number) => `${Math.ceil(compact ? value : Math.max(value, baseValue))}px`;
-      story.style.setProperty("--notice-fit37", reserve(notice, baseNotice));
       story.style.setProperty("--public-fit37", reserve(publicBlock, basePublic));
       story.style.setProperty("--publication-fit37", reserve(publication, basePublication));
       for (const player of players) {
