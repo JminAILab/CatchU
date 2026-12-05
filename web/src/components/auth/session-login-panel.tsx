@@ -40,7 +40,7 @@ function SessionLoginContents() {
   const query = useSearchParams().toString();
   const recipientReturn = useSyncExternalStore(subscribeRecipientReturn, recipientLoginEntryPath, () => null);
   // 진입 표시는 토큰이 없는 값이다. 일반 /login·회원 next·소개 화면의 진입은 남은 복귀 값을 지운다.
-  // 같은 /login에서 쿼리만 바뀌는 이동에도 적용한다(비로그인 상단 바의 Google로 시작하기 등).
+  // 같은 /login에서 쿼리만 바뀌는 이동에도 적용한다(주소를 직접 고쳐 여는 경우 등).
   useEffect(() => { prepareRecipientLoginEntry(new URLSearchParams(query)); }, [query]);
   useEnsureRestored();
   const router = useRouter();
@@ -88,7 +88,7 @@ function SessionLoginContents() {
         <h1 className={styles.title}>CatchU 시작하기</h1>
         {recipientReturn ? <div className={styles.recipientLead}>
           <p>로그인하면 보던 받은 링크로 돌아가, 내 채용공고(JD)로 이 자료를 요약해 볼 수 있습니다.</p>
-          <p>처음이면 Google로 로그인할 때 가입되고, 표시 이름만 입력하면 됩니다. GitHub 연결은 필요 없습니다.</p>
+          <p>처음이면 Google 계정으로 로그인을 마칠 때 가입되고, 표시 이름만 입력하면 됩니다. GitHub 연결은 필요 없습니다.</p>
           <p>지원자는 내 JD와 요약 결과를 볼 수 없습니다.</p>
           <p><a href={recipientReturn}>로그인하지 않고 받은 링크로 돌아가기</a></p>
         </div> : <p className={styles.lead}>로그인하면 내 GitHub 기록으로 캐치카드를 만들 수 있습니다.</p>}

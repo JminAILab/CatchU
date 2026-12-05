@@ -125,6 +125,7 @@
   background: #fff;
   color: #1f1f1f;
   font-size: max(15px, var(--font-min));
+  font-weight: 600;
   cursor: pointer;
 }
 
