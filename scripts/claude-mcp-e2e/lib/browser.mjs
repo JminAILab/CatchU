@@ -10,7 +10,9 @@ export async function signUp(page, webOrigin, { identity, displayName }) {
   await expect(page.getByRole('heading', { level: 1, name: '최초 프로필 입력' })).toBeVisible();
   await page.getByLabel('표시 이름').fill(displayName);
   await page.getByRole('button', { name: '저장하고 시작하기' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'GitHub 기록을 나의 경험으로 정리해 보세요.' })).toBeVisible();
+  // 홈의 제목은 화면 폭과 연결 상태에 따라 다르다(PC 홈 #701). 문구 대신 주소와 제목이 그려졌는지만 본다.
+  await page.waitForURL(`${webOrigin}/home`);
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
 }
 
 /**
@@ -45,9 +47,9 @@ export async function decideOnAuthorizeScreen(page, { authorizationUrl, callback
 export async function disconnectAll(page, webOrigin) {
   await page.goto(`${webOrigin}/profile/claude`);
   await expect(page.getByRole('heading', { level: 1, name: 'Claude 연결', exact: true })).toBeVisible();
-  await expect(page.getByText('연결되어 있습니다', { exact: true })).toBeVisible();
+  await expect(page.getByRole('paragraph').filter({ hasText: /^연결되어 있습니다$/ })).toBeVisible();
   await page.getByRole('button', { name: '전체 연결 해제' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: '해제하기', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: '연결을 모두 해제했습니다' })).toBeVisible();
-  await expect(page.getByText('연결되어 있지 않습니다', { exact: true })).toBeVisible();
+  await expect(page.getByRole('paragraph').filter({ hasText: /^연결되어 있지 않습니다$/ })).toBeVisible();
 }

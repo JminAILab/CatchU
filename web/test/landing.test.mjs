@@ -27,7 +27,7 @@ const { LandingPage } = await load("features/landing/landing-page.tsx");
 const { DemoClock } = await load("features/landing/playback/demo-clock.ts");
 const { demoConfig, HERO_REPEATS } = await load("features/landing/playback/demo-config.ts");
 const { flattenActions, samplePointer } = await load("features/landing/playback/pointer-path.ts");
-const { mapStep, mobileBands } = await load("features/landing/playback/story-controller.ts");
+const { mapStep, mobileBands, reducedPick } = await load("features/landing/playback/story-controller.ts");
 const { recipientBands, readableRect } = await load("features/landing/playback/recipient-controller.ts");
 const { planFit, viewportGutter } = await load("features/landing/playback/viewport-fit.ts");
 const { endingHolds } = await load("features/landing/playback/ending-pin.ts");
@@ -325,4 +325,25 @@ test("가림 대기: 대상이 보이는 범위 안에 있어야 읽힌 것으�
   assert.equal(readableRect(rect(60, 560), clip), true, "범위보다 큰 대상은 범위의 60% 이상을 채우면 된다");
   assert.equal(readableRect(rect(380, 900), clip), false);
   assert.equal(readableRect({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }, clip), false, "그려지지 않은 대상");
+});
+
+test("동작 줄이기: 구간 위로 올라가면 첫 단계로 되돌리고, 처음 들어올 때는 고정 지점에서 고른다 (#680)", () => {
+  const start = 2000;
+  // 처음: 고정 지점에 닿기 전에는 고르지 않고, 닿으면 그 위치의 단계를 고른다.
+  assert.equal(reducedPick(1500, start, -1, 0), null);
+  assert.equal(reducedPick(2000, start, -1, 0), 0);
+  assert.equal(reducedPick(5200, start, -1, 4), 4);
+  // 구간 안: 단계가 같으면 그대로, 다르면 바꾼다.
+  assert.equal(reducedPick(5200, start, 4, 4), null);
+  assert.equal(reducedPick(5200, start, 12, 4), 4);
+  // 끝까지 본 뒤 구간 위로 올라가면 첫 단계로 되돌린다(되돌리지 않으면 다시 내려올 때 마지막 단계가 먼저 보인다).
+  assert.equal(reducedPick(0, start, 12, 0), 0);
+  assert.equal(reducedPick(1999, start, 5, 0), 0);
+  assert.equal(reducedPick(0, start, 0, 0), null);
+  // 두 구간이 같은 판정을 쓴다.
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  for (const path of ["../src/features/landing/playback/story-controller.ts", "../src/features/landing/playback/recipient-controller.ts"]) {
+    assert.match(read(path), /const next = reducedPick\(window\.scrollY, bounds\[0\], active, index\);/, path);
+    assert.doesNotMatch(read(path), /window\.scrollY >= bounds\[0\] && index !== active/, path);
+  }
 });
