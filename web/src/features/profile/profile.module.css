@@ -254,3 +254,13 @@
   .fieldLabel, .skillLabel { font-weight: 400; color: var(--color-muted); }
   .fieldName { font-weight: 700; color: var(--color-ink); }
 }
+
+/* 수정 화면에서 저장하고 넘어왔을 때의 안내(#680). 비어 있을 때도 그려 두되 자리를 차지하지 않는다. */
+.savedNotice {
+  margin: 0 0 16px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--color-background);
+  font-size: max(14px, var(--font-min));
+}
+.savedNotice:empty { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { accessTokenStore } from "@/lib/access-token";
@@ -7,6 +7,7 @@ import { routes } from "@/lib/routes";
 import { LoadingState, LookupFailedState } from "@/components/status/status";
 import { WithdrawalSection } from "@/features/withdrawal/withdrawal-section";
 import { readProfile, type Profile } from "./profile-api";
+import { PROFILE_SAVED_TEXT, profileSavedNotice } from "./saved-notice";
 import authStyles from "@/components/auth/auth.module.css";
 import styles from "./profile.module.css";
 
@@ -15,11 +16,25 @@ import styles from "./profile.module.css";
  * 조회 실패는 빈 프로필이나 이름 미저장으로 바꾸지 않고 다시 불러오기로 처리한다.
  * [GitHub 연결 상태]는 GitHub 연동 화면(/profile/github, #253)으로 간다. 연결 상태는 그 화면이 조회한다.
  * [Claude 연결]은 연결 관리 화면(/profile/claude, 12월 intent U6 BR7.5)으로 간다.
+ * 프로필 수정에서 저장하고 넘어왔으면 「프로필을 저장했습니다.」를 한 번 보이고 초점을 제목에 둔다(#680).
+ * 안내 칸(`role="status"`)은 비어 있을 때도 그려 두고 글만 나중에 넣는다. 글이 든 채 새로 생긴 칸은 화면 낭독기가 읽지 않을 수 있다.
  */
 export function ProfileDetail() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [savedNotice, setSavedNotice] = useState(false);
+  /** 수정 화면이 남긴 저장 표시. 화면을 열 때 한 번 꺼내 쥐고, 프로필이 보인 뒤에 안내로 바꾼다. */
+  const handed = useRef(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (profileSavedNotice.take()) handed.current = true; }, []);
+  const shown = profile !== null;
+  useEffect(() => {
+    if (!shown || !handed.current) return;
+    handed.current = false;
+    setSavedNotice(true);
+    headingRef.current?.focus();
+  }, [shown]);
   useEffect(() => {
     const abort = new AbortController();
     const session = accessTokenStore.get();
@@ -40,8 +55,9 @@ export function ProfileDetail() {
   }
   const text = (value: string) => value === "" ? <span className={styles.empty}>입력하지 않았습니다</span> : value;
   return <main className={`${authStyles.page} ${authStyles.accountPage}`}><div className={authStyles.accountStack}><div className={authStyles.panel}>
-    <h1 className={authStyles.title}>프로필</h1>
+    <h1 ref={headingRef} tabIndex={-1} className={authStyles.title}>프로필</h1>
     <p className={authStyles.lead}>서비스에 저장된 내 프로필입니다.</p>
+    <p className={styles.savedNotice} role="status" data-testid="profile-saved-notice">{savedNotice ? PROFILE_SAVED_TEXT : ""}</p>
     <dl className={styles.detail}>
       <div><dt>표시 이름</dt><dd>{profile.displayName}</dd></div>
       <div><dt>한 줄 소개</dt><dd>{text(profile.introduction)}</dd></div>
