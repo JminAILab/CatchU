@@ -4,7 +4,6 @@ import { type AiGenerationRequest, AiProviderError, type GatedItem, type ItemCit
 import { locateCitation } from './citation-locator';
 import type { CitationDocument } from './citation-request';
 import type { ProviderCitation, ProviderResponse } from './claude-citation-client';
-import { type CitedLinesOf, joinWithoutCopiedTail, type LineSegment } from './copied-tail';
 import { quoteCitations } from './quote-citations';
 
 const ITEM_PREFIX = '- ';
@@ -61,55 +60,38 @@ export function assertUsableStop(response: ProviderResponse): void {
 }
 
 /**
- * 줄로 잇기의 선택. dropCopiedTails(BASE_SUMMARY만): 줄 끝에서 원문을 한 번 더 옮긴 조각의 글을 뺀다(copied-tail.ts, #698).
- * citedLinesOf: 인용한 원문 줄과 다음 줄(줄 첫머리와 PDF 줄바꿈으로 다음 줄까지 옮긴 조각을 알아본다). collectResponseItems가 인용 문서로 채운다.
- */
-export interface JoinOptions {
-  dropCopiedTails?: boolean;
-  citedLinesOf?: CitedLinesOf;
-}
-
-/**
  * 글 조각을 순서대로 이어 줄로 나눈다. 조각의 인용은 그 조각의 첫 번째 줄바꿈 아닌 글자가 놓인 줄에 붙는다(BR3.2).
- * 조각에 줄바꿈 아닌 글자가 없으면 이어 붙인 뒤의 마지막 줄에 붙인다. 줄의 글을 만들 때까지 줄 안의 조각 경계를 남긴다.
+ * 조각에 줄바꿈 아닌 글자가 없으면 이어 붙인 뒤의 마지막 줄에 붙인다.
  */
-export function joinResponseLines(response: Pick<ProviderResponse, 'fragments'>, options: JoinOptions = {}): ResponseLine[] {
-  const lines: { segments: LineSegment[]; citations: ProviderCitation[] }[] = [{ segments: [], citations: [] }];
+export function joinResponseLines(response: Pick<ProviderResponse, 'fragments'>): ResponseLine[] {
+  const lines: ResponseLine[] = [{ text: '', citations: [] }];
   for (const fragment of response.fragments) {
-    let target: (typeof lines)[number] | null = null;
+    let target: ResponseLine | null = null;
     const parts = fragment.text.split('\n');
     for (let index = 0; index < parts.length; index += 1) {
-      if (index > 0) lines.push({ segments: [], citations: [] });
+      if (index > 0) lines.push({ text: '', citations: [] });
       const current = lines[lines.length - 1];
-      const carries = target === null && parts[index].length > 0;
-      current.segments.push({ text: parts[index], citations: carries ? fragment.citations : [] });
-      if (carries) target = current;
+      current.text += parts[index];
+      if (target === null && parts[index].length > 0) target = current;
     }
     (target ?? lines[lines.length - 1]).citations.push(...fragment.citations);
   }
-  return lines.map(({ segments, citations }) => ({
-    text: options.dropCopiedTails === true
-      ? joinWithoutCopiedTail(segments, options.citedLinesOf) : segments.map((segment) => segment.text).join(''),
-    citations,
-  }));
+  return lines;
 }
 
 /**
  * 줄마다 항목 후보를 고르고 인용을 원문 위치로 바꾼다. 남은 항목이 0개인지는 ensureItems가 본다.
  * headings(U2 BR4.2, JD_SUMMARY만): '- '가 아닌 줄을 BR3.4로 버리기 전에 앞뒤 공백을 뗀 줄이 머리줄인지 보고 지금 칸을 바꾼다.
  * 머리줄 자체는 항목도 항목 아닌 줄도 아니다. 항목에는 지금 칸을 jdRole로 붙이고, 첫 머리줄 전 항목은 null(게이트가 버린다).
- * options는 줄로 잇기(joinResponseLines)에 넘기고, 되풀이 조각 빼기를 켰으면 인용 문서로 인용한 줄 찾기(citedLinesOf)를 더한다.
  */
 export function collectResponseItems(
   response: ProviderResponse,
   request: AiGenerationRequest,
   documents: readonly CitationDocument[],
   headings?: ReadonlyMap<string, JdRole>,
-  options: JoinOptions = {},
 ): ResponseItems {
   assertUsableStop(response);
-  const lines = joinResponseLines(response,
-    options.dropCopiedTails === true ? { ...options, citedLinesOf: citedLinesFinder(request, documents) } : options);
+  const lines = joinResponseLines(response);
   // 출력 상한에서 끝났으면 마지막 줄바꿈 뒤의 마지막 줄은 끝나지 않은 줄이다(BR5.1).
   const unfinishedLine = response.stopReason === 'MAX_TOKENS' ? lines[lines.length - 1] : null;
   const result = emptyResponseItems();
@@ -159,26 +141,6 @@ function readItemText(line: string): string | null {
   if (!line.startsWith(ITEM_PREFIX)) return null;
   const rest = line.slice(ITEM_PREFIX.length);
   return rest.trim() === '' ? null : rest;
-}
-
-/**
- * 인용한 줄 범위(블록 범위)의 줄 글과 바로 다음 줄의 글. 다음 줄은 원문에서 빈 줄 없이 곧바로 이어질 때만 준다
- * (빈 줄은 인용 문서에서 빠지므로 원문 위치로 본다). 블록 범위가 아니거나 범위가 문서 밖이면 null.
- */
-function citedLinesFinder(request: AiGenerationRequest, documents: readonly CitationDocument[]): CitedLinesOf {
-  return (citation) => {
-    const { locationKind, documentIndex, startBlockIndex: start, endBlockIndex: end } = citation;
-    if (locationKind !== 'BLOCK_RANGE' || documentIndex === null || start === null || end === null) return null;
-    const document = documents.find((entry) => entry.documentIndex === documentIndex);
-    if (document === undefined || start < 0 || end <= start || end > document.lines.length) return null;
-    const last = document.lines[end - 1];
-    const following = document.lines[end];
-    const gap = following === undefined ? '' : request.sources[document.sourceIndex].text.slice(last.lineEnd, following.lineStart);
-    return {
-      lines: document.lines.slice(start, end).map((line) => line.text),
-      next: following !== undefined && gap.split('\n').length === 2 ? following.text : null,
-    };
-  };
 }
 
 /** 인용이 하나라도 연결되지 않으면 null(그 항목을 버림, BR4.4). 응답에 나온 순서를 지킨다. */

@@ -96,17 +96,16 @@ for await (const item of this.gate.generateStream(request)) { /* 질의응답: �
 | `fact-check.ts` | 대조 낱말 뽑기(숫자·PR 번호·파일 이름·영어 표기, 예외 약어 15개 `ENGLISH_TERM_EXCEPTIONS`), AI 해석 대조, 따옴표 인용을 붙일 때의 인용 대조(인용 항목은 #581부터 버리지 않음) | BR3.3~BR3.5 |
 | `jd-checks.ts` | JD 형식 지시·머리줄 셋, 역할 모양 검사, 인용 없는 확인되지 않는 점·면접 질문 대조(근거와 인용 붙은 확인되지 않는 점은 #581부터 대조 안 함), "찾지 못함" 서버 안내 | BR4.1~BR4.7 |
 | `checked-gate.ts` | `CheckedAiGenerationGate`(`generate`·`generateStream`)와 `createCheckedAiGenerationGate` | W3·W4, BR3.6~BR3.8 |
-| `copied-tail.ts` | 기본 요약에서 줄 끝에 원문을 한 번 더 옮긴 조각의 글 빼기(`joinWithoutCopiedTail`) | [기본 요약 되풀이 조각](base-summary-copied-tail.md) |
 | `ai-generation.module.ts` | Nest 모듈, 주입 토큰 `AI_GENERATION_GATE` | — |
 | `claude-citation-client.ts`의 `stream()`·`StreamAssembler` | 스트림 호출(같은 주소·재시도 0·지키는 fetch), 글 블록이 끝날 때마다 조각 하나 | BR3.8 |
 
-U1 파일에는 U1 동작을 바꾸지 않는 자리만 더했다: `buildCitationRequest`의 선택 인자(형식 지시·공통 문구), `collectResponseItems`의 선택 인자(JD 머리줄, 되풀이 조각 빼기), `joinResponseLines`의 선택 인자(되풀이 조각 빼기), `ResponseItems`의 이유별 버림 수, 줄 하나 판정 `readResponseLine`. U1 시험은 그대로 통과한다.
+U1 파일에는 U1 동작을 바꾸지 않는 자리만 더했다: `buildCitationRequest`의 선택 인자(형식 지시·공통 문구), `collectResponseItems`의 선택 인자(JD 머리줄), `ResponseItems`의 이유별 버림 수, 줄 하나 판정 `readResponseLine`. U1 시험은 그대로 통과한다.
 
 ### generate (W3)
 
 1. 입구: 근거 글 길이 합 + 근거 머리글(`itemContext`, #559) 길이 합 + `userText` 길이(UTF-16) > 80,000이면 부르지 않고 `AiInputTooLarge`(호출 Unit은 422 `INPUT_TOO_LARGE` 등). `publicationText`·지시문은 세지 않는다. `SONNET`은 `QNA`·`BASE_SUMMARY`에만 쓰고 그 밖이면 `TypeError`(기본 요약은 #698, [기본 요약 모델과 지시](base-summary-model.md)).
 2. 시스템 지시 = 형식 지시 + 기능 지시 + 공통 문구. 형식 지시는 `JD_SUMMARY`만 JD용(`JD_FORMAT_INSTRUCTION`, 머리줄 "근거:"·"자료로 확인되지 않는 점:"·"면접 질문:", 면접 질문은 물음표로 끝나는 의문문)이고 나머지는 U1 그대로다.
-3. U1 호출·묶기·위치. `BASE_SUMMARY`는 조각을 줄로 이을 때 줄 끝에서 원문을 한 번 더 옮긴 조각의 글을 뺀다([기본 요약 되풀이 조각](base-summary-copied-tail.md)). `JD_SUMMARY`는 '- '가 아닌 줄을 버리기 전에 머리줄인지 보고 지금 칸을 바꿔 항목에 `jdRole`을 붙인다(머리줄 자체는 항목도 항목 아닌 줄도 아님). 모델이 낸 항목이 0개면 U1처럼 `NO_ITEMS`.
+3. U1 호출·묶기·위치. `JD_SUMMARY`는 '- '가 아닌 줄을 버리기 전에 머리줄인지 보고 지금 칸을 바꿔 항목에 `jdRole`을 붙인다(머리줄 자체는 항목도 항목 아닌 줄도 아님). 모델이 낸 항목이 0개면 U1처럼 `NO_ITEMS`.
 4. 대조: 인용 항목은 대조하지 않고 남긴다(아래 「인용 항목 대조 — #581」). AI 해석은 숫자·PR 번호가 있으면 버리고, 영어 표기·파일 이름이 발행본 글(없으면 근거 글 전체)에 있어야 남는다.
 5. `JD_SUMMARY`: 머리줄 밖 항목, 인용 없는 근거, 물음표로 끝나지 않는 면접 질문, 물음표로 끝난 확인되지 않는 점은 버린다. 근거와 인용이 붙은 확인되지 않는 점은 대조하지 않고 남기며(#581), 인용 없는 확인되지 않는 점은 AI 해석 대조(JD 줄 허용 없음)를 받는다. 면접 질문은 근거 판정이 끝난 뒤, 남은 근거 항목의 인용 원문(숫자·파일 이름), 그 원문과 Catch PR 번호(PR 번호), 그 원문과 JD 줄(영어 표기)로 대조한다.
 6. `JD_SUMMARY`의 "찾지 못함": JD 줄의 영어 표기 중 대문자가 든 것(예외 약어 제외, 한글 없는 줄은 첫 낱말 제외, 나온 순서대로 앞 3개)이 이번 근거 글 전체에 없으면 `{ kind: 'SERVER_NOTICE', text: "이번에 찾은 자료에서 '<표기>' 표기를 찾지 못함", citations: [], jdRole: 'UNCONFIRMED' }`를 결과 끝에 붙인다. 대조·버림 수 대상이 아니다.
@@ -136,14 +135,10 @@ U1 파일에는 U1 동작을 바꾸지 않는 자리만 더했다: `buildCitatio
 - 남는 위험: 인용 항목이 인용한 줄과 다른 숫자·이름을 써도 걸러지지 않는다. 근거 원문이 항목 바로 아래 보이는 것과 RAG 평가의 사람 확인(12월 NFR3)으로 본다. 받은 사람 쪽 판정 AI는 두지 않는다(같은 날 팀장 결정).
 - 승인 기록과의 관계: 12월 요구사항 FR6.4, 12월 사용자 스토리 AC6.3.2, 계약 C-01 `check-scope`의 「CITED 근거 대조」, U2 기능 설계 BR3.4·BR4.4·BR4.6, [11월 개발 범위 결정](../../docs/CatchU_11월_범위_결정.md) 「근거와 AI 출력 검사」는 인용 항목도 대조한다고 적혀 있다. 승인 기록·재승인 뒤 기록이라 고치지 않았고, 인용 항목 대조의 현행 기준은 이 절이다.
 
-### 기본 요약 되풀이 조각 — #698
-
-기본 요약에서 줄 끝에 원문을 한 번 더 옮긴 응답 조각의 글을 빼는 규칙, 첫 판과 견준 결과, 한계는 [기본 요약 되풀이 조각](base-summary-copied-tail.md)에 있다.
-
 ### 시험
 
 ```bash
-npm test -- test/u2/ai-gate-checks.test.cjs test/u2/ai-gate-jd.test.cjs test/u2/ai-gate-stream.test.cjs test/ai-generation/copied-tail.test.cjs
+npm test -- test/u2/ai-gate-checks.test.cjs test/u2/ai-gate-jd.test.cjs test/u2/ai-gate-stream.test.cjs
 ```
 
 기록한 응답 JSON(스트림은 SSE 사건)을 시험용 fetch로 넘긴다(`test/u2/gate-fixtures.cjs`). 실제 Claude는 부르지 않는다. JD 시험(`ai-gate-jd`)은 계약 수정 PR #421의 모양으로 썼으며, 리뷰에서 모양이 바뀌면 그 시험과 `jd-checks.ts`만 고친다.
