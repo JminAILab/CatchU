@@ -33,6 +33,11 @@ dev = [
 
 [tool.uv]
 package = false
+# bullmq(Python)는 PyPI 최신 3.7.0까지 semver==3.1.0으로 고정한다. 3.1.0의 ReDoS(GHSA-3qgw-g8j9-rcg4)를 고친 3.1.3을 쓰려고
+# 그 고정을 덮어쓴다. bullmq가 semver를 쓰는 곳은 Redis 판본 비교(Version.parse·compare)뿐이고, 3.1.3에서도 비교 결과가 같다.
+# bullmq main은 2026-12-03 taskforcesh/bullmq#5200에서 semver==3.1.3으로 바꿨지만 아직 판이 나오지 않았다.
+# 그 판 이상으로 bullmq를 올릴 때 이 줄을 지운다.
+override-dependencies = ["semver==3.1.3"]
 
 [tool.ruff]
 target-version = "py312"
