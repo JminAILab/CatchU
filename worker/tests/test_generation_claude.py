@@ -194,7 +194,7 @@ def message_body(
     text: str = ANSWER,
     *,
     stop_reason: str = "end_turn",
-    model: str = "claude-haiku-5-5",
+    model: str = "claude-sonnet-5-5",
     stop_details: dict[str, Any] | None = None,
     usage: tuple[int, int] = (1234, 56),
 ) -> dict[str, Any]:
@@ -280,7 +280,7 @@ def assert_detached(error: BaseException) -> None:
 def test_normal_response_returns_text_with_fixed_settings(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """정상 응답의 글만 돌려준다. 요청은 고정 주소·지시문과 자료 분리·Haiku 5.5·생각 끔·응답 모양 고정(구조화된
+    """정상 응답의 글만 돌려준다. 요청은 고정 주소·지시문과 자료 분리·Sonnet 5.5·생각 끔·응답 모양 고정(구조화된
     출력)·미국 처리·최대 출력 4,000 토큰·압축하지 않은 응답·호출 시간 제한 45초로 한 번 나간다. 운영 로그에는
     모델 ID·토큰 사용량만 남는다."""
     api = FakeApi(message())
@@ -296,11 +296,11 @@ def test_normal_response_returns_text_with_fixed_settings(
     assert "authorization" not in sent.headers
     assert sent.headers["accept-encoding"] == "identity"
     assert api.body() == {
-        "model": "claude-haiku-5-5",
+        "model": "claude-sonnet-5-5",
         "max_tokens": 4_000,
         "system": INSTRUCTIONS,
         "messages": [{"role": "user", "content": DATA}],
-        "thinking": {"type": "disabled"},
+        "thinking": {"type": "between_tools"},
         "output_config": output_config(GENERATE_SCHEMA),
         "inference_geo": "us",
     }
@@ -310,7 +310,7 @@ def test_normal_response_returns_text_with_fixed_settings(
         "write": 45.0,
         "pool": 45.0,
     }
-    assert "model=claude-haiku-5-5" in caplog.text
+    assert "model=claude-sonnet-5-5" in caplog.text
     assert "stopReason=end_turn" in caplog.text
     assert "inputTokens=1234 outputTokens=56 inferenceGeo=us" in caplog.text
     assert "requestId=req_synthetic_ok" in caplog.text
@@ -350,16 +350,16 @@ def test_max_tokens_is_at_least_4000(max_output: int, max_tokens: int) -> None:
 @pytest.mark.parametrize(
     ("models", "generate", "rewrite"),
     [
-        # 기본은 둘 다 Haiku 5.5다(#119 결정, 2026-10-19 팀장 결정으로 생성 호출도 Haiku 유지).
-        (ClaudeModels(), "claude-haiku-5-5", "claude-haiku-5-5"),
+        # 기본은 생성 호출 Sonnet 5.5, 제목 고쳐 쓰기 Haiku 5.5다(#119 결정, 2026-12-06 팀장 결정 #706).
+        (ClaudeModels(), "claude-sonnet-5-5", "claude-haiku-5-5"),
         (
-            ClaudeModels(generate="claude-sonnet-5-5"),
-            "claude-sonnet-5-5",
+            ClaudeModels(generate="claude-haiku-5-5"),
+            "claude-haiku-5-5",
             "claude-haiku-5-5",
         ),
         (
             ClaudeModels(rewrite_title="claude-sonnet-5-5"),
-            "claude-haiku-5-5",
+            "claude-sonnet-5-5",
             "claude-sonnet-5-5",
         ),
     ],
@@ -426,7 +426,7 @@ def test_ai_side_generation_uses_the_ai_response_schema() -> None:
     body = api.body()
     assert body["output_config"] == output_config(AI_GENERATE_SCHEMA)
     assert "fragments" not in body["output_config"]["format"]["schema"]["properties"]
-    assert body["model"] == "claude-haiku-5-5"
+    assert body["model"] == "claude-sonnet-5-5"
     assert body["inference_geo"] == "us"
     assert len(api.requests) == 1
 

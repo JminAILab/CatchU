@@ -876,8 +876,8 @@ def _log(request: CheckedRequest, report: GenerationReport) -> None:
         "judgementSkipped=%d materialSkipped=%d catchJudgementReasons=%s "
         "materialJudgementReasons=%s "
         "belowThresholdTitles=%d belowThresholdSentences=%d secondLinesRemoved=%d "
-        "titleFromRecord=%d titleFromAi=%d titleFromRecordWholeMiss=%d "
-        "titleFromFragment=%d titleNone=%d aiDropReasons=%s",
+        "titleFromRecord=%d titleFromAi=%d titleFromRecordLow=%d "
+        "titleFromRecordWholeMiss=%d titleFromFragment=%d titleNone=%d aiDropReasons=%s",
         request.request_id,
         request.attempt_id,
         report.candidates,
@@ -917,6 +917,7 @@ def _log(request: CheckedRequest, report: GenerationReport) -> None:
         report.second_lines_removed,
         sources["RECORD"],
         sources["AI"],
+        sources["RECORD_LOW"],
         sources["RECORD_WHOLE_MISS"],
         sources["FRAGMENT"],
         sources["NONE"],

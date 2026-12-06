@@ -196,7 +196,11 @@ def sheet_entry(trace: CatchTrace) -> dict[str, object]:
         "answers": dict(trace.answers),
         "recordVerdict": None
         if verdict is None
-        else {"weak": verdict.weak, "wholeMiss": verdict.whole_miss},
+        else {
+            "weak": verdict.weak,
+            "titleLow": verdict.title_low,
+            "wholeMiss": verdict.whole_miss,
+        },
         # 기록의 글이 제목이어도 TITLE_CHOICE가 고른 AI 후보를 적는다(BR9.1).
         "chosenAiTitle": trace.chosen_title,
         "title": trace.title,
