@@ -92,7 +92,7 @@ for await (const item of this.gate.generateStream(request)) { /* 질의응답: �
 
 | 파일 | 하는 일 | 규칙 |
 |---|---|---|
-| `gate-policy.ts` | 상수 `AI_INPUT_MAX_CHARS = 80000`, 입구 검사(입력 상한·SONNET은 QNA만), 공통 문구 `COMMON_GUARD_INSTRUCTION` | BR3.1·BR3.2, NFR2.1·NFR4.2 |
+| `gate-policy.ts` | 상수 `AI_INPUT_MAX_CHARS = 80000`, 입구 검사(입력 상한·SONNET은 QNA·BASE_SUMMARY만), 공통 문구 `COMMON_GUARD_INSTRUCTION` | BR3.1·BR3.2, NFR2.1·NFR4.2 |
 | `fact-check.ts` | 대조 낱말 뽑기(숫자·PR 번호·파일 이름·영어 표기, 예외 약어 15개 `ENGLISH_TERM_EXCEPTIONS`), AI 해석 대조, 따옴표 인용을 붙일 때의 인용 대조(인용 항목은 #581부터 버리지 않음) | BR3.3~BR3.5 |
 | `jd-checks.ts` | JD 형식 지시·머리줄 셋, 역할 모양 검사, 인용 없는 확인되지 않는 점·면접 질문 대조(근거와 인용 붙은 확인되지 않는 점은 #581부터 대조 안 함), "찾지 못함" 서버 안내 | BR4.1~BR4.7 |
 | `checked-gate.ts` | `CheckedAiGenerationGate`(`generate`·`generateStream`)와 `createCheckedAiGenerationGate` | W3·W4, BR3.6~BR3.8 |
@@ -103,7 +103,7 @@ U1 파일에는 U1 동작을 바꾸지 않는 자리만 더했다: `buildCitatio
 
 ### generate (W3)
 
-1. 입구: 근거 글 길이 합 + 근거 머리글(`itemContext`, #559) 길이 합 + `userText` 길이(UTF-16) > 80,000이면 부르지 않고 `AiInputTooLarge`(호출 Unit은 422 `INPUT_TOO_LARGE` 등). `publicationText`·지시문은 세지 않는다. `SONNET`은 `QNA`에만 쓰고 그 밖이면 `TypeError`.
+1. 입구: 근거 글 길이 합 + 근거 머리글(`itemContext`, #559) 길이 합 + `userText` 길이(UTF-16) > 80,000이면 부르지 않고 `AiInputTooLarge`(호출 Unit은 422 `INPUT_TOO_LARGE` 등). `publicationText`·지시문은 세지 않는다. `SONNET`은 `QNA`·`BASE_SUMMARY`에만 쓰고 그 밖이면 `TypeError`(기본 요약은 #698, [기본 요약 모델과 지시](base-summary-model.md)).
 2. 시스템 지시 = 형식 지시 + 기능 지시 + 공통 문구. 형식 지시는 `JD_SUMMARY`만 JD용(`JD_FORMAT_INSTRUCTION`, 머리줄 "근거:"·"자료로 확인되지 않는 점:"·"면접 질문:", 면접 질문은 물음표로 끝나는 의문문)이고 나머지는 U1 그대로다.
 3. U1 호출·묶기·위치. `JD_SUMMARY`는 '- '가 아닌 줄을 버리기 전에 머리줄인지 보고 지금 칸을 바꿔 항목에 `jdRole`을 붙인다(머리줄 자체는 항목도 항목 아닌 줄도 아님). 모델이 낸 항목이 0개면 U1처럼 `NO_ITEMS`.
 4. 대조: 인용 항목은 대조하지 않고 남긴다(아래 「인용 항목 대조 — #581」). AI 해석은 숫자·PR 번호가 있으면 버리고, 영어 표기·파일 이름이 발행본 글(없으면 근거 글 전체)에 있어야 남는다.

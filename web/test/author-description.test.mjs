@@ -312,7 +312,7 @@ test("#634 「발행하면 면접관에게 열릴 링크」 제목·목록·안�
   assert.ok(html.includes(`>${commit} 관련 커밋</textarea>`), "쓴 링크는 글칸에 그대로다");
 });
 
-test("AC3.1.1 Catch 상세: 기록 내용 → Catch 설명 초안 → 작성자 설명 순서이고, 초안은 설명칸에 들어가지 않는다", () => {
+test("AC3.1.1 Catch 상세: Catch 설명 초안(#713에서 기록 위로 옮김) → 기록 내용 → 질문 → 작성자 설명 순서이고, 초안은 설명칸에 들어가지 않는다", () => {
   const item = { ...previewCatches[0], draft: { status: "GENERATED", content: "[합성] AI가 만든 초안" } };
   const editor = createElement(AuthorDescriptionPanel, {
     loadState: "ready", texts: texts({ "더 쓰기": "[합성] 작성자가 쓴 설명" }), savedTexts: texts({ "더 쓰기": "[합성] 작성자가 쓴 설명" }),
@@ -327,7 +327,7 @@ test("AC3.1.1 Catch 상세: 기록 내용 → Catch 설명 초안 → 작성자 
   const draft = html.indexOf("<h3>캐치카드 설명 초안</h3>");
   const questions = html.indexOf("<h3>생각해 볼 질문");
   const description = html.indexOf("작성자 설명 <span");
-  assert.ok(facts > 0 && draft > facts && questions > draft && description > questions, "기록 → AI 초안 → 질문 → 작성자 설명 순서");
+  assert.ok(draft > 0 && facts > draft && questions > facts && description > questions, "AI 초안 → 기록 → 질문 → 작성자 설명 순서");
   const values = textareas(html).map((field) => field.value);
   assert.deepEqual(values.filter(Boolean), ["[합성] 작성자가 쓴 설명"]);
   assert.ok(values.every((value) => !/AI가 만든 초안/.test(value)));
