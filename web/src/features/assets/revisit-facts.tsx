@@ -57,7 +57,7 @@ function CommitText({ sha, href }: { sha: string; href: string | null }) {
 }
 
 /**
- * 근거 바로 아래, 캐치카드 설명 초안 위에 두는 칸. 사실이 없으면 제목도 칸도 그리지 않는다(화면 낭독기에도 없다, BR9.1).
+ * 근거 바로 아래, 기록 칸 맨 끝에 두는 칸(설명 초안은 #713에서 제목 아래로 옮겼다). 사실이 없으면 제목도 칸도 그리지 않는다(화면 낭독기에도 없다, BR9.1).
  * 커밋 링크는 실제 자료 화면(dataMode api)이고 LIVE Catch이며 저장소 이름이 GitHub 꼴일 때만 만든다(BR9.3). 그 밖에는 7자 글자다.
  */
 export function RevisitFacts({ item, dataMode, repositoryName }: {

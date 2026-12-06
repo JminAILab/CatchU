@@ -72,7 +72,8 @@ test("S10: 설명 초안이 NOT_GENERATED면 상세에 「Catch 설명 초안」
 
 test("S11: 설명 초안이 FAILED면 칸과 지금 안내를 그대로 보인다", () => {
   const html = detailMarkup({ ...previewCatches[0], draft: { status: "FAILED", content: null } });
-  assert.ok(html.includes("<h3>캐치카드 설명 초안</h3><p>설명 초안을 생성하지 못했습니다. 위의 사실과 근거는 확인할 수 있습니다.</p>"));
+  // #713: 초안 칸이 사실·근거 위로 올라가 「아래의」다.
+  assert.ok(html.includes("<h3>캐치카드 설명 초안</h3><p>설명 초안을 생성하지 못했습니다. 아래의 사실과 근거는 확인할 수 있습니다.</p>"));
 });
 
 for (const [name, content] of [["null", null], ["빈 문자열", ""], ["공백", " \n\t "]]) {
@@ -260,7 +261,7 @@ test("AC4.2.1 API 방식에서 저장 뒤 설명이 생긴 항목도 지금 쪽�
   assert.ok(html.includes(">불러온 2개의 캐치카드</p>"));
 });
 
-test("AC3.1.1·AC3.1.2 NC3 S3 상세 순서는 작업 사실·나의 기여 → 근거 → Catch 설명 초안 → 생각해 볼 질문 → 작성자 설명 → 결정 줄이고 「현재 확인 상태」 칸은 없으며(#635) 사실이 없으면 다시 볼 곳 제목·칸이 없다", () => {
+test("AC3.1.1·AC3.1.2 NC3 S3 상세 순서는 제목·자동 생성 안내 → 캐치카드 설명 초안(#713) → 작업 사실·나의 기여 → 근거 → 생각해 볼 질문 → 작성자 설명 → 결정 줄이고 「현재 확인 상태」 칸은 없으며(#635) 사실이 없으면 다시 볼 곳 제목·칸이 없다", () => {
   const item = previewCatches[0];
   assert.deepEqual(item.revisitFacts, []);
   const html = renderToStaticMarkup(createElement(AssetsView, {
@@ -270,7 +271,8 @@ test("AC3.1.1·AC3.1.2 NC3 S3 상세 순서는 작업 사실·나의 기여 → 
     detailActions: createElement("section", { "data-testid": "catch-actions" }, "결정 자리"),
   }));
   const dialog = html.match(/<dialog\b[\s\S]*?<\/dialog>/)[0];
-  const order = ["<h3>작업에서 확인된 사실</h3>", "<h3>나의 기여</h3>", "<h3>근거</h3>", "<h3>캐치카드 설명 초안</h3>", "<h3>생각해 볼 질문",
+  assert.notEqual(item.title, null);
+  const order = [`>${item.title}</h3>`, "자동으로 만들었습니다", "<h3>캐치카드 설명 초안</h3>", "<h3>작업에서 확인된 사실</h3>", "<h3>나의 기여</h3>", "<h3>근거</h3>", "<h3>생각해 볼 질문",
     'data-testid="catch-author-description"', 'data-testid="catch-actions"', ">목록으로 돌아가기</button>"].map((needle) => dialog.indexOf(needle));
   assert.ok(order.every((position) => position >= 0), String(order));
   assert.deepEqual([...order].sort((x, y) => x - y), order);
@@ -278,14 +280,14 @@ test("AC3.1.1·AC3.1.2 NC3 S3 상세 순서는 작업 사실·나의 기여 → 
   assert.doesNotMatch(dialog, /다시 볼 곳|revisit-facts/);
 });
 
-// 새 Catch NC3 BR9.1(S3): 「다시 볼 곳」은 근거 바로 아래, 캐치카드 설명 초안 위다. 사실이 없으면 그리지 않는다.
+// 새 Catch NC3 BR9.1(S3): 「다시 볼 곳」은 근거 바로 아래, 기록 칸 맨 끝이다(설명 초안은 #713에서 제목 아래로 옮겼다). 사실이 없으면 그리지 않는다.
 const sha40 = (letter) => letter.repeat(40);
 const withFacts = { ...previewCatches[0], sourceMode: "LIVE",
   revisitFacts: [{ kind: "REWORKED_LINES", paths: ["src/a.ts"], commits: [sha40("a"), sha40("b")] }] };
 
-test("NC3 BR9.1 다시 볼 곳 칸은 근거 아래·Catch 설명 초안 위에 h3와 「본인만 확인」으로 있고 목록 카드에는 없다", () => {
+test("NC3 BR9.1 다시 볼 곳 칸은 근거 아래·기록 칸 끝(쓰기 칸 앞)에 h3와 「본인만 확인」으로 있고 목록 카드에는 없다", () => {
   const dialog = detailMarkup(withFacts);
-  const order = ["<h3>근거</h3>", 'data-testid="revisit-facts"', "<h3>다시 볼 곳 <span", "<h3>캐치카드 설명 초안</h3>"]
+  const order = ["<h3>캐치카드 설명 초안</h3>", "<h3>근거</h3>", 'data-testid="revisit-facts"', "<h3>다시 볼 곳 <span", 'aria-label="질문과 작성자 설명"']
     .map((needle) => dialog.indexOf(needle));
   assert.ok(order.every((position) => position >= 0), String(order));
   assert.deepEqual([...order].sort((x, y) => x - y), order);

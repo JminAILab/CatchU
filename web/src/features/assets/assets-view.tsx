@@ -306,6 +306,13 @@ function CatchDetail({ item, state, repositoryName, onClose, onRetry, dataMode =
           <GeneratedContentNotice item={item} />
           {(dataMode === "preview" || item.sourceMode === "MOCK") && <p className={styles.readOnlyNotice}>
             {dataMode === "preview" ? "예시 자료입니다. 불일치·공개 설정은 바뀌지 않습니다." : "합성 자료로 생성된 캐치카드입니다. 실제 분석 결과와 구분해 확인해 주세요."}</p>}
+          {/* 기록 칸 순서: 제목·안내 → 캐치카드 설명 초안 → 사실·나의 기여 → 근거 → 다시 볼 곳(#713). 초안은 근거가 길면 칸 맨 아래까지 내려야 보여서
+              제목·안내 바로 아래로 올렸다. 바로 위 자동 생성 안내대로 아래 사실·근거와 대조해 읽는다. 쓰기 칸(질문 → 작성자 설명)은 새 Catch BR4.1 그대로다.
+              CR3 BR7.1: 설명 초안이 NOT_GENERATED면 칸(제목·안내 글)을 그리지 않는다. FAILED·GENERATED는 그대로다. */}
+          {item.draft.status !== "NOT_GENERATED" && <section className={styles.detailSection}><h3>캐치카드 설명 초안</h3>
+            {hasGeneratedDraft(item) ? <p className={styles.draft}>{item.draft.content}</p>
+              : <p>{item.draft.status === "FAILED" ? "설명 초안을 생성하지 못했습니다. 아래의 사실과 근거는 확인할 수 있습니다." : "생성된 설명 초안이 없습니다."}</p>}
+          </section>}
           <div className={styles.factGrid}>
             <section className={styles.factPanel}><h3>작업에서 확인된 사실</h3>
               {item.workFacts.length ? <ul>{item.workFacts.map((fact, index) => <li key={index}>{fact}</li>)}</ul> : <p>제공된 작업 사실이 없습니다.</p>}
@@ -333,14 +340,8 @@ function CatchDetail({ item, state, repositoryName, onClose, onRetry, dataMode =
               );
             })}
           </section>
-          {/* 새 Catch BR4.1: 근거 → 다시 볼 곳(NC3) → 캐치카드 설명 초안 → 생각해 볼 질문 → 작성자 설명. 초안과 질문을 보고 쓰기 칸에 쓴다. */}
-          {/* NC3 BR9.1: 사실이 없으면 칸을 그리지 않는다. 저장소 이름은 이 상세가 이미 불러온 값이다(새 요청 없음). */}
+          {/* NC3 BR9.1: 근거 바로 아래, 기록 칸 맨 끝이다. 사실이 없으면 칸을 그리지 않는다. 저장소 이름은 이 상세가 이미 불러온 값이다(새 요청 없음). */}
           <RevisitFacts item={item} dataMode={dataMode} repositoryName={repositoryName} />
-          {/* CR3 BR7.1: 설명 초안이 NOT_GENERATED면 칸(제목·안내 글)을 그리지 않는다. FAILED·GENERATED는 그대로다. */}
-          {item.draft.status !== "NOT_GENERATED" && <section className={styles.detailSection}><h3>캐치카드 설명 초안</h3>
-            {hasGeneratedDraft(item) ? <p className={styles.draft}>{item.draft.content}</p>
-              : <p>{item.draft.status === "FAILED" ? "설명 초안을 생성하지 못했습니다. 위의 사실과 근거는 확인할 수 있습니다." : "생성된 설명 초안이 없습니다."}</p>}
-          </section>}
         </section>
         <section className={styles.writeColumn} aria-label={WRITE_COLUMN_LABEL}>
           <section className={styles.detailSection}><h3>생각해 볼 질문 <span className={styles.small}>본인만 확인</span></h3>
