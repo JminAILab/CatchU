@@ -10,7 +10,7 @@ import { NotFound, type PublicationAccess, type PublishedSnapshot } from '../pub
 import {
   createPendingIfAbsent, isWorkable, lockSummaryRow, readSummaryRow, saveDone, saveFailed, summaryDeadline,
 } from './base-summary-store';
-import { BASE_SUMMARY_INSTRUCTION } from './rag-answer-config';
+import { BASE_SUMMARY_INSTRUCTION, BASE_SUMMARY_MODEL } from './rag-answer-config';
 import {
   type BaseSummaryHandled, type BaseSummaryOutcome, createRagAnswerLogger, elapsedMs, type RagAnswerLogger, writeRagAnswerLog,
 } from './rag-answer-log';
@@ -123,7 +123,7 @@ export function createBaseSummaryHandler(deps: BaseSummaryHandlerDeps): AiRunHan
       const sources = await step(() => buildSummarySources(snapshot));
       if (sources.length === 0) return failed(progress, new NoSummarySources()); // 근거 0개 = 0개 처리(BR5.1)
       output = await step(() => gate.generate({
-        feature: 'BASE_SUMMARY', instruction: BASE_SUMMARY_INSTRUCTION, sources, userText: null, publicationText: null, model: 'HAIKU',
+        feature: 'BASE_SUMMARY', instruction: BASE_SUMMARY_INSTRUCTION, sources, userText: null, publicationText: null, model: BASE_SUMMARY_MODEL,
       }));
     } catch (error) {
       if (error instanceof GenerationStepFailed) return failed(progress, error.original);

@@ -48,11 +48,15 @@ test('S7 근거 글과 질문 합계가 80,000자를 넘으면 Claude를 부르�
   assert.equal(output.items.length, 1);
 });
 
-test('SONNET은 QNA에만 쓰고 그 밖의 기능이면 호출하지 않는다. 시스템 지시는 형식 지시 + 기능 지시 + 공통 문구이고 발행본 글은 보내지 않는다', async (t) => {
+test('SONNET은 QNA·BASE_SUMMARY(#698)에만 쓰고 JD_SUMMARY면 호출하지 않는다. 시스템 지시는 형식 지시 + 기능 지시 + 공통 문구이고 발행본 글은 보내지 않는다', async (t) => {
   captureLogs(t);
   const rejected = gateWith([]);
-  await assert.rejects(rejected.gate.generate(request({ model: 'SONNET', feature: 'BASE_SUMMARY' })), TypeError);
+  await assert.rejects(rejected.gate.generate(request({ model: 'SONNET', feature: 'JD_SUMMARY' })),
+    { name: 'TypeError', message: 'SONNET은 QNA·BASE_SUMMARY에서만 쓸 수 있습니다.' });
   assert.equal(rejected.requests.length, 0);
+  const summary = gateWith([jsonResponse(messageBody([fragment('- 요약 항목')]))]);
+  await summary.gate.generate(request({ model: 'SONNET', feature: 'BASE_SUMMARY' }));
+  assert.equal(summary.requests[0].body.model, 'claude-sonnet-5-5');
   const { gate, requests } = gateWith([jsonResponse(messageBody([fragment('- 항목')]))]);
   await gate.generate(request({ model: 'SONNET', feature: 'QNA', instruction: '기능 지시', publicationText: 'PUBLICATION_ONLY', userText: '질문' }));
   const { body } = requests[0];

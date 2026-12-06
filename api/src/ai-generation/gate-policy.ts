@@ -19,6 +19,7 @@ export const COMMON_GUARD_INSTRUCTION = [
 ].join('\n');
 
 const FEATURES = ['BASE_SUMMARY', 'QNA', 'JD_SUMMARY'];
+const SONNET_FEATURES = ['QNA', 'BASE_SUMMARY'];
 
 /** 입력 글자 수(BR3.1). 모델에 보내는 머리글(itemContext)도 센다(#559). */
 export function inputLength(request: AiGenerationRequest): number {
@@ -31,11 +32,12 @@ export function inputLength(request: AiGenerationRequest): number {
 
 /**
  * 모델을 부르기 전 입구 검사. 상한을 넘으면 AiInputTooLarge(호출 Unit은 422 INPUT_TOO_LARGE 등으로 보인다).
- * SONNET은 QNA에만 쓴다(NFR2.1). 어기면 호출자 버그라 TypeError로 끝낸다.
+ * SONNET은 QNA와 BASE_SUMMARY에만 쓴다(NFR2.1, 기본 요약은 #698 2026-12-06 팀장 결정으로 더함). JD_SUMMARY는 HAIKU만이다.
+ * 어기면 호출자 버그라 TypeError로 끝낸다.
  */
 export function assertGenerationRequest(request: AiGenerationRequest): void {
   if (!FEATURES.includes(request.feature)) throw new TypeError('AI 생성 기능 이름이 맞지 않습니다.');
   if (request.model !== 'HAIKU' && request.model !== 'SONNET') throw new TypeError('AI 생성 모델 이름이 맞지 않습니다.');
-  if (request.model === 'SONNET' && request.feature !== 'QNA') throw new TypeError('SONNET은 QNA에서만 쓸 수 있습니다.');
+  if (request.model === 'SONNET' && !SONNET_FEATURES.includes(request.feature)) throw new TypeError('SONNET은 QNA·BASE_SUMMARY에서만 쓸 수 있습니다.');
   if (inputLength(request) > AI_INPUT_MAX_CHARS) throw new AiInputTooLarge();
 }
