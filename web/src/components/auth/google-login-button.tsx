@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import type { GoogleStartResult } from "@/lib/auth-google";
 import { authScreenMessages } from "@/lib/auth-screen-messages";
 import { createGoogleStartControl } from "@/lib/google-login-screen";
+import { GoogleMark } from "./google-mark";
 import styles from "./auth.module.css";
 
 /**
@@ -30,7 +31,8 @@ export function GoogleLoginButton({ startGoogleLogin }: {
         aria-busy={view.busy}
         onClick={() => { void control.press(new URLSearchParams(window.location.search).get("next")); }}
       >
-        {view.busy ? authScreenMessages.googleStarting : "Google로 로그인"}
+        <GoogleMark />
+        {view.busy ? authScreenMessages.googleStarting : "Google 계정으로 계속하기"}
       </button>
       {view.notice && <p className={styles.error} role="alert">{view.notice}</p>}
     </>

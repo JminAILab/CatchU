@@ -6,7 +6,7 @@ import { CatchSnapshot, ItemSnapshot, TextMaterialSnapshot } from '../publicatio
 import { pickWorkLimits } from '../publications/work-limit-sentences';
 
 /** Catch 제목이 없을 때의 사본·프리셋 제목(BR5.3, 10월 화면 표기). 프리셋 목록·상세·세기도 같은 글을 쓴다(기능 설계 검토 R-07). */
-export const UNTITLED_CATCH_TITLE = '제목 없는 Catch';
+export const UNTITLED_CATCH_TITLE = '제목 없는 캐치카드';
 
 /** 유니코드 코드 포인트 수(10월 share-create와 같음). `string.length`는 UTF-16 단위라 쓰지 않는다. */
 export const codePointLength = (value: string): number => [...value].length;

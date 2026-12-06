@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createRepositoryApi, MAX_PAGES, readAnalysis } from '../src/features/repository-management/repository-api.ts';
 import {
-  canShowCatches, connectedRepositories, latestByRepository, statusDetails, statusIcon,
+  canShowCatches, connectedRepositories, latestByRepository, NOT_ANALYZED_LABEL, PAGE_SIZE, pageCount, pageItems, pageOf, pageRows,
+  registeredRows, rowName, searchRows, shownPage, statusDetails, statusIcon,
 } from '../src/features/repository-management/repository-status.ts';
+import { dialogTarget, dialogView, focusAfterClose, shouldSelectTarget } from '../src/features/repository-management/repository-dialog.ts';
 
 const analysis = (overrides = {}) => ({
   requestId: 'req-1', repositoryId: 'repo-1', consentId: 'c-1', attemptId: 'a-1',
@@ -92,7 +94,7 @@ test('저장소별 최신 요청은 submittedAt이 늦은 것, 같으면 updated
   assert.equal(latest.get('repo-3').requestId, 'tie-first');
 });
 
-test('연결된 저장소는 분석 이력이 있는 저장소이며, 이름은 선정 목록과 식별자로 합치고 없으면 null이다', () => {
+test('이력 행(connectedRepositories)은 분석 이력이 있는 저장소이며, 이름은 선정 목록과 식별자로 합치고 없으면 null이다', () => {
   const connected = connectedRepositories(
     [repo('repo-1', 'api'), repo('repo-3', 'never-requested')],
     [summary({ repositoryId: 'repo-1', submittedAt: '2026-09-29T00:00:00Z' }), summary({ repositoryId: 'repo-9', submittedAt: '2026-09-30T00:00:00Z' })],
@@ -118,8 +120,8 @@ test('Catch 보기는 ownerResultsReady이고 등록 Catch가 있을 때만', ()
 });
 
 test('설명 문구: 성공 0건·실행 불명·반영 실패·복구·실패 반영·부분 실패를 구분하고 재요청은 retry.allowed만 따른다', () => {
-  assert.deepEqual(statusDetails(summary({ processing: 'EMPTY', registeredCatchIds: [] })), ['분석을 마쳤습니다. 검토할 Catch가 없습니다.', UNKNOWN_TEXT]);
-  assert.deepEqual(statusDetails(summary()), ['분석을 마쳤습니다. Catch 1개가 준비되었습니다.', UNKNOWN_TEXT]);
+  assert.deepEqual(statusDetails(summary({ processing: 'EMPTY', registeredCatchIds: [] })), ['분석을 마쳤습니다. 검토할 캐치카드가 없습니다.', UNKNOWN_TEXT]);
+  assert.deepEqual(statusDetails(summary()), ['분석을 마쳤습니다. 캐치카드 1개가 준비되었습니다.', UNKNOWN_TEXT]);
   assert.match(statusDetails(summary({ processing: 'UNCERTAIN', application: 'NOT_READY' }))[0], /아직 확인되지 않았습니다.*실패로 정해진 것은 아니/);
   const applyFailed = statusDetails(summary({ application: 'APPLY_FAILED', ownerResultsReady: false }));
   assert.match(applyFailed[0], /반영하지 못했습니다.*분석 실패와는 다른/);
@@ -133,7 +135,7 @@ test('설명 문구: 성공 0건·실행 불명·반영 실패·복구·실패 �
     'FAILED·NOT_READY는 반영 설명을 붙이지 않는다(E 확인 대기)');
 
   const partial = statusDetails(summary({ processing: 'PARTIAL_FAILED', failures: [{ stage: 'DRAFT', code: 'Y', message: '설명 초안 생성 실패' }] }));
-  assert.deepEqual(partial, ['일부 결과만 제공되었습니다. 준비된 Catch 1개를 볼 수 있습니다.', '실패한 부분: 설명 초안 생성 실패', UNKNOWN_TEXT]);
+  assert.deepEqual(partial, ['일부 결과만 제공되었습니다. 준비된 캐치카드 1개를 볼 수 있습니다.', '실패한 부분: 설명 초안 생성 실패', UNKNOWN_TEXT]);
 });
 
 // #288 닫힌 반영 실패. 응답은 모두 합성이며, 서버가 처리 시한으로 실제 닫은 요청을 읽은 결과가 아니다.
@@ -209,4 +211,124 @@ test('처리 실패(FAILED) 결과가 반영 대기 중 시한으로 닫히면 �
   const collection = { stage: 'COLLECTION', code: 'X', message: '저장소를 읽지 못했습니다.' };
   assert.deepEqual(statusDetails(closedApplyFailed({ processing: 'FAILED', failures: [collection, APPLICATION_DEADLINE] })),
     ['분석에 실패했습니다.', '실패 결과를 서비스에 반영하지 못했습니다.', DEADLINE_TEXT, '실패한 부분: 저장소를 읽지 못했습니다.', RETRY_TEXT, UNKNOWN_TEXT]);
+});
+
+// #665 「등록된 저장소」 행·검색·번호 페이지와 동의 모달 규칙(순수 함수).
+test('등록된 저장소: 이력 행을 최근 요청 순으로 먼저, 분석 전 행을 등록 목록 응답 순으로 뒤에 두고 같은 저장소는 한 행이다', () => {
+  const rows = registeredRows(
+    [repo('repo-1', 'api'), repo('repo-2', 'web'), repo('repo-3', 'new'), repo('repo-1', 'api'), repo('repo-4', 'later')],
+    [summary({ repositoryId: 'repo-2', requestId: 'old', submittedAt: '2026-09-28T00:00:00Z' }),
+      summary({ repositoryId: 'repo-9', requestId: 'lost', submittedAt: '2026-09-30T00:00:00Z' }),
+      summary({ repositoryId: 'repo-2', requestId: 'new', submittedAt: '2026-09-29T00:00:00Z' })],
+  );
+  assert.deepEqual(rows.map((row) => [row.repositoryId, row.displayName, row.latest?.requestId ?? null]), [
+    ['repo-9', null, 'lost'], ['repo-2', 'octo/web', 'new'],
+    ['repo-1', 'octo/api', null], ['repo-3', 'octo/new', null], ['repo-4', 'octo/later', null],
+  ]);
+  assert.equal(rowName(rows[0]), '저장소 repo-9', '등록 목록에 없는 이력 저장소는 식별자로');
+  assert.equal(NOT_ANALYZED_LABEL, '분석 전');
+});
+
+test('검색은 받은 목록 안에서 보이는 이름(소유자/이름)으로 거르고 앞뒤 공백·대소문자를 가리지 않는다', () => {
+  const rows = registeredRows([repo('r1', 'Demo-API', 'Sample'), repo('r2', 'web', 'team')], [summary({ repositoryId: 'r9' })]);
+  const ids = (query) => searchRows(rows, query).map((row) => row.repositoryId);
+  assert.deepEqual(ids('  demo '), ['r1']);
+  assert.deepEqual(ids('TEAM'), ['r2']);
+  assert.deepEqual(ids('sample/demo'), ['r1']);
+  assert.deepEqual(ids('저장소 r9'), ['r9']);
+  assert.deepEqual(ids('없는 이름'), []);
+  assert.equal(searchRows(rows, '   '), rows);
+});
+
+test('번호 페이지는 한 쪽에 10개이고, 마지막 쪽·적은 검색 결과는 그 개수만, 줄어든 목록에서는 남은 마지막 쪽을 보인다', () => {
+  const rows = Array.from({ length: 23 }, (_, index) => ({ repositoryId: `r${index + 1}` }));
+  const ids = (list, page) => pageRows(list, page).map((row) => row.repositoryId);
+  assert.equal(PAGE_SIZE, 10);
+  assert.deepEqual([0, 10, 11, 23].map(pageCount), [1, 1, 2, 3]);
+  assert.deepEqual(ids(rows, 1), rows.slice(0, 10).map((row) => row.repositoryId));
+  assert.deepEqual(ids(rows, 3), ['r21', 'r22', 'r23']);
+  assert.equal(pageRows(rows.slice(0, 4), 1).length, 4);
+  assert.deepEqual([shownPage(3, 12), shownPage(0, 12), shownPage(Number.NaN, 12), shownPage(2.7, 30)], [2, 1, 1, 2]);
+  assert.deepEqual(ids(rows.slice(0, 12), 3), ['r11', 'r12']);
+  assert.deepEqual([pageOf(rows, 'r10'), pageOf(rows, 'r11'), pageOf(rows, 'r23'), pageOf(rows, '없음')], [1, 2, 3, null]);
+});
+
+test('쪽 번호 줄은 7쪽 이하면 모두, 넘으면 첫 쪽·마지막 쪽·지금 쪽과 양옆을 늘 7칸으로 보인다', () => {
+  assert.deepEqual(pageItems(1, 1), [1]);
+  assert.deepEqual(pageItems(3, 7), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(pageItems(1, 22), [1, 2, 3, 4, 5, null, 22]);
+  assert.deepEqual(pageItems(5, 22), [1, null, 4, 5, 6, null, 22]);
+  assert.deepEqual(pageItems(10, 22), [1, null, 9, 10, 11, null, 22]);
+  assert.deepEqual(pageItems(22, 22), [1, null, 18, 19, 20, 21, 22]);
+  assert.deepEqual(pageItems(5, 8), [1, null, 4, 5, 6, 7, 8]);
+  for (const count of [8, 9, 22]) for (let current = 1; current <= count; current += 1) {
+    const items = pageItems(current, count);
+    assert.equal(items.length, 7, `${current}/${count}`); assert.ok(items.includes(current)); assert.deepEqual([items[0], items.at(-1)], [1, count]);
+  }
+});
+
+const listed = { state: 'ready', value: [repo('r1'), repo('r2')] };
+const request = (overrides = {}) => ({ repositories: listed, notice: { state: 'ready', value: { noticeRevision: 'n', text: 't' } },
+  selectedId: null, phase: 'editing', retryAt: null, pendingRepositoryId: null, pendingRetry: false, message: null, ...overrides });
+const rowOpener = (repositoryId, action = 'request') => ({ place: 'row', repositoryId, action });
+
+test('동의 모달 대상: 입력 중이면 연 행의 저장소, 확인하지 못한 요청이 남았으면 어디서 열든 그 요청이고 카드 머리 버튼만으로는 새 요청을 열지 않는다', () => {
+  assert.deepEqual(dialogTarget(rowOpener('r1'), request()), { opener: rowOpener('r1'), kind: 'request', repositoryId: 'r1', retry: false });
+  assert.deepEqual(dialogTarget(rowOpener('r2', 'retry'), request()), { opener: rowOpener('r2', 'retry'), kind: 'retry', repositoryId: 'r2', retry: true });
+  assert.equal(dialogTarget({ place: 'header' }, request()), null);
+  for (const phase of ['submitting', 'unknown', 'limited']) {
+    const held = request({ phase, pendingRepositoryId: 'r1', pendingRetry: true });
+    assert.deepEqual(dialogTarget(rowOpener('r2'), held), { opener: rowOpener('r2'), kind: 'confirm', repositoryId: 'r1', retry: true });
+    assert.equal(dialogTarget({ place: 'header' }, held).repositoryId, 'r1');
+  }
+});
+
+test('동의 모달은 분석 가능 목록과 고지를 다 읽고 그 행의 저장소가 목록에 있을 때만 대상으로 정한다', () => {
+  const target = dialogTarget(rowOpener('r1'), request());
+  assert.equal(shouldSelectTarget(target, request()), true);
+  assert.equal(shouldSelectTarget(target, request({ notice: { state: 'failed' } })), true, '고지 실패도 읽기는 끝났다');
+  assert.equal(shouldSelectTarget(target, request({ notice: { state: 'loading' } })), false);
+  assert.equal(shouldSelectTarget(target, request({ repositories: { state: 'loading' } })), false);
+  assert.equal(shouldSelectTarget(dialogTarget(rowOpener('r3'), request()), request()), false, '목록에 없으면 정하지 않는다');
+  assert.equal(shouldSelectTarget(target, request({ selectedId: 'r1' })), false);
+  assert.equal(shouldSelectTarget(target, request({ message: { tone: 'error', text: '거부' } })), false, '거부로 풀린 뒤 다시 정하지 않는다');
+  assert.equal(shouldSelectTarget({ ...target, kind: 'confirm' }, request()), false);
+  assert.equal(shouldSelectTarget(null, request()), false);
+});
+
+test('동의 모달 내용: 붙잡은 요청·재연동·목록 실패·목록에 없음·대상이 풀림·요청 입력을 서버 판정과 상태 객체의 선택으로 고른다', () => {
+  const target = dialogTarget(rowOpener('r1'), request());
+  const retryTarget = dialogTarget(rowOpener('r2', 'retry'), request());
+  const failedLatest = summary({ repositoryId: 'r2', requestId: 'old', processing: 'FAILED', retry: { allowed: true, reason: 'FAILURE_WITHOUT_RESULTS' } });
+  const error = { tone: 'error', text: '거부' };
+  assert.deepEqual(dialogView(target, request({ phase: 'unknown', pendingRepositoryId: 'r1' }), null, true), { kind: 'pending' }, '연결 안내로 가리지 않는다');
+  assert.deepEqual(dialogView(target, request({ selectedId: 'r1' }), null, true), { kind: 'connection' });
+  assert.deepEqual(dialogView(target, request({ repositories: { state: 'failed' } }), null, false), { kind: 'lookup', repositories: { state: 'failed' } });
+  assert.deepEqual(dialogView(dialogTarget(rowOpener('r3'), request()), request(), null, false), { kind: 'unlisted' });
+  assert.deepEqual(dialogView(target, request({ selectedId: 'r1' }), null, false), { kind: 'form', mode: 'request', retryTarget: null });
+  assert.deepEqual(dialogView(target, request({ message: error }), null, false), { kind: 'closed' }, '접수 거부·하루 제한으로 선택이 풀림');
+  assert.deepEqual(dialogView(target, request({ selectedId: 'r1', message: error }), null, false), { kind: 'form', mode: 'request', retryTarget: null },
+    '고지가 바뀐 거부처럼 대상이 남으면 고지·동의·요청 단추를 남긴다');
+  assert.deepEqual(dialogView(target, request({ selectedId: 'r1' }), summary({ repositoryId: 'r1' }), false), { kind: 'closed' }, '그사이 이력이 생기면 첫 요청을 받지 않는다');
+  assert.deepEqual(dialogView({ ...target, kind: 'confirm' }, request({ message: { tone: 'success', text: '접수' } }), null, false), { kind: 'closed' });
+  assert.deepEqual(dialogView(retryTarget, request({ selectedId: 'r2' }), failedLatest, false),
+    { kind: 'form', mode: 'retry', retryTarget: { requestId: 'old', repositoryId: 'r2', retryAllowed: true } });
+  assert.deepEqual(dialogView(retryTarget, request({ selectedId: 'r2' }), summary({ repositoryId: 'r2' }), false), { kind: 'closed' }, 'retry.allowed가 거짓이면 더 요청할 수 없다');
+  assert.deepEqual(dialogView(retryTarget, request({ selectedId: 'r2' }), null, false), { kind: 'closed' });
+});
+
+test('동의 모달을 닫은 뒤 초점: 연 버튼 → 같은 행 펼침 버튼 → 목록 제목, 쪽은 다시 읽은 목록에서 그 행의 쪽, 카드 머리는 버튼이 없으면 열린 탭', () => {
+  const rows = (latest) => [
+    ...Array.from({ length: 12 }, (_, index) => ({ repositoryId: `x${index}`, displayName: `o/x${index}`, latest: null })),
+    { repositoryId: 'r1', displayName: 'o/r1', latest },
+  ];
+  assert.deepEqual(focusAfterClose(rowOpener('r1'), rows(null), false), { kind: 'row', repositoryId: 'r1', control: 'request', page: 2 });
+  assert.deepEqual(focusAfterClose(rowOpener('r1'), rows(summary({ repositoryId: 'r1' })), false), { kind: 'row', repositoryId: 'r1', control: 'expand', page: 2 });
+  const allowed = readAnalysis(analysis({ repositoryId: 'r1', processing: 'FAILED', retry: { allowed: true, reason: 'FAILURE_WITHOUT_RESULTS' } }));
+  assert.deepEqual(focusAfterClose(rowOpener('r1', 'retry'), rows(allowed), false), { kind: 'row', repositoryId: 'r1', control: 'retry', page: 2 });
+  assert.deepEqual(focusAfterClose(rowOpener('r1', 'retry'), rows(summary({ repositoryId: 'r1' })), false), { kind: 'row', repositoryId: 'r1', control: 'expand', page: 2 });
+  assert.deepEqual(focusAfterClose(rowOpener('r1'), rows(null).slice(0, 12), false), { kind: 'list-title' }, '목록에서 빠짐·검색으로 걸러짐');
+  assert.deepEqual(focusAfterClose(rowOpener('r1'), null, false), { kind: 'list-title' }, '목록을 읽지 못함');
+  assert.deepEqual(focusAfterClose({ place: 'header' }, rows(null), true), { kind: 'header-entry' });
+  assert.deepEqual(focusAfterClose({ place: 'header' }, rows(null), false), { kind: 'active-tab' });
 });

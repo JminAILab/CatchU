@@ -64,7 +64,7 @@ const hooks = registerHooks({
     return nextLoad(url, context);
   },
 });
-const { PublishScreen, createPublishModel, passthroughConsent, publishStatusLines } = await import(screenUrl.href);
+const { PublishScreen, PublishSteps, createPublishModel, passthroughConsent, publishStatusLines } = await import(screenUrl.href);
 const { PresetPickerView, PublishConfirmView, PublishDoneView, PublishFormView, SelectedPresetsView } = await import(viewUrl.href);
 hooks.deregister();
 
@@ -175,8 +175,8 @@ test("발행 실패 구분: 막힘 셋과 추출 미완료는 blockedSources를,
   ];
   for (const [response, failure] of cases) assert.deepEqual(publishOutcome(response), { kind: "failed", failure }, response.code ?? response.kind);
   for (const [, failure] of cases) assert.equal(publishFailureLines(failure)[0], PUBLISH_FAILED_TEXT, failure.kind);
-  assert.deepEqual(publishFailureLines({ kind: "catch-private", blockedSources: [] }), [PUBLISH_FAILED_TEXT, "비공개 Catch는 발행할 수 없습니다."]);
-  assert.equal(CATCH_PRIVATE_TEXT, "비공개 Catch는 발행할 수 없습니다.");
+  assert.deepEqual(publishFailureLines({ kind: "catch-private", blockedSources: [] }), [PUBLISH_FAILED_TEXT, "비공개 캐치카드는 발행할 수 없습니다."]);
+  assert.equal(CATCH_PRIVATE_TEXT, "비공개 캐치카드는 발행할 수 없습니다.");
   assert.deepEqual(publishFailureLines({ kind: "confirmation-required", blockedSources: [] }), [PUBLISH_FAILED_TEXT, CATCH_REJECTION_TEXT["confirmation-required"]]);
   assert.deepEqual(publishFailureLines({ kind: "source-restricted", blockedSources: [] }), [PUBLISH_FAILED_TEXT, "원본 저장소가 보호되어 지금은 공개할 수 없습니다."]);
   assert.deepEqual(publishFailureLines({ kind: "extraction-incomplete", blockedSources: [] }), [PUBLISH_FAILED_TEXT, PDF_EXTRACTION_INCOMPLETE_TEXT]);
@@ -307,7 +307,7 @@ test("BR4.5 확인 단계: 제목·비밀번호·만료와 「고른 프리셋�
   assert.match(html, /<dt>고른 프리셋과 순서<\/dt><dd><ol[^>]*data-testid="publish-confirm-presets"><li>포트폴리오<\/li><li>&lt;b&gt;자기소개서&lt;\/b&gt;<\/li><\/ol>/);
   assert.ok(html.includes('data-testid="publish-confirm-password">설정됨<'));
   assert.ok(html.includes(EXPIRY_NOTICE));
-  assert.doesNotMatch(html, /작성자 설명이 없는 Catch|publish-confirm-description-notice|publish-confirm-private-notice|항목 \(/);
+  assert.doesNotMatch(html, /작성자 설명이 없는 캐치카드|publish-confirm-description-notice|publish-confirm-private-notice|항목 \(/);
   assert.ok(!html.includes(PRIVATE_CATCH_NOTICE));
   assert.match(html, /data-testid="publish-submit"(?![^>]*disabled)/);
   // #632(2026-11-24 팀장 결정): 남는 「고치기」도 「수정」으로 바꿨다.
@@ -337,7 +337,7 @@ test("BR4.6 409 CATCH_PRIVATE blockedSources 한 줄: 목록을 한 번 다시 �
   assert.equal(state.title, "  발행본 제목  ");
   assert.equal(state.password, "secret-pass-1");
   assert.deepEqual(publishStatusLines(state.status, state.blockedLines), {
-    tone: "alert", lines: [PUBLISH_FAILED_TEXT, "비공개 Catch는 발행할 수 없습니다.", "‘자기소개서’ 프리셋의 ‘Catch C’ 때문에 발행할 수 없습니다."],
+    tone: "alert", lines: [PUBLISH_FAILED_TEXT, "비공개 캐치카드는 발행할 수 없습니다.", "‘자기소개서’ 프리셋의 ‘Catch C’ 때문에 발행할 수 없습니다."],
   });
   // 새 목록으로 체크박스 막힘도 다시 정한다. 고른 프리셋은 뺄 수 있게 막지 않는다.
   const html = pickerHtml(state.presets.items, state.selected);
@@ -347,7 +347,7 @@ test("BR4.6 409 CATCH_PRIVATE blockedSources 한 줄: 목록을 한 번 다시 �
     title: state.title, usePassword: true, password: state.password, disabled: false, statusLines: publishStatusLines(state.status, state.blockedLines),
     onTitle: noop, onUsePassword: noop, onPassword: noop, onNext: noop,
   }));
-  assert.match(form, /role="alert"[^>]*data-testid="publish-status"><p>발행되지 않았습니다<\/p><p>비공개 Catch는 발행할 수 없습니다\.<\/p><p>‘자기소개서’ 프리셋의 ‘Catch C’ 때문에 발행할 수 없습니다\.<\/p>/);
+  assert.match(form, /role="alert"[^>]*data-testid="publish-status"><p>발행되지 않았습니다<\/p><p>비공개 캐치카드는 발행할 수 없습니다\.<\/p><p>‘자기소개서’ 프리셋의 ‘Catch C’ 때문에 발행할 수 없습니다\.<\/p>/);
 });
 
 test("BR4.6 이름을 못 찾으면 자료 자리에 종류(Catch·텍스트 자료·PDF 자료), 프리셋 자리에 「고른 프리셋」을 쓰고, 다시 불러오기가 실패하면 지금 목록으로 찾는다", async () => {
@@ -356,8 +356,8 @@ test("BR4.6 이름을 못 찾으면 자료 자리에 종류(Catch·텍스트 자
     { presetId: P1, kind: "PDF_MATERIAL", sourceId: "s-1" }, { presetId: P1, kind: "CATCH", sourceId: "s-2" },
     { presetId: P1, kind: "TEXT_MATERIAL", sourceId: "s-3" }, { presetId: P3, kind: "CATCH", sourceId: "s-4" },
   ], presets), [
-    "‘<b>P</b>’ 프리셋의 ‘포트폴리오.pdf’ 때문에 발행할 수 없습니다.", "‘<b>P</b>’ 프리셋의 Catch 때문에 발행할 수 없습니다.",
-    "‘<b>P</b>’ 프리셋의 텍스트 자료 때문에 발행할 수 없습니다.", "고른 프리셋의 Catch 때문에 발행할 수 없습니다.",
+    "‘<b>P</b>’ 프리셋의 ‘포트폴리오.pdf’ 때문에 발행할 수 없습니다.", "‘<b>P</b>’ 프리셋의 캐치카드 때문에 발행할 수 없습니다.",
+    "‘<b>P</b>’ 프리셋의 텍스트 자료 때문에 발행할 수 없습니다.", "고른 프리셋의 캐치카드 때문에 발행할 수 없습니다.",
   ]);
   assert.ok(blockedSourceLines([{ presetId: P3, kind: "CATCH", sourceId: "x" }], []).every((line) => !line.includes("‘’")), "빈 따옴표를 만들지 않는다");
 
@@ -573,4 +573,82 @@ test("발행 중에는 고르기·순서를 바꾸지 않고, 막힘 줄은 같�
     title: "", usePassword: false, password: "", disabled: false, statusLines: lines, onTitle: noop, onUsePassword: noop, onPassword: noop, onNext: noop,
   }));
   assert.equal((form.match(/<p>같은 줄<\/p>/g) ?? []).length, 2);
+});
+
+test("#677 제목 없는 캐치카드는 「제목 없는 캐치카드」로, 종류 표시는 「캐치카드」로 보인다(api UNTITLED_CATCH_TITLE·snapshot-view KIND_LABELS와 같은 글)", async () => {
+  const { ITEM_KIND_LABELS, UNTITLED_CATCH, catchSourceOf } = await import(new URL("../src/features/publications/publish-sources.ts", import.meta.url).href);
+  assert.equal(UNTITLED_CATCH, "제목 없는 캐치카드");
+  assert.equal(ITEM_KIND_LABELS.CATCH, "캐치카드");
+  const source = catchSourceOf({
+    catchId: "c-untitled", title: null, visibility: "PUBLIC", mismatch: false, repositoryId: "r1", hasAuthorDescription: false,
+    restriction: null, confirmation: { workFactsConfirmed: true, contributionConfirmed: true },
+  });
+  assert.equal(source.title, "제목 없는 캐치카드");
+});
+
+// ── #682 PC 디자인 보완: 마크업은 여기서, 배치 규칙은 CSS 글로 본다(CSS 묶음은 시험에서 빈 객체다). 실제 배치는 브라우저에서 확인한다.
+const designCss = readFileSync(new URL("../src/features/publications/publication-design.module.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const wideCss = designCss.slice(designCss.indexOf("@media (min-width: 760px)"));
+const narrowCss = designCss.slice(0, designCss.indexOf("@media (min-width: 760px)"));
+
+test("#682 단계 표시: 지난 단계만 체크 그림·data-done·숨은 「(마침)」을 갖고, 지금 단계만 aria-current와 「(현재 단계)」를 갖는다", () => {
+  const items = (step) => [...renderToStaticMarkup(createElement(PublishSteps, { step })).matchAll(/<li[^>]*>.*?<\/li>/g)].map((m) => m[0]);
+  const edit = items("edit");
+  assert.equal(edit.length, 3);
+  assert.match(edit[0], /^<li aria-current="step"><span aria-hidden="true">1<\/span>입력<span class="visually-hidden"> \(현재 단계\)<\/span><\/li>$/);
+  for (const li of edit) assert.doesNotMatch(li, /data-done|마침|<svg/);
+  const confirm = items("confirm");
+  assert.match(confirm[0], /^<li data-done="true"><span aria-hidden="true"><svg[^>]*focusable="false"[^>]*>.*<\/svg><\/span>입력<span class="visually-hidden"> \(마침\)<\/span><\/li>$/);
+  assert.match(confirm[1], /^<li aria-current="step"><span aria-hidden="true">2<\/span>확인/);
+  assert.equal(confirm[2], '<li><span aria-hidden="true">3</span>완료</li>');
+  const done = items("done");
+  assert.deepEqual(done.map((li) => [/data-done="true"/.test(li), /\(마침\)/.test(li), /aria-current="step"/.test(li)]), [[true, true, false], [true, true, false], [false, false, true]]);
+  assert.match(renderToStaticMarkup(createElement(PublishSteps, { step: "done" })), /^<ol[^>]*aria-label="발행 단계">/);
+  assert.match(narrowCss, /\.steps \{ display: none; \}/);
+});
+
+test("#682 확인 표: 비밀번호 없음의 안내 칸은 같은 이름의 둘째 설명으로 남고, 모든 폭에서 값 열에 놓는 규칙이 있다", () => {
+  const html = renderToStaticMarkup(createElement(PublishConfirmView, {
+    presets: chosen([P1, "가"]), title: "지원용", usePassword: false, submitting: false, lockSeconds: 0, statusLines: null, onBack: noop, onSubmit: noop,
+  }));
+  const dl = html.slice(html.indexOf("<dl"), html.indexOf("</dl>"));
+  assert.deepEqual([...dl.matchAll(/<(dt|dd)[ >]/g)].map((m) => m[1]).join(" "), "dt dd dt dd dt dd dd dt dd");
+  assert.match(narrowCss, /\.details > dd \+ dd \{ grid-column: 2; \}/);
+});
+
+test("#682 완료 화면: 표는 여섯 행이고(CSS의 행 수와 같음) 상태는 표지 안에, 단추는 복사·열기 묶음 다음에 이동 묶음 순서로 있다", () => {
+  const html = renderToStaticMarkup(createElement(PublishDoneView, { result: { ...published(), title: "지원용" }, onNew() {} }));
+  assert.match(html, /data-testid="publish-done" data-state="ACTIVE"/);
+  assert.deepEqual([...html.matchAll(/<dt>([^<]*)<\/dt>/g)].map((m) => m[1]), ["제목", "링크 주소", "상태", "발행 시각", "만료 시각", "비밀번호"]);
+  assert.match(wideCss, /\.doneGrid > dl \{[^}]*grid-row: 2 \/ span 6;/);
+  // 복사 안내·직접 복사 칸이 떠도 링크 주소 행이 늘어나 「상태」 행을 밀지 않게, 단추 묶음은 폭을 정해 표 끝 행까지 걸친다.
+  assert.match(wideCss, /\.doneLinks \{[^}]*grid-row: 3 \/ span 5;[^}]*width: 230px;/);
+  assert.match(wideCss, /\.doneLinks > span:first-child > :not\(button\) \{ order: 1; flex-basis: 100%; \}/);
+  assert.match(wideCss, /\.doneGrid > p \{[^}]*grid-row: 8;/);
+  assert.match(html, /<dd data-testid="publish-result-state"><span[^>]*>유효<\/span><\/dd>/);
+  const order = [...html.matchAll(/data-testid="(publication-copy-url|publication-open-link|publish-result-detail-link|publish-result-list-link|publish-new-button)"/g)].map((m) => m[1]);
+  assert.deepEqual(order, ["publication-copy-url", "publication-open-link", "publish-result-detail-link", "publish-result-list-link", "publish-new-button"]);
+  assert.ok(html.indexOf("</dl>") < html.indexOf("publication-copy-url"), "단추는 표와 안내 뒤");
+  // 배치 바꾸기는 subgrid를 아는 브라우저에서만 하고, 묶음은 그 밖에서 없는 것처럼 놓인다(기존 한 줄 배치).
+  const block = wideCss.slice(wideCss.indexOf("@supports (grid-template-rows: subgrid)"));
+  assert.match(block, /\.doneGrid \{ display: grid;/);
+  assert.doesNotMatch(designCss.slice(0, designCss.indexOf("@supports (grid-template-rows: subgrid)")), /\.doneGrid/);
+  assert.match(narrowCss, /\.doneLinks, \.doneNav \{ display: contents; \}/);
+});
+
+test("#682 시안 값: 표 이름 열 120px, 유효 주소 남색, 제목 윗선은 760px 이상에만 두고 좁은 폭 규칙은 그대로다", () => {
+  // 표 이름 열: 확인·완료·상세가 함께 쓰는 표와, 완료 화면이 표의 열을 물려받는 바깥 격자가 같은 폭이어야 한다.
+  assert.match(wideCss, /\.details \{ grid-template-columns: 120px minmax\(0, 1fr\);/);
+  assert.match(wideCss, /\.doneGrid \{ display: grid; grid-template-columns: 120px minmax\(0, 1fr\) auto;/);
+  // 유효 주소는 남색, 중지·만료는 그 뒤 규칙이 회색으로 낮춘다.
+  assert.match(wideCss, /\.publicationRow > \.urlBox \{[^}]*color: #1b2a48;/);
+  assert.match(wideCss, /\.detailUrl \{[^}]*color: #1b2a48;/);
+  assert.ok(wideCss.indexOf('[data-state="EXPIRED"] .detailUrl { color: var(--color-muted); }') > wideCss.indexOf(".detailUrl { display: block;"));
+  // 제목 윗선: 위 여백과 [새로 발행]의 자리가 같은 값이어야 단추가 제목 줄에 놓인다.
+  assert.match(wideCss, /\.page \{[^}]*padding: 29px 32px 64px;/);
+  assert.match(wideCss, /\.page h1 \{ font-size: 28px; line-height: 1\.3; \}/);
+  assert.match(wideCss, /\.listNew \{ position: absolute; top: 29px; right: 32px; \}/);
+  // 120px 이름 칸에서 「고른 프리셋과 순서」가 「순 / 서」로 끊기지 않게 낱말 사이에서만 줄을 바꾼다(#688 리뷰).
+  assert.match(wideCss, /\.details dt \{[^}]*word-break: keep-all;/);
+  assert.doesNotMatch(narrowCss, /120px|#1b2a48|29px|keep-all/);
 });

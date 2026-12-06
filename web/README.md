@@ -127,16 +127,16 @@ PR 전에는 `npm run check`를 실행하고 결과를 PR 「확인」 칸에 �
 
 | 묶음 폴더 | 헤더 | 구성 (#55 10월 헤더 합의) |
 |---|---|---|
-| `src/app/(guest)/` | 비로그인 일반 | 왼쪽 로고(→ `/`) / 오른쪽 [Google로 시작하기](→ 로그인 진입). 내 자산·공유 링크·프로필은 없음 |
+| `src/app/(guest)/` | 비로그인 일반 | 로고(→ `/`)만 표시(#680). 소개 머리글은 유지. 내 자산·공유 링크·프로필 없음 |
 | `src/app/(member)/` | 로그인 일반·발행자 | 왼쪽 로고(→ `/home`)·내 자산·텍스트 자료(U4)·프리셋(발행 프리셋 U2)·발행본(U4)·JD 관리(U10) / 오른쪽 프로필. 10월의 [공유 링크]는 [발행본]으로 바뀌었고, 채용공고·알림은 뺐다(아래). 대표 구성 진입점은 없음 |
-| `src/app/s/` | 공유 링크 수신자 | 이동 없는 CatchU 브랜드만. 로그인 여부와 무관하며 로그인·프로필 버튼 없음 |
+| `src/app/s/` | 공유 링크 수신자 | 이동 없는 CatchU 브랜드 / 오른쪽 로그인·프로필(#638) |
 
-- **탭 아이콘:** `src/app/favicon.ico`(16·32px, 파란 원 안의 흰 U)와 `src/app/icon.png`(원형 U 심벌)를 Next가 모든 화면의 아이콘 링크로 내려 준다(#560). 바꾸려면 두 파일을 함께 바꾼다. `icon.png`는 소개 화면 마지막 안내의 심벌로도 쓴다.
+- **탭 아이콘:** `src/app/layout.tsx`의 `metadata.icons`에서만 정한다. `public/brand/catchu-icon-blue-16.png`·`catchu-icon-blue-32.png`(파란 도토리·흰 C·투명 배경)를 사용하고 shortcut은 16px PNG를 가리킨다. 소개의 마지막 심벌은 별도 `public/brand/catchu-symbol-blue.png`다.
 
 - **회원 화면 폭:** 창 폭 760px부터 지원한다. `(member)/layout.tsx`의 전용 CSS는 760px 미만에서만 헤더·본문 폭을 760px로 유지하고 문서 가로 스크롤을 허용한다. 760px 이상에서는 세로 스크롤바를 뺀 가용 폭에 맞추며, 헤더 메뉴는 글자 단위로 줄바꿈하지 않는다. 회원 화면 검증 폭은 760·1024·1536px이다. 비로그인·공유 링크 수신자 레이아웃에는 이 최소 폭을 적용하지 않는다([#412 회원 화면 범위](https://github.com/JminAILab/CatchU/issues/412)).
 - **채용공고·알림:** 두지 않는다. 10월에는 흐린 메뉴와 '개발 중인 기능입니다' 안내창을 두었는데(#55), 두 기능을 12월 요구사항에서 빼서 2026-11-16 팀장 결정으로 메뉴와 안내창(`src/components/notice-dialog/`)을 지웠다(#565).
 - **보낸 링크의 미리보기·검색 제외:** `src/app/s/layout.tsx`가 `/s/` 아래 모든 주소에 같은 탭 제목·미리보기 문구와 검색 제외 표시를 내려 준다([받은 사람 화면](src/features/recipient/README.md) 「동작」, #565).
-- **프로필:** 누르면 [프로필 보기](→ `/profile`)·[로그아웃] 메뉴가 열린다(#51). 제품은 미저장 확인 뒤 서버 로그아웃을 요청한다. 성공이 확정되면 인증 상태를 정리해 `/`로 보내고, 실패·결과 불명은 현재 화면에 안내한다([인증 화면](src/features/auth-screens/README.md)). 전환을 끈 빌드만 메모리 토큰을 지운다. 제품의 두 회원 셸은 `onLogout`을 연결한다. 이를 주지 않은 미리보기의 [로그아웃]은 연결 전 표시와 `aria-disabled`로 비활성이다.
+- **프로필:** 누르면 [프로필 보기](→ `/profile`)·[로그아웃] 메뉴가 열린다(#51). 제품은 미저장 확인 뒤 서버 로그아웃을 요청한다. 성공이 확정되면 인증 상태를 정리해 `/`로 보내고(받은 링크 화면은 현재 링크에 머문다, #638), 실패·결과 불명은 현재 화면에 안내한다([인증 화면](src/features/auth-screens/README.md)). 전환을 끈 빌드만 메모리 토큰을 지운다. 제품의 두 회원 셸은 `onLogout`을 연결한다. 이를 주지 않은 미리보기의 [로그아웃]은 연결 전 표시와 `aria-disabled`로 비활성이다.
 - **닫기 조작:** #51·#55의 미결을 [#171 A 담당 검토](https://github.com/JminAILab/CatchU/pull/171#pullrequestreview-5349302819)(9/29)로 정했다. 어느 방법으로 닫아도 창·메뉴만 닫고 현재 페이지·입력·필터·상세 상태는 그대로 둔다.
 
 | 대상 | 닫는 방법 | 초점 | 닫히지 않는 경우 |
@@ -156,7 +156,7 @@ PR 전에는 `npm run check`를 실행하고 결과를 PR 「확인」 칸에 �
 | `/login` | 로그인 진입 | A / 틀 D | 불필요 | 제안 | 회원 경로 가드의 이동 목적지. Google 로그인은 통합 시험 전환(아래 「공통 인증」)을 켰을 때만 연결되고 끄면 연결 전 표시(A, #287), 개발용 로그인은 `NEXT_PUBLIC_DEV_LOGIN_ENABLED=true`일 때만 |
 | `/google/callback` | Google 로그인 콜백 | A | 불필요 | 확정 | api `GOOGLE_REDIRECT_URI`와 같은 주소(로컬 `http://localhost:3000/google/callback`). 통합 시험 전환을 켰을 때만 열고 끄면 404. 주소의 `code`·`state`·`error`는 해석 뒤 지운다([인증 화면](src/features/auth-screens/README.md)) |
 | `/privacy` | 개인정보 처리방침 | A | 불필요 | 확정 | [#496 팀장 결정](https://github.com/JminAILab/CatchU/issues/496#issuecomment-6788199337). 첫 화면 바닥글 링크의 목적지이며 Google 로그인 앱 Branding에 적는 방침 주소. 글은 팀장 확정 문구 그대로다([개인정보 처리방침](src/features/privacy/README.md)) |
-| `/home` | 로그인 후 홈 | D | 필요 | 제안 | CTA는 내 자산의 저장소 연결 관리로 이동(확정). GitHub 미연동·재연동 필요는 연동 화면(`/profile/github`)으로 이동하되, 공통 인증 통합 시험 전환을 끄면 비활성과 이유를 보인다([홈](src/features/home/README.md)) |
+| `/home` | 로그인 후 홈 | D | 필요 | 제안 | CTA는 내 자산의 저장소 관리로 이동(확정). GitHub 미연동·재연동 필요는 연동 화면(`/profile/github`)으로 이동하되, 공통 인증 통합 시험 전환을 끄면 비활성과 이유를 보인다([홈](src/features/home/README.md)) |
 | `/profile/setup` | 최초 프로필 입력 (W02) | A | 필요 | 제안 | 저장 성공 후 회원 정보를 다시 불러온 뒤 `/home` |
 | `/profile` | 상세 프로필 (W02-P) | A | 필요 | 제안 | 프로필 메뉴 [프로필 보기]의 목적지. 수정(`/profile/edit`)·GitHub 연동(`/profile/github`)·Claude 연결(`/profile/claude`)로 진입하는 링크를 둔다 |
 | `/profile/edit` | 프로필 수정 (W02) | A | 필요 | 제안 | 저장 성공·취소 후 `/profile`로 복귀하고, 저장 실패 시 이 화면과 입력을 유지 |
@@ -164,7 +164,7 @@ PR 전에는 `npm run check`를 실행하고 결과를 PR 「확인」 칸에 �
 | `/github/callback` | GitHub 연동 콜백 | A | 필요 | 제안 | api `GITHUB_OAUTH_CALLBACK_URL`의 목적지. 처리 뒤 주소의 `code`·`state`를 지운다. `next`에 싣지 않는다 |
 | `/profile/claude` | Claude 연결 관리 | U6 | 필요 | 확정 | 상태, MCP 주소 복사, 확인 뒤 전체 해제. 상세 프로필과 시작 안내에서 이어 준다([Claude 연결](src/features/claude-connection/README.md)) |
 | `/profile/claude/authorize` | Claude 연결 승인 | U6 | 필요 | 확정 | api `/authorize`가 쿼리(`client_id`·`redirect_uri`·`state`·`code_challenge`·`resource`)와 함께 보내는 주소. 로그인이 안 됐으면 로그인 화면을 거쳐 돌아온다 |
-| `/assets` | 내 자산 (Catch 목록) | B / 연결 관리 D | 필요 | 제안 | Catch 목록과 저장소 연결 관리만 표시. 자산 종류 탭은 #416 팀장 요청(2026-11-03)으로 지웠고 예전 `tab` 쿼리는 무시한다 |
+| `/assets` | 내 자산 (Catch 목록) | B / 저장소 관리 D | 필요 | 제안 | Catch 목록과 저장소 관리만 표시. 자산 종류 탭은 #416 팀장 요청(2026-11-03)으로 지웠고 예전 `tab` 쿼리는 무시한다 |
 | `/assets?repositoryId=…` | 저장소 필터 | B | 필요 | 제안 | PR #156의 B 제안. 값은 저장소 식별자 |
 | `/assets?catchId=…` | Catch 상세 모달 | B | 필요 | 제안 | PR #156 제안: 닫으면 `catchId`만 제거하고 필터 유지. 새로고침·뒤로 가기·재로그인 후 상태 유지는 확정 |
 | `/materials` | 텍스트 자료 목록·편집 | U4 | 필요 | 확정 | U4 담당 결정 D3(2026-10-29, [U4 코드 요약](../aidlc/spaces/default/intents/260925-intent-12/construction/u4-publication-link/code-generation/code-summary.md) 「구현 결정과 설계 후속 변경 기록」). 목록과 편집을 한 화면에 둔다([텍스트 자료](src/features/materials/README.md)) |
@@ -183,7 +183,8 @@ PR 전에는 `npm run check`를 실행하고 결과를 PR 「확인」 칸에 �
 - 복귀 주소는 `/login?next=<인코딩한 경로>`로 넘기고 서비스 안 회원 경로만 허용한다. 토큰·grant는 주소에 넣지 않는다.
 - 이름이 저장된 회원만 로그인 후 `next`로 복귀한다. 유효하지 않은 `next`는 `/home`으로 보내며, 최초 프로필 입력(`/profile/setup`)을 거친 경우에도 `/home`으로 이동한다.
 - 최초 프로필 입력은 저장에 성공하면 회원 정보(`GET /v1/me`)를 다시 불러온 뒤 `/home`으로 이동한다. 저장 전의 빈 이름 응답 때문에 `/profile/setup`으로 되돌아가지 않게 하기 위해서다([#171 A 담당 검토](https://github.com/JminAILab/CatchU/pull/171#pullrequestreview-5349302819)).
-- 저장소 연결 관리는 별도 주소 없이 `/assets` 안 모달이다. 모달 열림을 주소에 기록하지 않으며 GitHub 연동 복귀 때 자동으로 열지 않는다.
+- 받은 링크에서 시작한 로그인은 위 두 항목의 `/home` 대신 그 링크로 돌아간다(#638).
+- 저장소 관리는 별도 주소 없이 `/assets` 안의 두 탭과 동의 모달이다(#665). 탭·모달을 주소에 기록하지 않고 GitHub 연동 복귀 때 모달을 자동으로 열지 않는다.
 
 ## 공통 응답 해석 (#88)
 

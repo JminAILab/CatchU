@@ -27,7 +27,7 @@ test('명세 details만 전달한다', async () => {
 const P = '11111111-1111-4111-8111-111111111111';
 const S = '22222222-2222-4222-8222-222222222222';
 const blocked = (blockedSources, status = 409, code = 'CATCH_PRIVATE') =>
-  readApiResponse(Response.json({ code, message: '비공개 Catch는 발행할 수 없습니다.', details: { blockedSources } }, { status }));
+  readApiResponse(Response.json({ code, message: '비공개 캐치카드는 발행할 수 없습니다.', details: { blockedSources } }, { status }));
 
 test('blockedSources는 presetId·kind·sourceId 세 칸만 옮기고 남는 속성은 버린다', async () => {
   const result = await blocked([
@@ -35,7 +35,7 @@ test('blockedSources는 presetId·kind·sourceId 세 칸만 옮기고 남는 속
     { presetId: P, kind: 'TEXT_MATERIAL', sourceId: S }, { presetId: P, kind: 'PDF_MATERIAL', sourceId: S },
   ]);
   assert.deepEqual(result, {
-    kind: 'api-error', status: 409, code: 'CATCH_PRIVATE', message: '비공개 Catch는 발행할 수 없습니다.',
+    kind: 'api-error', status: 409, code: 'CATCH_PRIVATE', message: '비공개 캐치카드는 발행할 수 없습니다.',
     details: { blockedSources: [{ presetId: P, kind: 'CATCH', sourceId: S }, { presetId: P, kind: 'TEXT_MATERIAL', sourceId: S }, { presetId: P, kind: 'PDF_MATERIAL', sourceId: S }] },
   });
   // 추출 미완료 400은 violations와 함께 온다.

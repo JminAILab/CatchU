@@ -34,7 +34,7 @@ test("[탈퇴하기] 뒤 실패면 이동하지 않고 확인창을 닫아 안�
 const { WithdrawalView, WithdrawnNotice } = await load("features/withdrawal/withdrawal-view.tsx");
 const { WithdrawalSection } = await load("features/withdrawal/withdrawal-section.tsx");
 
-test("회원 정보 화면의 탈퇴 영역은 처음에 [탈퇴] 버튼만 보이고 확인창·안내는 없다", () => {
+test("회원 정보 화면의 탈퇴 영역은 제목·설명·[탈퇴] 버튼을 보이고 확인창·오류는 없다", () => {
   const html = renderToStaticMarkup(createElement(WithdrawalSection));
   assert.ok(html.includes('data-testid="withdrawal-open-button"'));
   assert.ok(!html.includes("withdrawal-confirm") && !html.includes('role="alert"'));

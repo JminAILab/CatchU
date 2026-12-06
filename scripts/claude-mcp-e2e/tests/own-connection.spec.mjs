@@ -45,7 +45,7 @@ test('흐름 가: 승인 화면에서 취소하면 합성 Claude가 승인 코�
     await step('연결 관리 화면에서 연결이 없다고 보인다', async () => {
       await page.goto(`${settings.webOrigin}/profile/claude`);
       await expect(page.getByRole('heading', { level: 1, name: 'Claude 연결', exact: true })).toBeVisible();
-      await expect(page.getByText('연결되어 있지 않습니다', { exact: true })).toBeVisible();
+      await expect(page.getByRole('paragraph').filter({ hasText: /^연결되어 있지 않습니다$/ })).toBeVisible();
     });
   } finally {
     await context.close();

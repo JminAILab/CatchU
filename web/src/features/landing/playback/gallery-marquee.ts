@@ -35,7 +35,7 @@ export function mountGalleryMarquee(page: HTMLElement, scope: Scope, motion: Mot
     track.style.transform = reduce ? "none" : `translate3d(${-offset}px,0,0)`;
     button.textContent = paused ? "재생" : "일시정지";
     button.setAttribute("aria-pressed", String(paused));
-    button.setAttribute("aria-label", paused ? "Catch 예시 카드 이동 재생" : "Catch 예시 카드 이동 일시정지");
+    button.setAttribute("aria-label", paused ? "캐치카드 예시 이동 재생" : "캐치카드 예시 이동 일시정지");
     gallery.dataset.state = reduce ? "reduced" : paused ? "user-paused" : document.hidden ? "tab-hidden" : !visible() ? "offscreen" : "playing";
   };
 

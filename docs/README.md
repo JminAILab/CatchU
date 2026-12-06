@@ -6,6 +6,8 @@
 
 | 문서 | 무엇인가 | 지위 |
 |---|---|---|
+| [용어](CatchU_용어.md) | 제품 용어의 정본 — 캐치(GitHub 기록에서 작업마다 한 일과 근거를 잡아내는 일)와 캐치카드(작업마다 생기는 카드), 코드 이름과 옛 이름 읽는 법 | **확정** (12-02 팀장 결정) · 새 Catch 요구사항 「Catch 정의」의 이름을 캐치카드로 바꾸고 첫 문장과 발행 규칙 한 문장을 고쳐 씀(고르기·판단·코드 자리·증명하지 않음과 원칙 넷은 그대로, 승인 기록은 고치지 않음) · 코드 이름은 바꾸지 않음 |
+| [PC·모바일 디자인 검토 자료](design/2026-12-02-mobile-proposal/README.md) | Paperlogy·PC 글자 크기·도토리 로고·버튼·소개 문구를 반영한 HTML과 대표 캡처 | **검토 자료** · 서비스 반영은 별도 · #641 기기 검증 완료를 뜻하지 않음 |
 | [11월 개발 범위 결정](CatchU_11월_범위_결정.md) | 10월 MVP 이후 개발할 기능 범위, 대체하는 12월 요구사항, 프로젝트 목표에서 제외한 기능, 개발 담당자에게 맡긴 것 | **확정** (10-21 팀장 결정, 10-22·23 변경) · 12월 요구사항 재승인의 입력, 재승인 뒤 기록 · 11월 기능 구현은 재승인 뒤 시작 · 공수·일정은 다루지 않음 |
 | [결정과 근거](CatchU_결정과_근거.md) | 기술을 왜 골랐고 무엇을 버렸나, AI와 어떻게 일했고 사람은 무엇을 정했나, 구조와 자료 흐름이 어떻게 생겼나를 「질문 → 답 → 근거 문서」로 모은 한 장과 구성 그림 | **안내** (11-16) · 새 결정을 담지 않음, 답은 근거 문서를 줄인 것이고 어긋나면 근거 문서가 이김 |
 | [12월 승인 문서 안내](CatchU_12월_승인문서_안내.md) | 승인 요구사항·사용자 스토리·마감 구분·후속 미결·승인 및 정지 기록의 읽기 순서 | **안내** · 승인 원본은 `aidlc/`, 제품 구현·일정 검증 완료를 뜻하지 않음 · 10-24 요구사항 재승인, Construction 이후 11-14 intent 보관 |
@@ -86,10 +88,10 @@ PR 본문에, 판본은 git 이력에 남는다.
 - 10월 MVP 구현 기준: [10월 요구사항](../aidlc/spaces/default/intents/260914-catchu-october-mvp/inception/requirements-analysis/requirements.md)와 해당 intent의 승인된 설계·계약 및 후속 결정을 사용한다.
 - 12월 확장 기준: [12월 요구사항](../aidlc/spaces/default/intents/260925-intent-12/inception/requirements-analysis/requirements.md)과 [사용자 스토리](../aidlc/spaces/default/intents/260925-intent-12/inception/user-stories/stories.md)는 2026-09-28 승인 뒤 [11월 개발 범위 결정](CatchU_11월_범위_결정.md)을 반영해 2026-10-24 재승인됐다. 같은 intent에서 도메인 설계·Unit 나누기·계약 설계·납품 계획까지 2026-10-26 승인했고, 11월 기능 구현은 이 기준으로 AI-DLC 팀 방식으로 했고, 이 intent는 2026-11-14에 보관했다. 읽기 순서·마감 구분·적용 경계는 [12월 승인 문서 안내](CatchU_12월_승인문서_안내.md)를 따른다. 12월 계약은 10월 계약 파일을 고치지 않으며, 대체는 해당 Unit을 구현할 때 적용한다. 9월 승인판은 git 이력에 보존한다.
 - Catch 개편 기준: [Catch 개편 요구사항](../aidlc/spaces/default/intents/261103-catch-redesign/inception/requirements-analysis/requirements.md)(2026-11-03 승인). 같은 작업의 중복 Catch 막기와 Catch 제목·작업 사실·설명 초안을 다룬다. 12월 요구사항에서 바꾼 곳은 그 문서 「대체하는 기준」에 있다. 입력은 [`ai-dlc-input-catch/`](ai-dlc-input-catch/README.md).
-- 새 Catch 기준: [새 Catch 요구사항](../aidlc/spaces/default/intents/261109-new-catch/inception/requirements-analysis/requirements.md)(2026-11-09 승인). 지금 Catch 정의와 작성자 설명·발행·면접관 화면을 다룬다. 앞의 요구사항에서 바꾼 곳은 그 문서 「다시 여는 결정」에 있다. 입력은 [`ai-dlc-input-catch/`](ai-dlc-input-catch/README.md).
+- 새 Catch 기준: [새 Catch 요구사항](../aidlc/spaces/default/intents/261109-new-catch/inception/requirements-analysis/requirements.md)(2026-11-09 승인). 승인 당시의 Catch 정의와 작성자 설명·발행·면접관 화면을 다룬다. 앞의 요구사항에서 바꾼 곳은 그 문서 「다시 여는 결정」에 있다. 입력은 [`ai-dlc-input-catch/`](ai-dlc-input-catch/README.md). 2026-12-02 팀장 결정으로 결과물 이름 「Catch」를 「캐치카드」로 바꿨다(뜻은 그대로). 지금 정의·이름·읽는 법은 [용어](CatchU_용어.md)를 따르고 승인 기록은 고치지 않는다.
 - 10월 MVP에 적용하는 범위·순서·착수 조건은 후속 intent의 [scope-document.md](../aidlc/spaces/default/intents/260914-catchu-october-mvp/ideation/scope-definition/scope-document.md)·[intent-backlog.md](../aidlc/spaces/default/intents/260914-catchu-october-mvp/ideation/scope-definition/intent-backlog.md)와 연결된 후속 결정을 확인한다. 산출물에 남은 작성 당시 지위와 현재 승인 여부를 구분하고, 승인 여부는 해당 intent의 `aidlc-state.md`·`audit/` 기록에서 확인한다.
 - 승인된 AI-DLC 산출물이 `docs/`의 기존 기준을 대체하는 경우, 대체 대상·범위·적용 시점·승인 근거를 해당 `docs/` 문서의 본문이나 「결정 이력」에 명시한다. 명시되지 않은 충돌에는 자동 우선순위를 적용하지 않고 미결로 표시해 Slack에 올린다.
-- 현재 명시된 항목: 레포 컨벤션 §1의 Next.js·NestJS·FastAPI는 2026-09-13 확정이고, 배포 대상은 2026-10-06 NCP에서 AWS로 바꿨다(해당 문서 결정 이력 및 [MVP 입력](ai-dlc-input-mvp/CatchU_mvp_input.md) 참조). 승인된 AI-DLC 기록에 남은 배포 대상 NCP는 이 결정이 대체하며, 기록은 소급 수정하지 않는다. KPI v4.1의 초안 지위는 그대로다. AI-DLC의 후속 intent에서 검토 자료로 쓰려면 입력 문서에 필요한 내용·지위·출처·기준 커밋을 옮겨 적는다. 링크만으로는 AI-DLC가 원문을 읽지 않는다.
+- 현재 명시된 항목: 레포 컨벤션 §1의 Next.js·NestJS·FastAPI는 2026-09-13 확정이고, 배포 대상은 2026-10-06 NCP에서 AWS로 바꿨다(해당 문서 결정 이력 및 [MVP 입력](ai-dlc-input-mvp/CatchU_mvp_input.md) 참조). 승인된 AI-DLC 기록에 남은 배포 대상 NCP는 이 결정이 대체하며, 기록은 소급 수정하지 않는다. 승인된 AI-DLC 기록에 남은 결과물 이름 Catch는 2026-12-02 팀장 결정([#677](https://github.com/JminAILab/CatchU/issues/677))으로 캐치카드로 바뀌었다. 이름만 바뀌었으니 각 기록의 Catch는 그 기록 때의 뜻으로 읽고, 기록은 소급 수정하지 않는다. 읽는 법은 [용어](CatchU_용어.md)를 따른다. KPI v4.1의 초안 지위는 그대로다. AI-DLC의 후속 intent에서 검토 자료로 쓰려면 입력 문서에 필요한 내용·지위·출처·기준 커밋을 옮겨 적는다. 링크만으로는 AI-DLC가 원문을 읽지 않는다.
 
 ## 정리 기록
 
@@ -115,6 +117,8 @@ PR 본문에, 판본은 git 이력에 남는다.
 
 - **2026-11-20** — [팀장 리뷰](https://github.com/JminAILab/CatchU/pull/624#pullrequestreview-5989038307)에 따라 통합 검증표의 지위를 10월 MVP 검증 계획 기록으로 바꾸고 M1 실행·전체 MVP 미실행·12월 통합 확인을 구분했다. 당시 IV 행·선행·담당 확인 기록은 고치지 않았다.
 
+- **2026-12-02** — 팀장 결정([#677](https://github.com/JminAILab/CatchU/issues/677))으로 결과물 이름이 「Catch」에서 「캐치카드」로 바뀌어, [용어](CatchU_용어.md)를 새로 두고 문서 목록·「AI-DLC 산출물과의 관계」·「문서 작성 규칙」에 연결했다. 이 문서의 나머지 결과물 뜻 Catch(문서 목록의 작업동일성 줄, 「AI-DLC 산출물과의 관계」의 Catch 개편 줄)와 「처음 읽는다면」의 정의 안내, 다른 현행 문서는 같은 이슈의 다음 PR에서 고친다. 승인 기록은 고치지 않았다.
+
 ## 규칙
 
 - 문서도 코드와 같은 규칙 — 브랜치 → PR → dev 머지 (브랜치 이름 `docs/파일명`)
@@ -129,6 +133,8 @@ PR 본문에, 판본은 git 이력에 남는다.
 레포 밖 문서(개인 노트, 회의록, 지침 등)를 근거로 쓸 때는
 조항 번호나 문서명만 남기지 말고 그 내용을 문장 안에 풀어 쓴다.
 판정 기준: **이 레포만 클론한 팀원이 이 문장에서 막히는가.**
+
+제품 용어(캐치·캐치카드, 코드 이름과 옛 이름 읽는 법)는 [용어](CatchU_용어.md)를 따른다. 화면 글자·이슈·PR·커밋 메시지·코드 주석을 쓸 때도 같다.
 
 프로젝트의 실행 상태·담당·막힘·일정은 GitHub Issue·Projects에서 확인하며 문서에 중복 관리하지 않는다([작업관리](CatchU_작업관리.md)). 설계의 미결과 결정 근거는 해당 원본에 남긴다.
 AI-DLC 워크플로우의 현재 단계·승인 기록은 `aidlc/`의 `aidlc-state.md`와 `audit/`에서 확인한다. 실행 보드의 완료와 공식 단계 승인은 구분한다.

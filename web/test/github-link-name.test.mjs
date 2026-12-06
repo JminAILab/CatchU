@@ -3,12 +3,13 @@
 // 먼저 정한 시나리오·기대 결과·실패 조건(US2.2·US2.3 수락 기준, BR2.1~BR2.8·BR3.1, 보안 설계 1.2·1.3, NFR5.2~NFR5.4, Unit 시험 안내 「실패 조건」 링크 이름).
 // 세부 시험 코드는 구현 뒤 쓴다.
 //
-// - 기대: 표의 꼴과 정확히 맞는 주소만 「파일 · 줄 · 판본」·「경로 끝 · 판본」·「커밋 xxxxxxx」·「PR #n」 이름이고, 다른 저장소면 앞에 그 저장소가 붙는다.
+// - 기대: 표의 꼴과 정확히 맞는 주소만 「파일 · 줄 · 판본」·「경로 끝 · 판본」·「커밋」·「바뀐 줄 n–m」·「PR #n」 이름이고, 다른 저장소면 앞에 그 저장소가 붙는다.
+//         (#672) 커밋 링크와 커밋 화면 바뀐 줄 링크의 이름에는 커밋 식별값이 없다. 파일·폴더 링크의 「판본 …」은 남는다.
 //         질의는 이름에서 무시하고 링크 대상에는 남는다. 경로는 마디마다 풀어 이름에만 쓰고, 풀리지 않는 마디는 원문이며, 제어·서식 문자는 이름에서 지운다.
 //         링크 요소의 href·title은 원래 주소이고 새 탭 속성과 숨은 「(새 탭)」이 있다.
 //         (#634) 편집 화면 링크 목록과 링크 모으기는 없앴다. 면접관 화면이 링크를 찾는 `splitGithubLinks`로 글 속 주소의 범위를 본다.
 // - 실패 조건: 이름이 원래 주소와 다른 곳을 가리킴(다른 저장소인데 앞붙임 없음), 이름에 제어·방향 바꿈 문자가 보임, 포트·표 밖 꼴 주소가 이름으로 바뀜,
-//         링크 대상에서 질의가 빠짐, 이름 계산이 입력 글을 바꿈.
+//         링크 대상에서 질의가 빠짐, 이름 계산이 입력 글을 바꿈, 커밋 링크 이름에 커밋 식별값이 보임(#672).
 //
 // GitHub 주소는 모두 합성(`o/r`, `other/lib`)이고 네트워크를 쓰지 않는다. 링크 요소는 서버 렌더링으로만 본다.
 import assert from "node:assert/strict";
@@ -55,11 +56,12 @@ test("AC2.2.1 파일 줄 범위 링크는 「파일 이름 · L시작–끝 · �
   assert.equal(name(`https://github.com/o/r/blob/${FULL}/src/CreateArticlePage.vue#L40-L58`), "CreateArticlePage.vue · L40–58 · 판본 ba6bba8");
 });
 
-test("한 줄 링크는 「L줄」이고 줄 없는 파일 링크는 「경로 끝 이름 · 판본」이며 PR 링크는 「PR #번호」다", () => {
+test("한 줄 링크는 「L줄」이고 줄 없는 파일 링크는 「경로 끝 이름 · 판본」이며 PR 링크는 「PR #번호」, 커밋 링크는 식별값 없이 「커밋」이다(#672)", () => {
   assert.equal(name("https://github.com/o/r/blob/ba6bba8/a.ts#L3"), "a.ts · L3 · 판본 ba6bba8");
   assert.equal(name("https://github.com/o/r/blob/BA6BBA8/a.ts"), "a.ts · 판본 ba6bba8");
   assert.equal(name("https://github.com/o/r/pull/12"), "PR #12");
-  assert.equal(name(`https://github.com/o/r/commit/${FULL.toUpperCase()}`), "커밋 ba6bba8");
+  assert.equal(name(`https://github.com/o/r/commit/${FULL.toUpperCase()}`), "커밋");
+  assert.equal(name("https://github.com/o/r/commit/ba6bba8"), "커밋", "7자 식별값");
 });
 
 test("AC2.2.2 판본 자리가 16진수 7~40자가 아니면 브랜치 이름이다(폴더 링크 포함)", () => {
@@ -72,7 +74,7 @@ test("AC2.2.2 판본 자리가 16진수 7~40자가 아니면 브랜치 이름이
 });
 
 test("AC2.2.3 근거 저장소와 다른 저장소의 링크는 앞에 「소유자/저장소 · 」를 붙이고, 대소문자만 다르면 붙이지 않는다", () => {
-  assert.equal(name("https://github.com/other/lib/commit/1a2b3c4d5e6f"), "other/lib · 커밋 1a2b3c4");
+  assert.equal(name("https://github.com/other/lib/commit/1a2b3c4d5e6f"), "other/lib · 커밋");
   assert.equal(name("https://github.com/O/R/pull/1", "o/r"), "PR #1");
   assert.equal(name("https://github.com/o/r/pull/1", "O/R"), "PR #1");
   // 근거 저장소를 모르면(근거에 GitHub 주소가 없음) 붙이지 않는다.
@@ -120,13 +122,20 @@ test("표의 꼴과 맞지 않는 주소(다른 조각·뒤 경로·경로 없�
 const DIFF = "#diff-" + "a".repeat(64);
 const COMMIT = "https://github.com/o/r/commit/087400133eaaacea31ff8d687f4d7a7a9c5fc359";
 
-test("커밋 화면 바뀐 줄 주소는 「커밋 앞 7자 · 바뀐 줄 시작–끝」, 한 줄이면 「바뀐 줄 줄」, L 쪽은 「이전 줄」이다", () => {
-  assert.equal(name(`${COMMIT}${DIFF}R16-R23`), "커밋 0874001 · 바뀐 줄 16–23");
-  assert.equal(name(`${COMMIT}${DIFF}R16`), "커밋 0874001 · 바뀐 줄 16");
-  assert.equal(name(`${COMMIT}${DIFF}L16-L23`), "커밋 0874001 · 이전 줄 16–23");
-  assert.equal(name(`${COMMIT}${DIFF}L7`), "커밋 0874001 · 이전 줄 7");
-  assert.equal(name(`${COMMIT}?w=1${DIFF}R16-R23`), "커밋 0874001 · 바뀐 줄 16–23", "질의는 이름에서 무시한다");
+test("커밋 화면 바뀐 줄 주소는 식별값 없이 「바뀐 줄 시작–끝」, 한 줄이면 「바뀐 줄 줄」, L 쪽은 「이전 줄」이다(#672)", () => {
+  assert.equal(name(`${COMMIT}${DIFF}R16-R23`), "바뀐 줄 16–23");
+  assert.equal(name(`${COMMIT}${DIFF}R16`), "바뀐 줄 16");
+  assert.equal(name(`${COMMIT}${DIFF}L16-L23`), "이전 줄 16–23");
+  assert.equal(name(`${COMMIT}${DIFF}L7`), "이전 줄 7");
+  assert.equal(name(`${COMMIT}?w=1${DIFF}R16-R23`), "바뀐 줄 16–23", "질의는 이름에서 무시한다");
+  assert.equal(name(`https://github.com/o/r/commit/ba6bba8${DIFF}R16`), "바뀐 줄 16", "7자 식별값");
   assert.deepEqual(linksIn(`${COMMIT}${DIFF}R16-R23 SET_TOKEN.ts 토큰 저장 순서`), [`${COMMIT}${DIFF}R16-R23`], "글 속 주소는 조각까지 한 링크다");
+});
+
+test("커밋 자리가 식별값 꼴(16진수 7~40자)이 아니면 지금처럼 「브랜치 …」를 앞에 둔다(#672 밖)", () => {
+  assert.equal(name("https://github.com/o/r/commit/main"), "브랜치 main");
+  assert.equal(name(`https://github.com/o/r/commit/main${DIFF}R16`), "브랜치 main · 바뀐 줄 16");
+  assert.equal(name("https://github.com/o/r/commit/abc123"), "브랜치 abc123", "16진수지만 7자 미만");
 });
 
 test("커밋 화면 주소라도 L·R이 섞인 범위, 줄 번호 없는 #diff-…, 64자가 아닌 파일 자리는 주소 전체다", () => {
@@ -137,7 +146,7 @@ test("커밋 화면 주소라도 L·R이 섞인 범위, 줄 번호 없는 #diff-
 });
 
 test("커밋 화면 바뀐 줄 주소도 다른 저장소면 앞에 「소유자/저장소 · 」를 붙이고 포트가 들면 주소 전체다", () => {
-  assert.equal(name(`https://github.com/other/lib/commit/1a2b3c4d${DIFF}R5`), "other/lib · 커밋 1a2b3c4 · 바뀐 줄 5");
+  assert.equal(name(`https://github.com/other/lib/commit/1a2b3c4d${DIFF}R5`), "other/lib · 바뀐 줄 5");
   const withPort = `https://github.com:8443/o/r/commit/1a2b3c4d${DIFF}R5`;
   assert.equal(name(withPort), withPort);
 });

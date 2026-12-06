@@ -1768,7 +1768,7 @@ def whole_scenario() -> Scenario:
 def test_s6_record_failing_only_the_whole_check_stays_the_title() -> None:
     """S6: 기록의 글이 RECORD_WHOLE만 0.4이고 후보가 모두 0.9 미만이면 제목은 그 기록의 글, 둘째 줄은 남는다."""
     judge = SyntheticJudge(
-        answers(RECORD_WHAT=0.8, RECORD_WHOLE=0.4, TITLE_CHOICE=choose("t1", 0.6))
+        answers(RECORD_WHAT=0.95, RECORD_WHOLE=0.4, TITLE_CHOICE=choose("t1", 0.6))
     )
 
     case, _ = ai_case(whole_scenario(), three_sentences, judge=judge)
@@ -1787,7 +1787,7 @@ def test_s6_record_failing_only_the_whole_check_stays_the_title() -> None:
 def test_record_failing_the_whole_check_yields_to_a_chosen_ai_title() -> None:
     """BR3.4: 전체 미달 기록의 글보다 0.9 이상인 AI 후보가 앞선다. 둘째 줄은 전체 미달만으로 지우지 않는다."""
     judge = SyntheticJudge(
-        answers(RECORD_WHAT=0.8, RECORD_WHOLE=0.4, TITLE_CHOICE=choose("t2", 0.95))
+        answers(RECORD_WHAT=0.95, RECORD_WHOLE=0.4, TITLE_CHOICE=choose("t2", 0.95))
     )
 
     case, _ = ai_case(whole_scenario(), three_sentences, judge=judge)
@@ -1795,6 +1795,52 @@ def test_record_failing_the_whole_check_yields_to_a_chosen_ai_title() -> None:
     each = case.output.candidates[0]
     assert each.title == "alpha 줄 수정"
     assert len(each.work_facts) == 2
+
+
+@pytest.mark.parametrize(
+    ("what", "source"), [(0.9, "RECORD"), (0.89, "RECORD_LOW"), (0.5, "RECORD_LOW")]
+)
+def test_record_below_0_9_stays_the_title_only_without_an_ai_title(
+    what: float, source: str
+) -> None:
+    """#706: 기록의 글은 RECORD_WHAT 0.9 이상이어야 첫째 제목이다. 0.5 이상 0.9 미만이면 AI 후보 뒤로 밀리지만, 0.9
+    이상인 후보가 없으면 조각 제목보다 먼저 제목이 된다. 둘째 줄은 0.5 기준이라 지우지 않는다."""
+    judge = SyntheticJudge(answers(RECORD_WHAT=what, TITLE_CHOICE=choose("t1", 0.6)))
+
+    case, _ = ai_case(record_pull(short("alpha")), three_sentences, judge=judge)
+
+    each = generated(case, 3)
+    assert each.title == RECORD_TITLE
+    assert entry(case, 3)["workFacts"] == ["PR #3, 상태 열림", SECOND_LINE]
+    assert case.run.report.second_lines_removed == 0
+    assert case.run.report.title_sources == Counter({source: 1})
+
+
+def test_record_below_0_9_yields_to_a_chosen_ai_title() -> None:
+    """#706: RECORD_WHAT 0.7인 기록의 글보다 0.9 이상인 AI 후보가 앞선다. 둘째 줄은 남는다."""
+    judge = SyntheticJudge(answers(RECORD_WHAT=0.7, TITLE_CHOICE=choose("t1", 0.93)))
+
+    case, _ = ai_case(record_pull(short("alpha")), three_sentences, judge=judge)
+
+    each = generated(case, 3)
+    assert each.title == "alpha 값 변경"
+    assert entry(case, 3)["workFacts"] == ["PR #3, 상태 열림", SECOND_LINE]
+    assert case.run.report.second_lines_removed == 0
+    assert case.run.report.title_sources == Counter({"AI": 1})
+
+
+def test_record_below_0_9_and_failing_the_whole_check_counts_as_low() -> None:
+    """#706: 첫째 제목 미달과 전체 미달이 함께면 밀린 기록의 글이고 출처는 RECORD_LOW로 센다."""
+    judge = SyntheticJudge(
+        answers(RECORD_WHAT=0.8, RECORD_WHOLE=0.4, TITLE_CHOICE=choose("t1", 0.6))
+    )
+
+    case, _ = ai_case(whole_scenario(), three_sentences, judge=judge)
+
+    each = case.output.candidates[0]
+    assert each.title == "alpha 값을 2로 바꿈"
+    assert len(each.work_facts) == 2
+    assert case.run.report.title_sources == Counter({"RECORD_LOW": 1})
 
 
 def test_s9_only_sentences_at_or_above_0_9_are_kept() -> None:
@@ -2043,8 +2089,8 @@ def test_log_line_counts_judgements_and_results_without_text(
         "judgementSkipped=0 materialSkipped=0 catchJudgementReasons=- "
         "materialJudgementReasons=- "
         "belowThresholdTitles=1 belowThresholdSentences=2 secondLinesRemoved=1 "
-        "titleFromRecord=0 titleFromAi=1 titleFromRecordWholeMiss=0 "
-        "titleFromFragment=0 titleNone=0 aiDropReasons=-"
+        "titleFromRecord=0 titleFromAi=1 titleFromRecordLow=0 "
+        "titleFromRecordWholeMiss=0 titleFromFragment=0 titleNone=0 aiDropReasons=-"
     ) in line
     assert "unknownResponseKeys=1" in line
     assert generated(case, 3).title == texts["t1"]

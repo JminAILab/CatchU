@@ -50,10 +50,11 @@ logger = logging.getLogger(__name__)
 
 BASE_URL: Final = "https://api.anthropic.com"
 INFERENCE_GEO: Final = "us"
-# 호출 종류별 기본 모델. 둘 다 Haiku 5.5다(#119 결정 「호출 종류별 모델」, 2026-10-19 팀장 결정으로 생성 호출도
-# Haiku 유지). 로컬 비교에서 생성 호출을 Sonnet 5.5로 하면 실패가 적었지만 비용이 약 20배였다
-# (generation-limits.md 「모델」).
-GENERATE_MODEL: Final = "claude-haiku-5-5"
+# 호출 종류별 기본 모델(#119 결정 「호출 종류별 모델」). 생성 호출(AI 제목 후보·설명·생각해 볼 질문)은 Sonnet
+# 5.5다: 2026-12-06 팀장 결정으로 2026-10-19의 Haiku 유지 결정을 바꿨다(#706). 제목이 없는 캐치카드가 치명적이라,
+# 판정을 넘는 AI 제목 후보를 늘리려는 것이다. 로컬 비교에서 Sonnet은 실패가 적었지만 비용이 약 20배였다
+# (generation-limits.md 「모델」). 제목 고쳐 쓰기(AI 쪽이 꺼졌을 때만 부른다)는 Haiku 5.5 그대로다.
+GENERATE_MODEL: Final = "claude-sonnet-5-5"
 REWRITE_MODEL: Final = "claude-haiku-5-5"
 # max_tokens의 하한. max_tokens는 최대 출력 바이트(6,000)와 이 값 가운데 큰 값이다. 토큰 수와 응답 글 길이는
 # 일대일이 아니어서 최대 출력 안의 응답이 잘리지 않는다고 보장하지는 못한다. 잘리면 `max_tokens` 멈춤으로 와

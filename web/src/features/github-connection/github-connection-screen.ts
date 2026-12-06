@@ -30,6 +30,8 @@ export type GitHubNotice = { tone: "info" | "error"; text: string };
 
 export const githubConnectionMessages = {
   lead: "분석을 요청하려면 GitHub 계정을 연결해 주세요.",
+  connectedLead: "GitHub 계정이 연결되어 있습니다.",
+  reauthLead: "분석을 요청하려면 GitHub 계정을 다시 연결해 주세요.",
   leadNote: "연결만으로 저장소 분석이 시작되지 않습니다.",
   loading: "GitHub 연결 상태를 확인하고 있습니다.",
   lookupFailed: "연결 상태를 확인하지 못했습니다",
@@ -65,7 +67,7 @@ export function githubStartBlockedReason(sessionIntegrationEnabled: boolean): st
  * 조회한 연결 상태의 표시. 세 상태의 이름이 서로 다르다(홈 안내와 같은 이름).
  * - 미연결·재연결 필요: 연결 시작 버튼. 직전에 취소·실패 안내가 있었으면 [다시 연결]이다.
  *   시작을 막았으면(`githubStartBlockedReason`) 같은 이름의 버튼을 누를 수 없게 두고 이유를 함께 보인다(`unavailable`).
- * - 연결됨: 계정과 내 자산의 저장소 연결 관리 이동. 10월 화면에는 연결 해제·다른 계정 교체가 없다.
+ * - 연결됨: 계정과 내 자산의 저장소 관리 이동. 10월 화면에는 연결 해제·다른 계정 교체가 없다.
  */
 export type ConnectionStatusView = {
   github: GitHubState;
@@ -100,8 +102,8 @@ export function connectionStatusView(
     case "CONNECTED":
       return {
         github: "CONNECTED", label: "GitHub 연결됨", account,
-        description: "저장소 연결과 분석 요청은 내 자산의 저장소 연결 관리에서 합니다.",
-        action: { kind: "link", label: "내 자산에서 저장소 연결 관리", href: routes.assets },
+        description: "저장소 연결과 분석 요청은 내 자산의 저장소 관리에서 합니다.",
+        action: { kind: "link", label: "내 자산에서 저장소 관리", href: routes.assets },
       };
   }
 }
@@ -210,7 +212,7 @@ export type CallbackControl = {
 /**
  * 콜백 화면(`/github/callback`)의 진행.
  * - `code`일 때만 완료 API를 한 번 보낸다. 거부·응답 유실 뒤 다시 보내지 않는다. 다시 연결은 새 시작이다.
- * - 서버가 CONNECTED를 돌려준 경우만 성공이며 내 자산(저장소 연결 관리)으로 간다. 저장소 연결·분석 요청은 하지 않는다.
+ * - 서버가 CONNECTED를 돌려준 경우만 성공이며 내 자산(저장소 관리)으로 간다. 저장소 연결·분석 요청은 하지 않는다.
  * - 응답 유실(`unknown`)은 성공·실패로 단정하지 않고 연결 상태 조회만 한다(화면이 현재 상태를 다시 읽는다).
  * - 요청을 보낸 뒤 CatchU 인증이 바뀌었으면 결과를 쓰지 않는다. 지금 회원의 상태만 다시 읽는다.
  */

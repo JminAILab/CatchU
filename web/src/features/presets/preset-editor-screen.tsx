@@ -105,7 +105,7 @@ export type PresetEditorState = {
   left: boolean;
 };
 
-const CATCH_LIST_ERROR = "Catch 목록을 불러오지 못했습니다. Catch가 없다는 뜻은 아닙니다. 다시 불러와 주세요.";
+const CATCH_LIST_ERROR = "캐치카드 목록을 불러오지 못했습니다. 캐치카드가 없다는 뜻은 아닙니다. 다시 불러와 주세요.";
 const MATERIAL_LIST_ERROR = "텍스트 자료 목록을 불러오지 못했습니다. 자료가 없다는 뜻은 아닙니다. 다시 불러와 주세요.";
 const PDF_LIST_ERROR = "PDF 자료 목록을 불러오지 못했습니다. 자료가 없다는 뜻은 아닙니다. 다시 불러와 주세요.";
 

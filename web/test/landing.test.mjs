@@ -27,7 +27,7 @@ const { LandingPage } = await load("features/landing/landing-page.tsx");
 const { DemoClock } = await load("features/landing/playback/demo-clock.ts");
 const { demoConfig, HERO_REPEATS } = await load("features/landing/playback/demo-config.ts");
 const { flattenActions, samplePointer } = await load("features/landing/playback/pointer-path.ts");
-const { mapStep, mobileBands } = await load("features/landing/playback/story-controller.ts");
+const { mapStep, mobileBands, reducedPick } = await load("features/landing/playback/story-controller.ts");
 const { recipientBands, readableRect } = await load("features/landing/playback/recipient-controller.ts");
 const { planFit, viewportGutter } = await load("features/landing/playback/viewport-fit.ts");
 const { endingHolds } = await load("features/landing/playback/ending-pin.ts");
@@ -78,14 +78,10 @@ test("시연 속 버튼·입력은 그림이다: 시연 안에 링크·버튼·�
 
 test("가상 예시·합성 시연 안내가 남아 있다", () => {
   const text = plainText(html);
-  for (const kept of [
-    "자동 시연 · 가상 예시",
-    "이용 흐름을 간략히 표현한 시연입니다.",
-    "합성 시연 · 실제 동의나 분석 요청을 보내지 않습니다.",
-    "가상 예시 · 실제 분석 시간을 나타내지 않습니다.",
-    "아래는 이해를 돕기 위해 내용을 간추린 가상 예시입니다.",
-    "화면의 작업·계정은 설명을 위한 가상 예시이며 실제 분석 결과가 아닙니다.",
-  ]) assert.ok(text.includes(kept), `${kept} 없음`);
+  assert.equal(text.split("이해를 돕기 위한 가상 예시입니다").length - 1, 1);
+  for (const removed of ["자동 시연 · 가상 예시", "3회 후 마지막 화면 유지", "가상 예시 ·", "링크를 받은 사람의 화면"]) assert.ok(!text.includes(removed));
+  assert.ok(text.includes("공유한 링크는 면접관에게 이렇게 보입니다."));
+  assert.ok(text.includes("자료를 읽고 질문하면 AI가 공유된 자료로 답합니다."));
   assert.equal(text.split("https://catchu.dev/s/[예시 토큰]").length - 1, 3, "예시 주소는 토큰 자리가 글자로 적힌 가짜 주소다");
 });
 
@@ -93,7 +89,7 @@ test("검토용 요소가 없고, 아직 없는 메뉴는 링크가 아니다", 
   const text = plainText(html);
   for (const gone of ["로컬 시연 검토", "로컬 검토", "검토용", "검증 전용", "모션 감소 미리보기", "로컬 시안에서는 연결하지 않음"]) assert.ok(!text.includes(gone) && !html.includes(gone), `${gone}이 남아 있다`);
   for (const gone of ["review-ribbon", "inspection14", "status-note", "local-cta", "reduce14"]) assert.ok(!html.includes(gone), `${gone}이 남아 있다`);
-  for (const planned of ["팀 소개", "이용 가이드", "자주 묻는 질문", "이용약관"]) assert.ok(html.includes(`<span class="planned">${planned}</span>`), `${planned}은 누를 수 없는 글자여야 한다`);
+  for (const planned of ["팀 소개", "이용 가이드", "자주 묻는 질문", "이용약관"]) assert.ok(!html.includes(planned), `${planned}은 제공 전 메뉴다`);
 });
 
 test("확정 문구: 제목·기능 제목·면접관·마지막 안내", () => {
@@ -102,10 +98,14 @@ test("확정 문구: 제목·기능 제목·면접관·마지막 안내", () => 
     "GitHub의 작업 기록을,",
     "내 경험을 설명하는 근거근거로.", // 「근거」는 칠해지는 글자를 한 번 더 겹쳐 둔다(뒤의 것은 보조기기에서 숨김).
     "직접 확인한 것만 선택해 면접관에게 링크로 공유합니다.",
+    // 첫머리 부제와 정의(#677 팀장 결정). 정의는 넓은 화면(줄바꿈 있음)과 좁은 화면 두 판을 함께 그린다.
+    "GitHub 저장소를 분석해 캐치카드를 만들고, 직접 확인한 것만 선택해 면접관에게 링크로 공유합니다.",
+    "CatchU가 작업 기록에서 한 일과 그 근거를 캐치해, 작업마다 캐치카드 한 장으로 보여줍니다.",
+    "CatchU가 작업마다 한 일과 근거를 캐치해 캐치카드로 보여줍니다.",
     "경험의 시작은,내 작업 기록.",
-    "Catch의 내용을,근거와 함께 확인.",
-    "확인한 Catch만,내가 선택해 공개.",
-    "공개한 Catch를,링크로.",
+    "캐치카드의 내용을,근거와 함께 확인.",
+    "확인한 캐치카드만,내가 선택해 공개.",
+    "공개한 캐치카드를,링크로.",
     "면접관에게 이렇게 보입니다.",
     "나를 설명할 차례.",
     "Google 계정으로 시작한 뒤, 분석할 GitHub 계정을 연결합니다.",
@@ -113,12 +113,12 @@ test("확정 문구: 제목·기능 제목·면접관·마지막 안내", () => 
   assert.match(html, /<span class="title-white33" aria-hidden="true">근거<\/span>/);
 });
 
-// 푸터의 「Catch란?」은 기능 2(근거 확인)를 가리킨다. 고정 배치에서는 제어 코드가 이 링크를 바로가기처럼 옮기고
+// 푸터의 「캐치카드란?」은 기능 2(근거 확인)를 가리킨다. 고정 배치에서는 제어 코드가 이 링크를 바로가기처럼 옮기고
 // (story-controller.ts는 목적지가 기능 article의 id인 페이지 안 링크만 맡는다), 스크립트가 꺼지면 브라우저가 그대로 옮긴다.
 // 실패 조건: 링크가 기능 article이 아닌 곳을 가리켜 고정 배치에서 다시 움직이지 않게 됨. 실제 이동은 브라우저에서 확인한다.
 test("푸터의 「Catch란?」 링크는 기능 article의 id를 가리킨다", () => {
   const footer = html.match(/<footer.*<\/footer>/s)?.[0] ?? "";
-  assert.match(footer, /<a href="#evidence">Catch란\?<\/a>/);
+  assert.match(footer, /<a href="#evidence">캐치카드란\?<\/a>/);
   assert.match(html, /<article class="feature" id="evidence">/);
 });
 
@@ -135,7 +135,7 @@ test("스크립트가 꺼진 화면: 기능 네 개에 설명과 결과 화면�
     assert.match(feature, /class="copy-paragraph21 mobile-copy39"/);
     const summary = feature.split('class="summary14"')[1] ?? "";
     assert.match(summary, /class="app-window[ "]/, "결과 화면이 없다");
-    assert.match(plainText(summary), /가상 예시/, "결과 화면에 가상 예시 표시가 없다");
+    assert.ok(plainText(summary).length > 0, "정적 결과 화면의 내용이 없다");
   }
 
   // 작업 사본의 줄바꿈이 CRLF여도(Windows, core.autocrlf=true) 같은 규칙을 찾도록 LF로 맞춘 뒤 본다.
@@ -175,14 +175,23 @@ test("낭독 순서: 고정 배치에서 지금 기능이 아닌 것도 제목�
   assert.doesNotMatch(controller, /feature\.setAttribute\("aria-hidden"/);
 });
 
-// [일시정지]의 초점 테두리(#641): 파란 구역 위에서 기능 바로가기 버튼과 같은 테두리를 쓴다.
-// 실패 조건: 파란 구역용 규칙이 없어져 배경과 거의 같은 기본 테두리(#244ea3)로 돌아감, 바로가기와 값이 달라짐.
-test("초점 테두리: 파란 구역의 [일시정지]는 기능 바로가기와 같은 테두리를 쓴다", () => {
+// #680: 메모지 구역은 흰 배경, 기능 구역은 파란 배경이다. 두 초점 테두리 모두 배경과 3:1 이상 구분되어야 한다.
+test("초점 테두리: 예시 카드와 기능 구역의 배경에서 3:1 이상 구분된다", () => {
   const css = readFileSync(new URL("../src/features/landing/landing.module.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   const rule = (selector) => css.split(`.page :global(${selector}) {\n`)[1]?.split("\n}")[0] ?? "";
+  const luminance = (hex) => {
+    const rgb = hex.length === 3 ? [...hex].map(c => c + c).join("") : hex;
+    const linear = rgb.match(/../g).map(c => parseInt(c, 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    return linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
+  };
   const pause = rule(".examples36 .catch-gallery-pause34:focus-visible");
-  assert.match(pause, /outline: 2px solid #FFD77E;/);
-  assert.equal(pause, rule("#story .feature-jump42:focus-visible"));
+  const focusColor = pause.match(/outline: [23]px solid #([a-f0-9]+);/i)?.[1];
+  const background = rule(".examples36").match(/background: #([a-f0-9]+);/i)?.[1];
+  assert.ok(focusColor && background, "배경과 초점 색이 명시되어야 한다");
+  const values = [luminance(focusColor), luminance(background)].sort((a, b) => b - a);
+  assert.ok((values[0] + .05) / (values[1] + .05) >= 3, "초점 대비가 3:1 미만이다");
+  assert.match(pause, /outline-offset: 3px;/);
+  assert.match(rule("#story .feature-jump42:focus-visible"), /outline: 2px solid #FFD77E;/);
 });
 
 test("대표 시연 시계: 보일 때만 흐르고 3회 뒤 요약으로 바뀌어 멈춘다", () => {
@@ -316,4 +325,25 @@ test("가림 대기: 대상이 보이는 범위 안에 있어야 읽힌 것으�
   assert.equal(readableRect(rect(60, 560), clip), true, "범위보다 큰 대상은 범위의 60% 이상을 채우면 된다");
   assert.equal(readableRect(rect(380, 900), clip), false);
   assert.equal(readableRect({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }, clip), false, "그려지지 않은 대상");
+});
+
+test("동작 줄이기: 구간 위로 올라가면 첫 단계로 되돌리고, 처음 들어올 때는 고정 지점에서 고른다 (#680)", () => {
+  const start = 2000;
+  // 처음: 고정 지점에 닿기 전에는 고르지 않고, 닿으면 그 위치의 단계를 고른다.
+  assert.equal(reducedPick(1500, start, -1, 0), null);
+  assert.equal(reducedPick(2000, start, -1, 0), 0);
+  assert.equal(reducedPick(5200, start, -1, 4), 4);
+  // 구간 안: 단계가 같으면 그대로, 다르면 바꾼다.
+  assert.equal(reducedPick(5200, start, 4, 4), null);
+  assert.equal(reducedPick(5200, start, 12, 4), 4);
+  // 끝까지 본 뒤 구간 위로 올라가면 첫 단계로 되돌린다(되돌리지 않으면 다시 내려올 때 마지막 단계가 먼저 보인다).
+  assert.equal(reducedPick(0, start, 12, 0), 0);
+  assert.equal(reducedPick(1999, start, 5, 0), 0);
+  assert.equal(reducedPick(0, start, 0, 0), null);
+  // 두 구간이 같은 판정을 쓴다.
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  for (const path of ["../src/features/landing/playback/story-controller.ts", "../src/features/landing/playback/recipient-controller.ts"]) {
+    assert.match(read(path), /const next = reducedPick\(window\.scrollY, bounds\[0\], active, index\);/, path);
+    assert.doesNotMatch(read(path), /window\.scrollY >= bounds\[0\] && index !== active/, path);
+  }
 });

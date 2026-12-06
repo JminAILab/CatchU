@@ -1081,7 +1081,7 @@ test("AC2.2.1·AC2.2.7 작성자 설명 속 파일 줄 링크는 「파일 · L�
   assert.ok(description.includes(" 줄이는 부분"));
   // 근거 저장소(o/r)와 같아 앞붙임이 없고, 다른 저장소면 붙는다.
   const other = descriptionOf(render(ready([catchItem("c1", 1, { authorDescription: "관련 https://github.com/other/lib/commit/1a2b3c4d" })])));
-  assert.ok(other.includes(">other/lib · 커밋 1a2b3c4<span"));
+  assert.ok(other.includes(">other/lib · 커밋<span"), "커밋 링크 이름에는 식별값이 없다(#672)");
 });
 
 // 새 Catch NC2 — 면접관 발행본의 사본 세 칸과 「이 작업의 본인 커밋」 표지(US6.1~US6.4·US7.1·US7.2, BR2.1·BR2.2·BR3.1~BR3.4·BR4.1~BR4.7,
@@ -1201,9 +1201,13 @@ test("NC2 AC7.1.1·AC7.1.3·AC7.1.4 본인 커밋 파일 줄 링크 바로 뒤, 
 });
 
 test("NC2 BR4.4 커밋 화면 바뀐 줄 링크는 이름을 나누지 않고 링크 전체 뒤에 표지가 붙으며, 대문자 40자 커밋 링크도 붙는다(AC7.1.2)", () => {
+  // #672: 두 링크 이름에는 커밋 식별값이 없다. 표지 판정은 원래 주소로 하므로 그대로 붙는다.
   const diff = `https://github.com/o/r/commit/${OWN}#diff-${"a".repeat(64)}R16-R23`;
-  assert.ok(described(diff).includes(`>커밋 ba6bba8 · 바뀐 줄 16–23${NEW_TAB}${MARK}`));
-  assert.ok(described(`https://github.com/o/r/commit/${OWN.toUpperCase()}`).includes(`>커밋 ba6bba8${NEW_TAB}${MARK}`));
+  const diffDescription = described(diff);
+  assert.ok(diffDescription.includes(`>바뀐 줄 16–23${NEW_TAB}${MARK}`));
+  assert.ok(diffDescription.includes(`href="${diff}"`) && diffDescription.includes(`title="${diff}"`), "링크 대상과 마우스를 올리면 보이는 주소는 원래 주소다");
+  assert.ok(described(`https://github.com/o/r/commit/${OWN.toUpperCase()}`).includes(`>커밋${NEW_TAB}${MARK}`));
+  assert.doesNotMatch(diffDescription.replace(/ (?:href|title)="[^"]*"/g, ""), /ba6bba8/i, "주소 밖 글자에 식별값이 없다");
 });
 
 test("NC2 AC7.2.4·AC7.2.6 맞지 않는 링크에는 어떤 표지도 없고, 작성자가 쓴 「[이 작업의 본인 커밋]」은 표지 요소가 아니라 대괄호가 보이는 글자다", () => {

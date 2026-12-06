@@ -64,12 +64,12 @@ function LegacyLoginPanel() {
   }
 
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${styles.accountPage}`}>
       <div className={styles.panel}>
         <h1 className={styles.title}>CatchU 시작하기</h1>
-        <p className={styles.lead}>로그인하면 내 GitHub 기록으로 Catch를 만들 수 있습니다.</p>
+        <p className={styles.lead}>로그인하면 내 GitHub 기록으로 캐치카드를 만들 수 있습니다.</p>
         <button type="button" className={styles.googleButton} aria-disabled="true">
-          Google로 로그인 <span className={styles.pendingTag}>연결 전</span>
+          Google 계정으로 계속하기 <span className={styles.pendingTag}>연결 전</span>
         </button>
 
         {session.token && (me.state === "failed" ? <LookupFailedState title="회원 정보를 불러오지 못했습니다" onRetry={retry} /> : <p role="status">회원 정보를 확인하고 있습니다.</p>)}

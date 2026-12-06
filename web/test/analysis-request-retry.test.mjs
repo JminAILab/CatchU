@@ -22,7 +22,7 @@ const apiError = (code, errorCode) => ({ kind: 'api-error', status: code, code: 
 const LOOKUP_FAILED = { kind: 'lookup-failed', status: null, code: 'LOOKUP_FAILED' };
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
-/** 「연결된 저장소」의 최신 요청(서버 retry.allowed 그대로). */
+/** 「등록된 저장소」의 최신 요청(서버 retry.allowed 그대로). */
 const failed = (repositoryId, retryAllowed = true) => ({ requestId: `req-old-${repositoryId}`, repositoryId, retryAllowed });
 
 function keyHolder() {
@@ -156,7 +156,7 @@ test('재요청 응답 불명: 같은 키·같은 본문(retryOfRequestId 포함
   assert.deepEqual(h.watched, [TEXT.resentExisting]);
 });
 
-test('재요청 409 RETRY_NOT_ALLOWED·404·REANALYSIS_DEFERRED·ANALYSIS_IN_PROGRESS: 키를 놓고 안내하며 「연결된 저장소」를 다시 읽게 한다', async () => {
+test('재요청 409 RETRY_NOT_ALLOWED·404·REANALYSIS_DEFERRED·ANALYSIS_IN_PROGRESS: 키를 놓고 안내하며 「등록된 저장소」를 다시 읽게 한다', async () => {
   const cases = [
     [apiError(409, 'RETRY_NOT_ALLOWED'), TEXT.retryNotAllowed],
     [apiError(404, 'RESOURCE_UNAVAILABLE'), TEXT.retryMissing],

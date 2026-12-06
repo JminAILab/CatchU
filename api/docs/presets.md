@@ -31,7 +31,7 @@
 
 - `PresetSummary`: `{ presetId, name, itemCount, textLength, overLimit, unpublishableCount, unpublishableItems: [{ kind, sourceId, title, reason }] }`. 만든 시각, 같으면 `presetId` 순으로 모두 한 번에 준다(쪽 나눔 없음, BR1.9). `overLimit`은 `textLength > 60,000`이다.
 - `PresetDetail`: `{ presetId, name, items: ItemMeasure[] }`(position 순). `ItemMeasure`: `{ kind, sourceId, title, textLength, unpublishableReason }`.
-- `title`은 원본 제목이고 Catch 제목이 없으면 발행과 같은 「제목 없는 Catch」다(R-07). 이름은 앞뒤 공백만 빼고 그대로 돌려준다. 화면은 글자로만 그린다(NFR3.1).
+- `title`은 원본 제목이고 Catch 제목이 없으면 발행과 같은 「제목 없는 캐치카드」다(R-07). 이름은 앞뒤 공백만 빼고 그대로 돌려준다. 화면은 글자로만 그린다(NFR3.1).
 
 ## 검사
 

@@ -21,7 +21,7 @@ export type AnalysisNotice = { noticeRevision: string; text: string };
 
 /**
  * 동의와 요청을 한 번에 보내는 본문(AnalysisCreate). 같은 키에는 같은 본문만 보낸다.
- * 첫 요청은 retryOfRequestId를 넣지 않는다. 재분석은 「연결된 저장소」의 최신 요청 ID를 넣고 새 동의·새 키로 보낸다.
+ * 첫 요청은 retryOfRequestId를 넣지 않는다. 재분석은 「등록된 저장소」의 최신 요청 ID를 넣고 새 동의·새 키로 보낸다.
  */
 export type AnalysisCreateBody = {
   repositoryId: string;

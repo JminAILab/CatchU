@@ -13,6 +13,7 @@ import { createRecipientPublicationStore } from "./recipient-store";
 import { RecipientPublicationView } from "./recipient-view";
 import { useEvidenceReturn, useWorkspaceLayout } from "./recipient-workspace";
 import styles from "./recipient.module.css";
+import design from "./recipient-design.module.css";
 
 /** 회원 토큰을 붙이지 않는 받은 사람 호출(#106 `api.recipient`). */
 const recipientApi = createRecipientApi((path, request) => api.recipient(path, request));
@@ -75,7 +76,7 @@ function PublicationView({ token }: { token: string }) {
   });
 
   return (
-    <main className={ready ? `${styles.page} ${styles.pageReady}` : styles.page}>
+    <main className={`${ready ? `${styles.page} ${styles.pageReady}` : styles.page} ${design.page}`}>
       <RecipientPublicationView snapshot={snapshot} headingRef={headingRef} highlight={jump.highlight} slotProps={slotProps} pdfSource={pdfSource}
         activePreset={jump.activePreset} onPresetChange={jump.changePreset} tabNotice={jump.notice}
         layout={layout} onWorkspaceClickCapture={evidenceReturn.onClickCapture} returnBar={evidenceReturn.returnBar}

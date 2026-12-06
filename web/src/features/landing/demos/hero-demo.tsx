@@ -8,16 +8,12 @@ import { DemoPointer, RecordIcon, WindowChrome } from "./demo-parts";
 export function HeroDemo() {
   return (
     <section aria-label="대표 자동 시연" className="demo14 hero14 demo16" data-player="hero">
-      <div className="demo-label14">
-        <span>자동 시연 · 가상 예시</span>
-        <span>3회 후 마지막 화면 유지</span>
-      </div>
-      <p className="brief-note27">이용 흐름을 간략히 표현한 시연입니다.</p>
+      <p className="brief-note27">이해를 돕기 위한 가상 예시입니다</p>
       <div className="stage14">
         <div aria-hidden="true" className="frame14" data-scene="0">
           <div className="app-window">
             <WindowChrome>
-              GitHub 기록 · 가상 예시
+              GitHub 기록
             </WindowChrome>
             <div className="app-content">
               <h3>GitHub 작업 기록</h3>
@@ -49,7 +45,7 @@ export function HeroDemo() {
         <div aria-hidden="true" className="frame14" data-scene="1">
           <div className="app-window selection-window27">
             <WindowChrome>
-              CatchU · 저장소 선택 / 가상 예시
+              CatchU · 저장소 선택
             </WindowChrome>
             <div className="app-content selection-pane27">
               <h3>분석할 저장소 선택</h3>
@@ -61,7 +57,7 @@ export function HeroDemo() {
                 <b>sample-project</b>
                 <span className="badge">공개 저장소</span>
               </div>
-              <p className="note-strip">GitHub 연결과 저장소 등록이 완료된 예시입니다.</p>
+              <p className="note-strip">GitHub 연결과 저장소 등록이 완료되었습니다.</p>
               <div className="selection-result27">
                 <p data-from="2400">
                   {"선택한 저장소: "}
@@ -77,7 +73,7 @@ export function HeroDemo() {
         <div aria-hidden="true" className="frame14" data-scene="2">
           <div className="app-window">
             <WindowChrome>
-              CatchU · 분석 상태 / 가상 예시
+              CatchU · 분석 상태
             </WindowChrome>
             <div className="app-content">
               <div className="analysis-heading21">
@@ -92,27 +88,26 @@ export function HeroDemo() {
                   </div>
                   <div data-from="3800">
                     <span className="badge green">✓ 분석 완료</span>
-                    <p>분석을 마쳤습니다. Catch 1개가 준비되었습니다.</p>
+                    <p>분석을 마쳤습니다. 캐치카드 1개가 준비되었습니다.</p>
                   </div>
                 </div>
                 <div className="analysis-action21">
-                  <span className="action16" data-from="3800" data-target="show-catches">Catch 보기</span>
+                  <span className="action16" data-from="3800" data-target="show-catches">캐치카드 보기</span>
                 </div>
               </div>
-              <div className="note-strip">가상 예시 · 실제 분석 시간을 나타내지 않습니다.</div>
             </div>
           </div>
         </div>
         <div aria-hidden="true" className="frame14" data-scene="3">
           <div className="app-window">
             <WindowChrome>
-              CatchU · 내 자산 / 가상 예시
+              CatchU · 내 자산
             </WindowChrome>
             <div className="app-content">
-              <h3>내 Catch</h3>
+              <h3>내 캐치카드</h3>
               <div className="row-meta">
                 <span>저장소 · sample-project</span>
-                <span>1개의 Catch</span>
+                <span>1개의 캐치카드</span>
               </div>
               <p>상세 보기를 눌러 설명과 근거를 살펴보세요.</p>
               <div className="app-panel">
@@ -135,12 +130,12 @@ export function HeroDemo() {
         <div aria-hidden="true" className="frame14" data-scene="4">
           <div className="app-window fact-detail33">
             <WindowChrome>
-              CatchU · Catch 상세 / 가상 예시
+              CatchU · 캐치카드 상세
             </WindowChrome>
             <div className="app-content">
               <h3>request-handler.ts 코드 수정</h3>
               <div className="row-meta">
-                <span className="badge">Catch</span>
+                <span className="badge">캐치카드</span>
                 <span className="badge">미공개</span>
               </div>
               <div className="fact" data-read-from="500" data-read-until="2800">
@@ -170,7 +165,7 @@ export function HeroDemo() {
         <div aria-hidden="true" className="frame14" data-scene="5">
           <div className="app-window">
             <WindowChrome>
-              CatchU · 공개 선택 / 가상 예시
+              CatchU · 공개 선택
             </WindowChrome>
             <div className="app-content">
               <h3>request-handler.ts 코드 수정</h3>
@@ -187,7 +182,7 @@ export function HeroDemo() {
               <div className="public-block">
                 <div className="panel-title">공개 선택</div>
                 <p data-until="5900">작업 사실과 나의 기여가 맞는지 본 뒤 공개하세요. 공개하기 전에는 나만 봅니다.</p>
-                <p data-from="5900">공개한 Catch만 발행 · 언제든 다시 숨기기</p>
+                <p data-from="5900">공개한 캐치카드만 발행 · 언제든 다시 숨기기</p>
                 <span className="switch-row">
                   <span className="switch-target" data-cursor-anchor="center" data-target="publish-switch">
                     <span className="switch-track" data-until="5900" />
@@ -203,19 +198,19 @@ export function HeroDemo() {
         <div aria-hidden="true" className="frame14" data-scene="6">
           <div className="app-window">
             <WindowChrome>
-              CatchU · 링크 공유 / 가상 예시
+              CatchU · 링크 공유
             </WindowChrome>
             <div className="app-content">
-              <h3>공개한 Catch를 링크로 공유</h3>
+              <h3>공개한 캐치카드를 링크로 공유</h3>
               <div className="app-panel">
                 <div className="panel-title">발행할 자료</div>
-                <p>request-handler.ts 코드 수정 · 공개 Catch</p>
+                <p>request-handler.ts 코드 수정 · 공개 캐치카드</p>
               </div>
               <div className="share-step49" data-from="0" data-until="1500">
                 <span className="action16" data-target="issue">발행</span>
               </div>
               <div className="share-step49" data-from="1500">
-                <span className="badge green">발행됨 · 가상 예시</span>
+                <span className="badge green">발행됨</span>
                 <div className="url16">https://catchu.dev/s/[예시 토큰]</div>
                 <span className="action16" data-target="copy">URL 복사</span>
                 <div data-from="4050">
@@ -238,7 +233,7 @@ export function HeroDemo() {
                   <span className="badge">공개 저장소</span>
                 </div>
                 <p className="mini-caption22">한 저장소에서 내가 기여한 기록</p>
-                <div className="records-scroll33" tabIndex={0} role="region" aria-label="sample-project 작업 기록 6개 · 가상 예시">
+                <div className="records-scroll33" tabIndex={0} role="region" aria-label="sample-project 작업 기록 6개">
                   <div className="mini-record22 related-record33">
                     <RecordIcon />
                     <div>
@@ -286,7 +281,7 @@ export function HeroDemo() {
             </div>
             <div className="app-window">
               <WindowChrome>
-                02 · Catch와 근거 확인
+                02 · 캐치카드와 근거 확인
               </WindowChrome>
               <div className="app-content mini-product22">
                 <b className="mini-catch-title22">request-handler.ts 코드 수정</b>
@@ -311,9 +306,9 @@ export function HeroDemo() {
                 <p className="mini-state49">
                   <span className="badge green">공개</span>
                 </p>
-                <p className="mini-fact22">내용이 맞는 Catch만 직접 선택해 공개했습니다.</p>
+                <p className="mini-fact22">내용이 맞는 캐치카드만 직접 선택해 공개했습니다.</p>
                 <div className="mini-evidence22">
-                  <b>공유 링크 · 가상 예시</b>
+                  <b>공유 링크</b>
                   <span>https://catchu.dev/s/[예시 토큰]</span>
                 </div>
                 <p className="mini-caption22 mini-definition22">선택한 자료는 발행 시점의 사본으로 공유됩니다.</p>

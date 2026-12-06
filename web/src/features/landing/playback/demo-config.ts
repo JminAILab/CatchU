@@ -30,11 +30,11 @@ export const demoConfig: Record<DemoKey, DemoConfig> = {
     captions: [
       "GitHub에 남긴 작업 기록에서 시작합니다.",
       "저장소 선택 → 분석하기 · 실제로는 동의 뒤에 분석합니다",
-      "분석 완료 → 만들어진 Catch 보기",
+      "분석 완료 → 만들어진 캐치카드 보기",
       "상세 보기로 같은 작업의 내용·근거 확인 · 아직 미공개",
       "한 일의 요약과 연결된 근거 확인 · 원본은 GitHub 새 탭에서 엽니다",
-      "Catch 내용이 맞는지 보기 → 공개 켜기 · 언제든 다시 숨기기",
-      "링크 발행 → URL 복사 · 실제 발행·복사 없는 시연",
+      "캐치카드 내용이 맞는지 보기 → 공개 켜기 · 언제든 다시 숨기기",
+      "링크 발행 → URL 복사",
     ],
     actions: [
       [],
@@ -62,8 +62,8 @@ export const demoConfig: Record<DemoKey, DemoConfig> = {
     durations: [17500, 9500, 5000],
     captions: [
       "저장소 선택 확인 → 분석 안내 읽기 → 동의하고 분석 요청",
-      "분석 중 → 상태 새로고침 → 이 저장소 Catch 보기 · 시간은 편집값",
-      "분석된 Catch 목록 미리보기 · 상세 확인은 다음 기능에서",
+      "분석 중 → 상태 새로고침 → 이 저장소 캐치카드 보기",
+      "분석된 캐치카드 목록 미리보기 · 상세 확인은 다음 기능에서",
     ],
     actions: [
       [
@@ -80,8 +80,8 @@ export const demoConfig: Record<DemoKey, DemoConfig> = {
   evidence: {
     durations: [6500, 9500],
     captions: [
-      "Catch 설명 → 같은 근거 항목의 원본 근거 열기",
-      "원본을 새 탭으로 확인 → 파일·코드 패널만 확대 · 시연 편집",
+      "캐치카드 설명 → 같은 근거 항목의 원본 근거 열기",
+      "원본을 새 탭으로 확인 → 파일·코드 패널만 확대",
     ],
     actions: [
       [
@@ -93,7 +93,7 @@ export const demoConfig: Record<DemoKey, DemoConfig> = {
   verification: {
     durations: [9000],
     captions: [
-      "Catch 내용이 맞는지 보기 → 공개 켜기",
+      "캐치카드 내용이 맞는지 보기 → 공개 켜기",
     ],
     actions: [
       [
@@ -106,9 +106,9 @@ export const demoConfig: Record<DemoKey, DemoConfig> = {
     durations: [16800, 7500, 7000, 3000],
     captions: [
       "자료 선택·순서 확인 → 같은 편집 화면 내부 이동 → 제목 입력 → 다음: 발행 내용 확인",
-      "내용 확인 → 발행 · 실제 요청 없는 합성 시연",
-      "URL 복사 후 전달 · 링크 열기는 표시만 함 · 실제 클립보드 사용 없음",
-      "받은 사람이 링크를 열면 · 관점 전환, 임시 3초",
+      "내용 확인 → 발행",
+      "URL 복사 후 전달",
+      "받은 사람이 링크를 열면",
     ],
     actions: [
       [
@@ -130,8 +130,8 @@ export const demoConfig: Record<DemoKey, DemoConfig> = {
     durations: [6500, 9000, 11000, 8500, 8500],
     captions: [
       "작성자가 선택한 소개 자료를 읽습니다.",
-      "Catch 내용을 읽고 근거를 펼쳐 봅니다.",
-      "궁금한 점을 적고 질문합니다 · 가상 예시",
+      "캐치카드 내용을 읽고 근거를 펼쳐 봅니다.",
+      "궁금한 점을 적고 질문합니다",
       "답변을 읽고, 인용된 근거를 눌러 봅니다.",
       "근거가 발행본의 어느 내용인지 확인합니다.",
     ],

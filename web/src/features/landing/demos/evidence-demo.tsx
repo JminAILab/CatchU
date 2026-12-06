@@ -9,17 +9,13 @@ import { DemoPointer, WindowChrome } from "./demo-parts";
 export function EvidenceDemo() {
   return (
     <section aria-label="기능 02 스크롤 시연" className="demo14 demo16 scroll-demo36" data-player="evidence">
-      <div className="demo-label14">
-        <span>스크롤 시연 · 가상 예시</span>
-        <span>스크롤로 단계 이동 · 결과 유지</span>
-      </div>
       <div className="stage14">
         <div aria-hidden="true" className="frame14" data-scene="0">
           <div className="app-window evidence-start22">
             <WindowChrome>
               <span className="tab49 on49">CatchU</span>
               <span className="tab49">GitHub 새 탭</span>
-              가상 예시
+
             </WindowChrome>
             <div className="app-content">
               <h3>request-handler.ts 코드 수정</h3>
@@ -41,7 +37,7 @@ export function EvidenceDemo() {
             <WindowChrome github>
               <span className="tab49">CatchU</span>
               <span className="tab49 on49">GitHub 새 탭</span>
-              원본 확인 · 가상 예시
+              원본 확인
             </WindowChrome>
             <div className="app-content">
               <h3>요청 처리 로직 수정</h3>
@@ -71,7 +67,7 @@ export function EvidenceDemo() {
                 <b>GitHub에서 원본 확인</b>
                 <p>요청 처리 파일의 코드 변경을 확인합니다.</p>
               </div>
-              <div className="note-strip">GitHub 화면을 간추린 가상 예시입니다 · CatchU 안에서는 코드를 펼치지 않습니다.</div>
+              <div className="note-strip">CatchU 안에서는 코드를 펼치지 않습니다.</div>
             </div>
           </div>
         </div>
@@ -80,7 +76,7 @@ export function EvidenceDemo() {
             <WindowChrome github>
               <span className="tab49">CatchU</span>
               <span className="tab49 on49">GitHub 새 탭</span>
-              원본 확인 · 가상 예시
+              원본 확인
             </WindowChrome>
             <div className="app-content">
               <h3>요청 처리 로직 수정</h3>
@@ -110,7 +106,7 @@ export function EvidenceDemo() {
                 <b>GitHub에서 원본 확인</b>
                 <p>요청 처리 파일의 코드 변경을 확인합니다.</p>
               </div>
-              <div className="note-strip">GitHub 화면을 간추린 가상 예시입니다 · CatchU 안에서는 코드를 펼치지 않습니다.</div>
+              <div className="note-strip">CatchU 안에서는 코드를 펼치지 않습니다.</div>
             </div>
           </div>
         </div>

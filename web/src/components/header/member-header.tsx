@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { routes } from "@/lib/routes";
@@ -37,7 +39,7 @@ export function MemberHeader({ onLogout, logoutPending }: MemberHeaderProps) {
       <div className={`${styles.inner} ${styles.memberInner}`}>
         <nav className={styles.group} aria-label="주요 메뉴">
           <Link href={routes.home} className={styles.brand}>
-            CatchU
+            <Image src="/brand/catchu-logo-blue.png" alt="CatchU" width={800} height={177} className={styles.brandImage} unoptimized />
           </Link>
           {navItems.map((item) => (
             <Link

@@ -2,7 +2,7 @@ import { needsConnection, type RepositoryApi } from "../repository-management/re
 import type { RepositoryOption } from "./types";
 
 export type RepositoryOptionsSnapshot = {
-  /** `connection`: GitHub 연결이 없거나 다시 연동해야 한다(403 `GITHUB_CONNECTION_REQUIRED`). 조회 실패가 아니며 연동 안내는 위쪽 연결 관리가 맡는다. */
+  /** `connection`: GitHub 연결이 없거나 다시 연동해야 한다(403 `GITHUB_CONNECTION_REQUIRED`). 조회 실패가 아니며 연동 안내는 위쪽 저장소 관리가 맡는다. */
   state: "loading" | "ready" | "error" | "connection";
   repositories: readonly RepositoryOption[];
 };

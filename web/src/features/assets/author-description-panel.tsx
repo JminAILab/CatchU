@@ -47,7 +47,7 @@ export type AuthorDescriptionPanelProps = {
 /**
  * Catch 상세의 작성자 설명 영역(U4 W1, 새 Catch W1·BR4.3~BR4.5, #634). 늘 보이는 칸 셋(「이 작업에서 정한 것」·「어떻게 확인했고 무엇을 고쳤나」·「짚어 볼 곳」)과
  * 글이 저장된 옛 칸을 칸 제목이 보이는 `label`인 글칸으로 펼쳐 두고 [설명 저장] 하나로 합친 글을 저장한다.
- * 기록에서 확인한 내용(위쪽)·Catch 설명 초안(위쪽)과 다른 제목으로 나눈다. AI 초안은 입력칸에 넣지 않는다. 입력은 React 텍스트로만 그린다(NFR1.10).
+ * 기록에서 확인한 내용(위쪽)·캐치카드 설명 초안(위쪽)과 다른 제목으로 나눈다. AI 초안은 입력칸에 넣지 않는다. 입력은 React 텍스트로만 그린다(NFR1.10).
  * 상태와 저장은 `AuthorDescriptionEditor`가 맡고, 이 컴포넌트는 그리기만 한다.
  */
 export function AuthorDescriptionPanel(props: AuthorDescriptionPanelProps) {
@@ -63,7 +63,7 @@ export function AuthorDescriptionPanel(props: AuthorDescriptionPanelProps) {
     <section className={styles.detailSection} aria-labelledby="catch-author-description-title" data-testid="catch-author-description">
       <h3 id="catch-author-description-title">작성자 설명 <span className={styles.small}>내가 직접 쓴 설명</span></h3>
       <p className={styles.small}>
-        쓰고 싶은 칸만 한두 문장씩 쓰면 됩니다. 빈 칸은 면접관에게 보이지 않습니다. AI가 만든 「Catch 설명 초안」은 이 설명을 바꾸지 않습니다.
+        쓰고 싶은 칸만 한두 문장씩 쓰면 됩니다. 빈 칸은 면접관에게 보이지 않습니다. AI가 만든 「캐치카드 설명 초안」은 이 설명을 바꾸지 않습니다.
         비워 두고 저장하면 설명이 지워집니다.
       </p>
       <p id={noticeId} className={styles.small}>이 글은 링크를 가진 누구나 보고 외부 AI로도 보냅니다. 다른 사람의 이름·평가와 비밀값은 쓰지 마세요.</p>

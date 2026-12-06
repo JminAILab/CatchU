@@ -28,13 +28,13 @@ const STEP_DEFS: ReadonlyArray<readonly [StoryKey, string, readonly Segment[], s
   ["records", "저장소 목록·선택", [[0, 0, 2600, 2600], [0, 5000, 5000, 200]], "선택한 저장소와 분석 안내를 읽습니다. 선택만으로 분석을 요청하지 않습니다."],
   ["records", "분석 안내·요청", [[0, 10500, 14000, 3000]], "동의하고 분석 요청 → 요청 접수. 분석 완료와 구분합니다."],
   ["records", "분석 중·완료", [[1, 1500, 5000, 3500]], "상태 새로고침 후 분석 완료 결과를 확인합니다. 실제 분석 시간을 나타내지 않습니다."],
-  ["records", "Catch 목록", [[1, 7200, 9300, 2100], [2, 0, 0, 250]], "이 저장소 Catch 보기 → sample-project의 Catch 목록."],
-  ["evidence", "Catch 설명 읽기", [[0, 0, 0, 0]], "Catch 내용과 해당 근거 항목을 읽습니다."],
+  ["records", "Catch 목록", [[1, 7200, 9300, 2100], [2, 0, 0, 250]], "이 저장소 캐치카드 보기 → sample-project의 캐치카드 목록."],
+  ["evidence", "Catch 설명 읽기", [[0, 0, 0, 0]], "캐치카드 내용과 해당 근거 항목을 읽습니다."],
   ["evidence", "근거 열기·원본 확인", [[0, 2500, 4600, 2100], [1, 0, 0, 200]], "원본 근거 열기 → GitHub 새 탭. 시연 안의 탭 전환이며 실제 새 탭은 열지 않습니다."],
   ["evidence", "코드 패널 확대", [[1, 1800, 3100, 1300]], "GitHub 새 탭에서 변경 부분을 확인합니다. CatchU 안의 코드 화면이 아닙니다."],
-  ["verification", "맞는지 보기·미공개", [[0, 300, 4400, 4100]], "CatchU 탭으로 돌아와 Catch 내용이 맞는지 봅니다. 공개하기 전에는 나만 봅니다."],
+  ["verification", "맞는지 보기·미공개", [[0, 300, 4400, 4100]], "CatchU 탭으로 돌아와 캐치카드 내용이 맞는지 봅니다. 공개하기 전에는 나만 봅니다."],
   ["verification", "공개 켜기", [[0, 5400, 7600, 2200]], "공개 전환 단추를 켜 공개합니다. 언제든 다시 숨길 수 있습니다."],
-  ["publication", "자료 선택·순서", [[0, 500, 4700, 4200]], "자기소개 → Catch. 선택한 항목에 하나씩 추가됩니다."],
+  ["publication", "자료 선택·순서", [[0, 500, 4700, 4200]], "자기소개 → 캐치카드. 선택한 항목에 하나씩 추가됩니다."],
   ["publication", "제목 입력·발행 내용 확인", [[0, 6500, 9000, 2200], [0, 9000, 12500, 3500], [0, 12500, 14400, 700], [0, 14400, 16300, 1900], [1, 0, 0, 200]], "제목을 넣고 발행할 내용을 확인합니다. 아직 발행 전입니다."],
   ["publication", "발행·URL 복사", [[1, 2800, 5000, 2200], [1, 5000, 7400, 500], [2, 700, 3300, 2600]], "발행 → URL 복사. 실제 발행이나 클립보드를 사용하지 않습니다."],
   ["publication", "받은 사람의 첫 화면", [[3, 0, 0, 250]], "여기부터는 링크를 받은 사람이 보는 화면입니다."],
@@ -91,6 +91,17 @@ export function mountStory(page: HTMLElement, scope: Scope, motion: MotionPrefer
   }
 }
 
+/**
+ * 동작 줄이기에서 지금 골라야 할 단계. 바꿀 것이 없으면 null이다(기능·면접관 구간이 함께 쓴다).
+ * - 구간이 고정되는 지점(`start`)에 닿기 전에는 처음 단계를 고르지 않는다.
+ * - 한 번 고른 뒤에는 구간 위로 올라가도 스크롤 위치의 단계(위에서는 첫 단계)로 되돌린다.
+ *   되돌리지 않으면 다시 내려올 때 고정되기 전까지 마지막 단계가 보인다(#680).
+ */
+export function reducedPick(scrollY: number, start: number, active: number, index: number): number | null {
+  if (index === active) return null;
+  return scrollY >= start || active >= 0 ? index : null;
+}
+
 function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: MotionPreference) {
   if (!("requestAnimationFrame" in window) || !("ResizeObserver" in window)) throw new Error("story scroll prerequisites missing");
   const steps: Step[] = STEP_DEFS.map(([key, label, segments, result]) => ({ key, label, segments, result, duration: segments.reduce((sum, segment) => sum + segment[3], 0), elapsed: 0, done: false }));
@@ -108,7 +119,6 @@ function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: Motion
     const root = need(feature, ".scroll-demo36");
     return { ...createScenePlayer(root, need<HTMLElement>(feature, "[data-caption]")), position: { scene: 0, local: 0, elapsed: 0 }, inView: true, drawnStep: -1 };
   });
-  const stepNotes = players.map((player) => need(player.root, ".demo-label14 span:last-child"));
   scope.add(() => {
     // 자막을 설명 옆으로 옮겨 두었으면 제자리로 돌려놓는다.
     players.forEach((player) => {
@@ -174,7 +184,8 @@ function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: Motion
     if (document.hidden) return;
     const index = desired();
     if (reduced()) {
-      if (window.scrollY >= bounds[0] && index !== active) select(index);
+      const next = reducedPick(window.scrollY, bounds[0], active, index);
+      if (next !== null) select(next);
       pending = -1;
       return;
     }
@@ -208,8 +219,10 @@ function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: Motion
   const syncFeature = (key: StoryKey) => {
     const index = KEYS.indexOf(key);
     buttons.forEach((button, i) => {
-      if (i === index) button.setAttribute("aria-current", "step");
-      else button.removeAttribute("aria-current");
+      // 값이 그대로면 다시 쓰지 않는다. 같은 값을 다시 쓰면 화면 낭독기가 「현재 단계」를 한 번 더 읽을 수 있다(#680).
+      const current = button.getAttribute("aria-current") === "step";
+      if (i === index && !current) button.setAttribute("aria-current", "step");
+      else if (i !== index && current) button.removeAttribute("aria-current");
     });
     if (motionState.copyKey !== key) {
       motionState.copyKey = key;
@@ -258,7 +271,7 @@ function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: Motion
     schedule();
   };
   buttons.forEach((button, index) => scope.listen(button, "click", () => jump(index)));
-  // 페이지 안 링크가 기능 하나를 가리키면(푸터의 「Catch란?」 → #evidence) 바로가기와 같은 방식으로 옮긴다.
+  // 페이지 안 링크가 기능 하나를 가리키면(푸터의 「캐치카드란?」 → #evidence) 바로가기와 같은 방식으로 옮긴다.
   // 고정 배치에서는 지금 기능이 아닌 것이 감춰져 있어, 브라우저의 기본 이동으로는 그 자리에 갈 수 없다.
   scope.listen(page, "click", (event) => {
     if (!(event instanceof MouseEvent) || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -312,11 +325,9 @@ function run(page: HTMLElement, story: HTMLElement, scope: Scope, motion: Motion
   const render = (player: StoryPlayer) => renderScene(player, { ...player.position, state: "scroll", completed: 0, summary: false }, { hideCaptionWithSummary: false, pointerLeaveFade: 150 });
   const draw = (player: StoryPlayer, index: number) => {
     const step = steps[index];
-    const group = stepsOf(step.key);
     player.position = positionOf(player, step);
     render(player);
     setText(player.caption, step.result);
-    setText(stepNotes[KEYS.indexOf(step.key)], `${KEYS.indexOf(step.key) + 1} · ${group.indexOf(step) + 1}/${group.length} — 스크롤로 다음 단계`);
     Object.assign(player.root.dataset, {
       step: String(index),
       stepElapsed: String(Math.round(step.elapsed)),

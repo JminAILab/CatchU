@@ -8,15 +8,11 @@ import { DemoPointer, WindowChrome } from "./demo-parts";
 export function PublicationDemo() {
   return (
     <section aria-label="기능 04 스크롤 시연" className="demo14 demo16 scroll-demo36" data-player="publication">
-      <div className="demo-label14">
-        <span>스크롤 시연 · 가상 예시</span>
-        <span>스크롤로 단계 이동 · 결과 유지</span>
-      </div>
       <div className="stage14">
         <div aria-hidden="true" className="frame14" data-scene="0">
           <div className="app-window publication-edit22">
             <WindowChrome>
-              CatchU · 가상 예시
+              CatchU
             </WindowChrome>
             <div className="publication-viewport22">
               <div className="publication-track22">
@@ -33,7 +29,7 @@ export function PublicationDemo() {
                     <span className="check16" data-target="catch">
                       <span data-from="3750">✓</span>
                     </span>
-                    <span>request-handler.ts 코드 수정 · 공개 Catch</span>
+                    <span>request-handler.ts 코드 수정 · 공개 캐치카드</span>
                   </div>
                   <div className="app-panel order16 order21">
                     <b>선택한 항목과 순서</b>
@@ -70,7 +66,7 @@ export function PublicationDemo() {
         <div aria-hidden="true" className="frame14" data-scene="1">
           <div className="app-window">
             <WindowChrome>
-              CatchU · 가상 예시
+              CatchU
             </WindowChrome>
             <div className="app-content">
               <h3>발행 내용 확인</h3>
@@ -82,7 +78,7 @@ export function PublicationDemo() {
               </div>
               <span className="action16" data-disable-after="4800" data-target="issue">발행</span>
               <div data-from="4800">
-                <div className="note-strip">발행 중 · 실제 처리 시간을 나타내지 않는 시연</div>
+                <div className="note-strip">발행 중</div>
               </div>
             </div>
           </div>
@@ -90,11 +86,11 @@ export function PublicationDemo() {
         <div aria-hidden="true" className="frame14" data-scene="2">
           <div className="app-window">
             <WindowChrome>
-              CatchU · 가상 예시
+              CatchU
             </WindowChrome>
             <div className="app-content">
               <h3>발행됨</h3>
-              <span className="badge green">활성 · 가상 예시</span>
+              <span className="badge green">활성</span>
               <h3>요청 처리 개선 · 작업과 근거</h3>
               <div className="url16">https://catchu.dev/s/[예시 토큰]</div>
               <div className="done-actions22">
@@ -113,7 +109,7 @@ export function PublicationDemo() {
             <p className="perspective14">받은 사람이 링크를 열면</p>
             <div className="app-window">
               <WindowChrome>
-                받은 사람 화면 · 가상 예시
+                받은 사람 화면
               </WindowChrome>
               <div className="app-content">
                 <h3>요청 처리 개선 · 작업과 근거</h3>
@@ -131,7 +127,7 @@ export function PublicationDemo() {
             <p className="perspective14">받은 사람이 링크를 열면</p>
             <div className="app-window">
               <WindowChrome>
-                받은 사람 화면 · 가상 예시
+                받은 사람 화면
               </WindowChrome>
               <div className="app-content">
                 <h3>요청 처리 개선 · 작업과 근거</h3>

@@ -9,7 +9,7 @@
 // - 목록: 50개를 한 응답에, 만든 순서로. 조회 수는 프리셋 1개와 50개(항목 20개씩)에서 같다. 이유(PRIVATE·SOURCE_RESTRICTED·
 //   CONFIRMATION_REQUIRED·EXTRACTION_INCOMPLETE)와 길어진 원본의 overLimit을 읽을 때 센다. 기록 문제 Catch가 하나라도 있으면 요청 전체 500.
 //   같은 스냅샷에서 항목의 원본 행이 없으면 500.
-// - 세기: 1·50개는 요청 순서의 ItemMeasure, 제목 없는 Catch는 「제목 없는 Catch」, 51개 400, 남의 자료 404.
+// - 세기: 1·50개는 요청 순서의 ItemMeasure, 제목 없는 Catch는 「제목 없는 캐치카드」, 51개 400, 남의 자료 404.
 // - 지우기: 204, 다시 읽으면 404. 원본(텍스트 자료)을 지우면 그 항목만 빠지고 남은 자리는 다시 매기지 않는다(BR6.1).
 // - 로그: 저장·지우기 성공·실패 한 줄씩, 회원 ID·프리셋 ID·오류 코드만(이름 없음).
 //
@@ -109,7 +109,7 @@ test('만들기는 이름을 다듬어 저장하고 항목을 배열 순서로 p
   assert.equal(shown.status, 200, shown.text);
   assert.deepEqual(shown.body, { presetId, name: '<b>면접용</b>', items: [
     { kind: 'TEXT_MATERIAL', sourceId: material, textLength: 3, title: '[합성] 자료', unpublishableReason: null },
-    { kind: 'CATCH', sourceId: catchId, textLength: 5, title: '제목 없는 Catch', unpublishableReason: null },
+    { kind: 'CATCH', sourceId: catchId, textLength: 5, title: '제목 없는 캐치카드', unpublishableReason: null },
     { kind: 'PDF_MATERIAL', sourceId: pdf, textLength: 8, title: '[합성] PDF', unpublishableReason: null },
   ] });
   assert.deepEqual(presetLogs(), [{ level: 'log', entry: { event: 'PRESET_SAVED', memberId: a.memberId, presetId, errorCode: null } }]);
@@ -337,7 +337,7 @@ test('세기는 1·50개를 요청 순서의 ItemMeasure로 돌려주고 51개·
   const pdf = await insertPdf(a.memberId, ['12', '', '345']);
   const one = await measure(a.token, [catchItem(untitled)]);
   assert.equal(one.status, 200, one.text);
-  assert.deepEqual(one.body, { items: [{ kind: 'CATCH', sourceId: untitled, textLength: 4, title: '제목 없는 Catch', unpublishableReason: null }] });
+  assert.deepEqual(one.body, { items: [{ kind: 'CATCH', sourceId: untitled, textLength: 4, title: '제목 없는 캐치카드', unpublishableReason: null }] });
   const mixed = await measure(a.token, [pdfItem(pdf), textItem(material), catchItem(untitled)]);
   assert.deepEqual(mixed.body.items.map((item) => [item.kind, item.textLength]), [['PDF_MATERIAL', 5], ['TEXT_MATERIAL', 2], ['CATCH', 4]]);
   const fifty = [];

@@ -3,7 +3,7 @@
 .page * { box-sizing: border-box; }
 .page h1, .page h2, .page p { margin-top: 0; }
 .page h1 { font-size: 32px; line-height: 1.35; letter-spacing: -0.8px; margin-bottom: 12px; }
-.lead { color: var(--color-muted); font-size: 15px; margin-bottom: 28px; }
+.lead { color: var(--color-muted); font-size: max(15px, var(--font-min)); margin-bottom: 28px; }
 .layout { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); gap: 24px; align-items: start; }
 .list, .editor { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; padding: 22px; }
 .listHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
@@ -12,17 +12,17 @@
 .item, .itemActive { display: grid; gap: 2px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--color-line); background: var(--color-surface); color: inherit; font: inherit; cursor: pointer; }
 .itemActive { border-color: var(--color-accent); background: #f1f5fc; }
 .itemTitle { font-weight: 700; overflow-wrap: anywhere; }
-.small { font-size: 12px; color: var(--color-muted); }
+.small { font-size: max(12px, var(--font-min)); color: var(--color-muted); }
 .more { margin-top: 14px; }
-.notice { padding: 12px 14px; border-radius: 10px; background: #fff7e6; border: 1px solid #f2d39b; font-size: 14px; }
-.field { display: grid; gap: 6px; margin-top: 14px; font-size: 14px; font-weight: 700; }
+.notice { padding: 12px 14px; border-radius: 10px; background: #fff7e6; border: 1px solid #f2d39b; font-size: max(14px, var(--font-min)); }
+.field { display: grid; gap: 6px; margin-top: 14px; font-size: max(14px, var(--font-min)); font-weight: 700; }
 .field input, .field textarea { width: 100%; padding: 10px 12px; border: 1px solid #c9d2df; border-radius: 9px; font: inherit; font-weight: 400; line-height: 1.6; }
 .field textarea { resize: vertical; }
 .field input:focus, .field textarea:focus { outline: 2px solid var(--color-focus); outline-offset: 1px; }
 .error { padding: 14px 16px; background: #fff1dc; border-radius: 12px; margin: 12px 0; }
 .error p { margin: 0 0 6px; }
 .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
-.primaryButton, .secondaryButton, .dangerButton { min-height: 44px; padding: 10px 18px; border-radius: 9px; border: 1px solid #c9d2df; background: var(--color-surface); color: #34465e; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.primaryButton, .secondaryButton, .dangerButton { min-height: 44px; padding: 10px 18px; border-radius: 9px; border: 1px solid #c9d2df; background: var(--color-surface); color: #34465e; font: inherit; font-size: max(14px, var(--font-min)); font-weight: 700; cursor: pointer; }
 .primaryButton { background: #254e93; border-color: #254e93; color: white; }
 .dangerButton { color: var(--color-danger); border-color: var(--color-danger); }
 .page button:disabled { opacity: .55; cursor: not-allowed; }
@@ -35,9 +35,68 @@
 /* 「텍스트 자료」「PDF 자료」 탭 모양은 공용 탭 줄(components/tab-strip)로 옮겼다(발행 프리셋 U3). */
 .pdfRow { padding: 14px; border: 1px solid var(--color-line); border-radius: 10px; background: var(--color-surface); }
 .pdfRowHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.pdfFailure { font-size: 13px; color: var(--color-danger); margin: 4px 0 0; }
-.badgePending, .badgeDone, .badgeFailed { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.pdfFailure { font-size: max(13px, var(--font-min)); color: var(--color-danger); margin: 4px 0 0; }
+.badgePending, .badgeDone, .badgeFailed { font-size: max(12px, var(--font-min)); font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
 .badgePending { background: #eef2f7; color: #34465e; }
 .badgeDone { background: #e4f3ea; color: #1f6b3a; }
 .badgeFailed { background: #fff1dc; color: #8a4b00; }
 .field input[type="file"] { padding: 8px; }
+
+.fileName { display: none; }
+/* #681: PC에서만 파일 버튼과 파일 이름을 분리한다. 실제 파일 입력과 실패 시 선택은 유지한다. */
+@media (min-width: 760px) {
+  .page { padding-top: 32px; }
+  .page h1 { font-size: 28px; }
+  .page h2 { font-size: 20px; }
+  .list, .editor { min-width: 0; padding: 22px 24px; border-radius: var(--radius-control); }
+  .listHeading, .pdfRowHead, .actions { flex-wrap: wrap; }
+  .item, .itemActive, .pdfRow { border-radius: 7px; }
+  .itemActive { background: #edf3fc; }
+  .field input, .field textarea { border-color: #c8d3e2; border-radius: 7px; }
+  .primaryButton, .secondaryButton, .dangerButton { font-weight: 600; }
+  .primaryButton { background: var(--color-accent); border-color: var(--color-accent); box-shadow: 0 4px 10px #36557812; }
+  .secondaryButton { border-color: #c8d3e2; }
+  .dangerButton { border-color: #e3c1bd; }
+  .error { background: #fbefed; color: var(--color-danger); border: 1px solid #e3c1bd; border-radius: var(--radius-control); }
+  .notice { background: #fbf5e4; border: 1px solid #e5d8b7; border-radius: var(--radius-control); }
+  .badgePending, .badgeDone, .badgeFailed { border-radius: 6px; white-space: normal; }
+  .pdfRowHead > div { min-width: 0; overflow-wrap: anywhere; }
+  .field input[type="file"] { width: 132px; max-width: 100%; padding: 3px; border: 0; border-radius: 0; color: transparent; font-size: 0; background: transparent; }
+  .field input[type="file"]::file-selector-button { min-height: 44px; padding: 10px 18px; margin: 0; border: 1px solid #c8d3e2; border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font: 600 17px var(--font-body); cursor: pointer; }
+  .field input[type="file"]:disabled::file-selector-button { opacity: .55; cursor: not-allowed; }
+  .fileName { display: block; margin: 6px 0; color: var(--color-muted); font-weight: 400; overflow-wrap: anywhere; }
+}
+
+/* 파일 선택에 초점이 왔을 때 PC에서는 실제 선택 단추를 둘러싼다. */
+@media (min-width: 760px) {
+  .field input[type="file"]:focus-visible { outline: none; }
+  .field input[type="file"]:focus-visible::file-selector-button { outline: 3px solid var(--color-focus); outline-offset: 1px; }
+}
+
+/* #681 후속: PC 시안(78231e0)의 본문 폭·제목 자리·열 비율·안내 상자·저장 줄. 759px 이하는 그대로다. */
+@media (min-width: 760px) {
+  /* 머리글이 아래 선까지 65px이라 위 여백 29px이면 제목 윗선이 시안과 같은 자리(화면 위에서 94px)에 온다. */
+  .page { max-width: 1240px; padding: 29px 32px 64px; }
+  .page h1 { line-height: 1.3; margin-bottom: 6px; }
+  .page h2 { font-size: 18px; }
+  .lead { margin-bottom: 20px; }
+  .layout, .pdfLayout { margin-top: 2px; }
+  .layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .list, .editor { border-radius: 12px; }
+  /* 민감 정보 안내는 회색 상자다. 개수 한도 같은 상태 알림(role)은 눈에 띄는 색을 그대로 둔다. */
+  .notice:not([role]) { padding: 10px 12px; border: 0; border-radius: 7px; background: #f5f7fa; color: #34445b; }
+  /* 저장 줄: 위에 구분선을 두고 [삭제]는 왼쪽, [저장]·[올리기]는 오른쪽에 둔다. */
+  .editor form > .actions { justify-content: flex-start; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--color-line); }
+  .editor form > .actions > .primaryButton { min-width: 120px; margin-left: auto; }
+  /* PDF 줄: [원본 보기]·[새 탭에서 열기]와 [삭제]를 한 줄에 둔다. 뷰어가 열리거나 안내가 뜨면 [삭제]는 아랫줄로 내려간다. */
+  .pdfRow { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 8px; }
+  .pdfRow > * { flex: 0 0 100%; min-width: 0; }
+  .pdfRow > p { margin-bottom: 0; }
+  .pdfRow > .pdfFailure, .pdfRow > .error { margin-top: 4px; }
+  .pdfRow > .pdfOriginal { flex: 1 1 0; }
+  .pdfRow > .pdfOriginal:has(> * > :nth-child(2)) { flex-basis: 100%; }
+  .pdfRow > .actions { flex: 0 0 auto; margin-top: 10px; }
+  .pdfRow > .pdfOriginal:has(> * > :nth-child(2)) + .actions { margin-left: auto; }
+}
+/* 올리기 칸을 시안 비율로 넓힌다. 860px 이하에서는 위 규칙대로 한 칸이다. */
+@media (min-width: 861px) { .pdfLayout { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); } }

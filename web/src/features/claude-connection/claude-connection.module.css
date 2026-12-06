@@ -1,3 +1,4 @@
+.stateShort { display: none; }
 .notice {
   margin: 0 0 0.75rem;
 }
@@ -78,4 +79,20 @@
 .error {
   margin: 0.75rem 0 0;
   color: var(--color-danger);
+}
+
+/* 연결 상태·주소 묶음은 PC에서만 시안의 테두리 상자로 구분한다. */
+@media (min-width: 760px) {
+  .status { margin: 16px 0 18px; padding: 12px 14px; border: 1px solid var(--color-line); border-radius: var(--radius-control); }
+  .status .notice { margin: 0; }
+  .status .notice + .notice { margin-top: 4px; }
+  .primary, .secondary, .danger { border-radius: var(--radius-control); min-height: 40px; padding: 8px 16px; font-weight: 600; }
+  .secondary { border-color: var(--color-line-strong); background: #fff; }
+  .danger { border-color: #e3c1bd; }
+  .primary:hover:not(:disabled) { background: #183a7b; }
+  .confirm, .warning { background: var(--color-danger-wash); }
+  .error { padding: 10px 12px 10px 38px; border-radius: 8px; background: var(--color-danger-wash) var(--error-icon) no-repeat 12px 13px; font-weight: 600; }
+  .stateLong { display: none; }
+  .stateShort { display: inline; }
+  .url { font-size: 17px; }
 }

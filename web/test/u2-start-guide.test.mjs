@@ -11,7 +11,7 @@ const { routes } = await load("lib/routes.ts");
 
 test("시작 안내는 고정 여섯 단계를 정한 순서로 두고, 단계마다 지금 있는 회원 메뉴로 가는 링크가 있다", () => {
   assert.deepEqual(MEMBER_START_STEPS.map((step) => step.title), [
-    "Google 로그인 완료", "GitHub 연결·분석 동의", "저장소 등록·분석", "Catch 설명 쓰기", "자료 올리기", "발행·본인 Claude 연결",
+    "Google 로그인 완료", "GitHub 연결·분석 동의", "저장소 등록·분석", "캐치카드 설명 쓰기", "자료 올리기", "발행·본인 Claude 연결",
   ]);
   const memberRoutes = new Set([routes.profile, routes.assets, routes.materials, routes.publications, routes.profileClaude]);
   for (const step of MEMBER_START_STEPS) assert.ok(memberRoutes.has(step.link.href), `${step.id} → ${step.link.href}`);

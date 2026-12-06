@@ -26,7 +26,7 @@ const hooks = registerHooks({
     return next(url, context);
   },
 });
-const { JdEditor, JdList, DeleteJdConfirm } = await import("../src/features/jd/jd-management-view.tsx");
+const { JdEditor, JdEditorActions, JdList, DeleteJdConfirm } = await import("../src/features/jd/jd-management-view.tsx");
 hooks.deregister();
 const { JdManagementPage } = await load("features/jd/jd-management-page.tsx");
 
@@ -121,4 +121,50 @@ test("7. 계정이 바뀌거나 화면이 닫힌 뒤 늦은 응답은 목록·�
   const waiting = deferred(); const closed = setup([waiting.promise]);
   const select = closed.model.select(ID); closed.model.dispose(); waiting.resolve(success(jd())); await select;
   assert.equal(closed.model.store.get().draft.body, "");
+});
+
+test("8. #694 단추 순서는 화면 순서와 같다: 좁은 화면은 새 JD 작성·저장이 먼저, PC는 목록 새로고침·JD 삭제가 먼저", async () => {
+  const { model } = setup([page([item(jd())]), success(jd())]);
+  await model.load(); await model.select(ID);
+  const order = (html, ids) => ids.map((id) => html.indexOf(`data-testid="${id}"`));
+  const sorted = (positions) => positions.every((at, i) => at >= 0 && (i === 0 || positions[i - 1] < at));
+  const list = (pc) => renderToStaticMarkup(createElement(JdList, { state: model.store.get(), model, pc }));
+  const actions = (pc) => renderToStaticMarkup(createElement(JdEditorActions, { state: model.store.get(), model, canUpdate: true, busy: false, pc }));
+  const editor = () => renderToStaticMarkup(createElement(JdEditor, { state: model.store.get(), model, canUpdate: true }));
+  // 폭을 모르는 첫 그리기(서버)는 좁은 화면 순서다.
+  for (const narrow of [undefined, false]) {
+    assert.ok(sorted(order(list(narrow), ["jd-new", "jd-list-refresh", "jd-list-select"])), "좁은 화면 목록 순서");
+    assert.ok(sorted(order(actions(narrow), ["jd-save", "jd-delete-open"])), "좁은 화면 편집 순서");
+  }
+  assert.ok(sorted(order(list(true), ["jd-list-refresh", "jd-new", "jd-list-select"])), "PC 목록 순서");
+  assert.ok(sorted(order(actions(true), ["jd-delete-open", "jd-save"])), "PC 편집 순서");
+  // 편집 폼 안에서는 단추 줄이 본문 칸 뒤에 온다.
+  assert.ok(sorted(order(editor(), ["jd-body", "jd-save", "jd-delete-open"])), "편집 폼 순서");
+  // 새 JD에는 삭제 단추가 없고 저장만 남는다.
+  await model.select(null);
+  for (const pc of [false, true]) { const html = actions(pc); assert.match(html, /data-testid="jd-save"/); assert.doesNotMatch(html, /jd-delete-open/); }
+});
+
+test("9. #694 목록의 수정 시각은 서버 값 그대로가 아니라 읽는 형식으로 보이고, 기계가 읽는 값은 dateTime에 남는다", async () => {
+  const { model } = setup([page([item(jd())])]);
+  await model.load();
+  const html = renderToStaticMarkup(createElement(JdList, { state: model.store.get(), model }));
+  // 시각은 실행 환경의 시간대를 따르므로 형식만 본다.
+  assert.match(html, /수정 <time dateTime="2026-11-04T03:00:00\.000Z">2026\. 11\. \d{1,2}\. (오전|오후) \d{1,2}:\d{2}<\/time>/);
+  assert.equal(html.includes(`>${now}<`), false);
+});
+
+test("10. #694 JD·자료 화면의 CSS는 배치를 시험용 표지(data-testid)로 고르지 않는다", () => {
+  // 시험 표지 이름만 바꿔도 PC 배치가 깨지지 않게, 배치는 전용 클래스로 고른다.
+  const read = (file) => readFileSync(new URL(file, import.meta.url), "utf8");
+  for (const [css, view, classes] of [
+    ["../src/features/jd/jd.module.css", "../src/features/jd/jd-management-view.tsx", ["newButton", "refreshButton", "moreButton"]],
+    ["../src/features/materials/materials.module.css", "../src/features/materials/pdf-material-list.tsx", ["pdfOriginal"]],
+  ]) {
+    assert.doesNotMatch(read(css), /data-testid/, css);
+    for (const name of classes) {
+      assert.ok(read(css).includes(`.${name} `), `${css} .${name}`);
+      assert.ok(read(view).includes(`styles.${name}}`), `${view} styles.${name}`);
+    }
+  }
 });

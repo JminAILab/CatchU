@@ -434,7 +434,7 @@ test("상세 화면: 주소·상태·만료·[URL 복사]와 고정 안내·비�
   const stopped = view({ detail: detail({ state: "STOPPED" }), stoppedAt: STOPPED_AT });
   assert.doesNotMatch(stopped, /publication-open-link|publication-stop-button/);
   assert.ok(stopped.includes('data-testid="publication-copy-url"'));
-  assert.ok(stopped.includes(`중지됨 (${formatKst(STOPPED_AT)})`));
+  assert.ok(stopped.replace(/<[^>]*>/g, "").includes(`중지됨 (${formatKst(STOPPED_AT)})`), "상태 표지 뒤에도 중지 시각이 남는다");
   assert.ok(stopped.includes('data-testid="publication-delete-button"'));
   const expired = view({ detail: detail({ state: "EXPIRED" }) });
   assert.doesNotMatch(expired, /publication-open-link|publication-stop-button/);
@@ -601,6 +601,15 @@ test("NC2 AC7.1.1·BR4.7 작성자 발행본 상세도 본인 커밋 링크 뒤 
   assert.ok(description.includes('>a.ts · L3 · 판본 ba6bba8<span class="visually-hidden"> (새 탭)</span></a><span data-testid="own-commit-mark">이 작업의 본인 커밋</span>'));
   const body = html.slice(html.indexOf('data-testid="snapshot-text-body"'));
   assert.doesNotMatch(body.slice(0, body.indexOf("</p>")), /own-commit-mark/);
+});
+
+test("#672 작성자 발행본 상세도 커밋·커밋 화면 바뀐 줄 링크 이름에 식별값이 없고, 본인 커밋이면 표지가 붙는다", () => {
+  const diff = `https://github.com/o/r/commit/${OWN}#diff-${"a".repeat(64)}R16-R23`;
+  const html = ownerView(snapshot([nc2Catch({ authorDescription: `설명 ${diff} 그리고 https://github.com/o/r/commit/${OWN}` })]));
+  const description = html.slice(html.indexOf('data-testid="snapshot-catch-description"'), html.indexOf('data-testid="snapshot-catch-facts"'));
+  const mark = '<span class="visually-hidden"> (새 탭)</span></a><span data-testid="own-commit-mark">이 작업의 본인 커밋</span>';
+  assert.ok(description.includes(`>바뀐 줄 16–23${mark}`));
+  assert.ok(description.includes(`>커밋${mark}`));
 });
 
 // 발행 프리셋 U3 M6(US3.5, BR2.1·BR2.2·BR4.1~BR4.3) — 작성자 발행본 상세의 발행본 자료도 받은 사람 화면과 같은 탭 줄이다.

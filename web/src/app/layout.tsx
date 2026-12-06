@@ -5,6 +5,14 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "CatchU",
   description: "CatchU 사용자 화면",
+  // 파일 기반 아이콘과 중복되지 않게 운영 아이콘 링크는 여기서만 정의한다.
+  icons: {
+    icon: [
+      { url: "/brand/catchu-icon-blue-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/brand/catchu-icon-blue-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    shortcut: "/brand/catchu-icon-blue-16.png",
+  },
 };
 
 /**

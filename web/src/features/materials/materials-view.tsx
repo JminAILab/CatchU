@@ -1,5 +1,6 @@
 "use client";
 
+import { useFocusAfterSave } from "../../lib/focus-after-save.ts";
 import { editStatusLines, type EditStatus } from "../../lib/save-outcome.ts";
 import { MATERIAL_LIMITS, SENSITIVE_INFO_NOTICE, type MaterialDraft, type TextMaterialItem } from "./materials-api.ts";
 import styles from "./materials.module.css";
@@ -81,10 +82,12 @@ export type MaterialEditorViewProps = {
 /**
  * 텍스트 자료 편집(U4 W2). 민감 정보 안내를 항상 보인다(BR3.3). 저장 결과는 성공 응답 뒤에만 "저장됨"이고
  * 실패하면 입력을 남긴 채 "저장되지 않았습니다"와 이유를 보인다(BR2.3). 삭제는 확인을 거친 뒤 화면이 요청한다.
+ * 저장하는 동안 잠갔던 칸·단추 때문에 문서로 빠진 초점은 저장이 끝나면 누른 곳으로 돌려준다(`useFocusAfterSave`).
  */
 export function MaterialEditorView(props: MaterialEditorViewProps) {
   const { draft, status, dirty } = props;
   const busy = status.kind === "saving" || props.deleteState === "deleting";
+  const rememberFocus = useFocusAfterSave(status.kind === "saving");
   const lines = editStatusLines(status);
   const titleLength = Array.from(draft.title.trim()).length;
   const bodyLength = Array.from(draft.body).length;
@@ -96,7 +99,7 @@ export function MaterialEditorView(props: MaterialEditorViewProps) {
           onClick={props.onClose}>목록으로</button>
       </div>
       <p className={styles.notice} data-testid="material-sensitive-notice">{SENSITIVE_INFO_NOTICE}</p>
-      <form onSubmit={(event) => { event.preventDefault(); props.onSave(); }} noValidate>
+      <form onSubmit={(event) => { event.preventDefault(); rememberFocus(); props.onSave(); }} noValidate>
         <label className={styles.field} htmlFor="material-title-input">제목
           <input id="material-title-input" data-testid="material-title-input" value={draft.title} disabled={busy}
             aria-describedby="material-title-count" onChange={(event) => props.onChange({ ...draft, title: event.target.value })} />

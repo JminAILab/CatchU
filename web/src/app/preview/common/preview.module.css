@@ -10,7 +10,7 @@
   border-radius: 8px;
   background: #edf2fc;
   color: #4b5e7a;
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
 }
 
 .section {
@@ -19,12 +19,12 @@
 
 .section h2 {
   margin: 0 0 12px;
-  font-size: 16px;
+  font-size: max(16px, var(--font-min));
 }
 
 .caption {
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: max(13px, var(--font-min));
   color: var(--color-muted);
 }
 

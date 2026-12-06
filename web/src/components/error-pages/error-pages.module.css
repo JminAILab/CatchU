@@ -35,3 +35,9 @@
   align-self: center;
   color: var(--color-accent);
 }
+
+@media (min-width: 760px) {
+  .page { max-width: 720px; }
+  .primary { display: inline-flex; min-height: 40px; align-items: center; padding: 8px 16px; border-radius: var(--radius-control); font-weight: 600; }
+  .link { font-weight: 600; text-underline-offset: 3px; }
+}

@@ -50,6 +50,18 @@
 | 스트림 전 거부(409·429·400·통신 실패) | 비운다. 입력란 아래 기존 `role="alert"` 안내가 읽는다 |
 | 화면을 떠나 끊김·링크 접근 상실 | 비운다 |
 
+### AI 요약 패널의 PC 모양과 [다시 만들기] — #691
+
+「AI 요약」 패널을 #676 최종 시안에 맞췄다. [다시 만들기]는 모든 폭에서, 나머지 모양은 760px 이상에서 맞췄고 그 밖의 760px 미만 배치는 그대로다. PC 전용 값은 `rag-answer.module.css` 끝의 `@media (min-width: 760px)` 묶음 하나에 둔다.
+
+- **[다시 만들기]:** 모든 폭에서 제목 줄 오른쪽의 테두리 단추 하나다(흰 바탕, 테두리 `#c8d3e2`, 글자 `#1b2a48` 굵게, 모서리 7px, 안쪽 여백 5px 12px). 760px 미만은 높이 44px·글자 13px, 그 이상은 높이 34px·글자 17px다.
+- **요청 중 모양:** 시안에 [다시 만들기]의 요청 중 상태가 없다. 760px 이상은 회색 단추(시안의 꺼진 단추 색)로 보이고, 760px 미만은 요청 중에도 흰 단추와 「다시 만들기」 글자를 그대로 둔다(2026-12-04 담당 결정). 두 폭 모두 `aria-disabled`와 중복 요청 방지는 같다.
+- **PC에서 맞춘 모양:** 「AI 해석」은 둥근 표지, 항목 사이에 구분선(목록 점 없음), 출처 단추는 파란 굵은 글자, 실패·조회 실패 안내는 붉은 상자, 한도 안내는 노란 상자, 제목은 18px.
+- **함께 바뀌는 곳:** 항목 모양(`.items`·`.label`·`.source`)은 `GatedItemView`가 그리므로 질의응답 답 항목도 같은 모양이 된다. 시안도 두 곳이 같은 모양이다. 질문 패널의 `qna*` 클래스와 낭독 안내(#543)는 그대로다.
+- **넣지 않은 것:** 단추·안내 상자의 그림(아이콘)은 넣지 않는다([#688 팀장 결정](https://github.com/JminAILab/CatchU/pull/688#pullrequestreview-6182261205)). 인용 항목의 구성(항목 글 아래 인용 원문과 출처)과 불러오는 동안의 「…」는 바꾸지 않았다.
+- **초점:** 요청하는 동안 단추를 `disabled`로 끄지 않고 `aria-disabled`로 막는다(#543과 같은 방식). 그래서 실패·한도 안내가 뜬 뒤에도 초점이 단추에 남는다. 접수(202)되면 단추가 사라지므로 초점을 「만드는 중」 안내로 옮긴다.
+- **낭독:** 「만드는 중」 안내는 `role="status"`이고 `tabIndex={-1}`이다. 화면을 열 때 이미 만드는 중이면 초점은 옮기지 않는다. 실패·한도 안내는 전처럼 `role="alert"`다(시안은 한도 안내를 `role="status"`로 두었으나 바꾸지 않았다). 실제 낭독기 음성은 확인하지 않았다.
+
 ### 질문 패널의 모양 — 2026-11-26
 
 「발행본에 질문하기」 패널만 홈 소개 화면의 카드 모양에 맞췄다. 이 패널의 스타일은 `rag-answer.module.css`의 `qna*` 클래스에만 두고, AI 요약 패널과 답 항목이 쓰는 클래스(`.panel`·`.heading`·`.notice`·`.items` 등)와 전역 색 변수는 바꾸지 않았다. 답 구조·출처 단추·낭독 안내(#543)는 그대로다.
@@ -63,7 +75,7 @@
 
 | 파일 | 역할 |
 |---|---|
-| `base-summary-panel.tsx` | 'AI 요약' 패널. 화면을 열 때 한 번 읽고 자동으로 다시 확인하지 않는다. 작성자 모드는 DONE·FAILED에서 [다시 만들기]를 보이고 PENDING이면 감춘다 |
+| `base-summary-panel.tsx` | 'AI 요약' 패널. 화면을 열 때 한 번 읽고 자동으로 다시 확인하지 않는다. 작성자 모드는 DONE·FAILED에서 [다시 만들기]를 보이고 PENDING이면 감춘다. PC 모양·초점·낭독은 위 #691 절 |
 | `qna-panel.tsx` | 질의응답 패널. 입력란 500자, 입력란 옆 U2 `<AiNoticeLine />`, 대화는 화면 메모리에만, 최근 6개 전송, 보내는 동안 버튼을 막는다(`aria-disabled`, #543). 낭독 전용 알림 자리와 질문 제목을 둔다. 자료 제외 선택은 없다 |
 | `gated-item-view.tsx` | 항목 표시. `CITED`는 인용 원문과 출처 단추(`itemTitleOf`가 있으면 단추 뒤에 항목 제목), `AI_INTERPRETATION`은 'AI 해석' |
 | `item-title.ts` | 사본 항목 → 제목 찾기 함수 `itemTitleFinder`, 인용 하나의 제목 `citationItemTitle`(순수, #559) |
@@ -89,6 +101,6 @@
 `test/rag-answer-sse-reader.test.mjs`·`test/rag-answer-state.test.mjs`·`test/rag-answer-api.test.mjs`·`test/rag-answer-item-title.test.mjs`가 `.ts` 순수 함수와 API 함수를 직접 불러 시험한다. `.tsx` 패널은 시험이 불러오지 않아 커버리지 표에 들지 않는다. 다만 `rag-answer-item-title.test.mjs`는 `GatedItemView`를, `rag-answer-qna-panel.test.mjs`는 `QnaPanel`의 처음 그린 모양(알림 자리, 버튼·입력란이 `disabled`가 아님, #543)을 `test/u2-render.mjs`로 변환해 서버 렌더링으로 본다(실제 브라우저 확인이 아니다). 초점·낭독·보내는 중 동작은 서버 렌더링으로 볼 수 없어 브라우저와 화면 낭독기로 따로 확인한다. 화면에 붙인 실제 확인은 통합 확인에서 한다.
 
 ```bash
-node --test test/rag-answer-sse-reader.test.mjs test/rag-answer-state.test.mjs test/rag-answer-api.test.mjs test/rag-answer-item-title.test.mjs test/rag-answer-qna-panel.test.mjs
-node --test --experimental-test-coverage --test-coverage-include='src/features/rag-answer/**' test/rag-answer-sse-reader.test.mjs test/rag-answer-state.test.mjs test/rag-answer-api.test.mjs test/rag-answer-item-title.test.mjs test/rag-answer-qna-panel.test.mjs
+node --test test/rag-answer-sse-reader.test.mjs test/rag-answer-state.test.mjs test/rag-answer-api.test.mjs test/rag-answer-item-title.test.mjs test/rag-answer-qna-panel.test.mjs test/rag-answer-summary-panel.test.mjs
+node --test --experimental-test-coverage --test-coverage-include='src/features/rag-answer/**' test/rag-answer-sse-reader.test.mjs test/rag-answer-state.test.mjs test/rag-answer-api.test.mjs test/rag-answer-item-title.test.mjs test/rag-answer-qna-panel.test.mjs test/rag-answer-summary-panel.test.mjs
 ```

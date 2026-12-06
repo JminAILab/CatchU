@@ -1,3 +1,4 @@
+import { GoogleMark } from "@/components/auth/google-mark";
 import Link from "next/link";
 import { routes } from "@/lib/routes";
 
@@ -8,9 +9,7 @@ import { routes } from "@/lib/routes";
 export function StartLink() {
   return (
     <Link className="cta" href={routes.login}>
-      <span aria-hidden="true" className="google">
-        G
-      </span>
+      <GoogleMark />
       Google로 시작하기
     </Link>
   );
