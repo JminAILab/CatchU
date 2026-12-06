@@ -22,6 +22,7 @@ from app.judgement.answers import Answers
 from app.judgement.questions import (
     NONE_OPTION,
     RECORD_THRESHOLD,
+    RECORD_TITLE_THRESHOLD,
     SENTENCE_THRESHOLD,
     TITLE_THRESHOLD,
     CatchAsk,
@@ -34,7 +35,9 @@ from app.judgement.questions import (
 )
 from app.processing.generation import RecordText
 
-TitleSource = Literal["RECORD", "AI", "RECORD_WHOLE_MISS", "FRAGMENT", "NONE"]
+TitleSource = Literal[
+    "RECORD", "AI", "RECORD_LOW", "RECORD_WHOLE_MISS", "FRAGMENT", "NONE"
+]
 
 
 # 재료 판정(BR6.1·BR6.2)
@@ -138,9 +141,11 @@ def _written(item: WrittenItem) -> Written:
 
 @dataclass(frozen=True)
 class RecordVerdict:
-    """기록의 글 판정(BR3.2). weak는 판정 부실(RECORD_WHAT < 0.5), whole_miss는 전체 미달(RECORD_WHOLE < 0.5)."""
+    """기록의 글 판정(BR3.2). weak는 판정 부실(RECORD_WHAT < 0.5), title_low는 첫째 제목 미달(RECORD_WHAT < 0.9,
+    #706), whole_miss는 전체 미달(RECORD_WHOLE < 0.5). 판정 부실이면 늘 첫째 제목 미달이다."""
 
     weak: bool
+    title_low: bool
     whole_miss: bool
 
 
@@ -160,6 +165,7 @@ def record_verdict(
             return None
     return RecordVerdict(
         weak=what < RECORD_THRESHOLD,
+        title_low=what < RECORD_TITLE_THRESHOLD,
         whole_miss=whole is not None and whole < RECORD_THRESHOLD,
     )
 
@@ -182,18 +188,20 @@ def choose_title(
     ai: str | None,
     fragment: str | None,
 ) -> tuple[str | None, TitleSource]:
-    """제목 순서(BR3.4·BR3.5): 기록의 글 → AI 후보 → 전체 미달만으로 떨어진 기록의 글 → 조각 제목 → 없음.
+    """제목 순서(BR3.4·BR3.5, #706): 기록의 글 → AI 후보 → 밀린 기록의 글 → 조각 제목 → 없음.
 
-    verdict가 None(「판정 없음」)이면 쓸 만한 기록의 글이 그대로 제목이다. ai는 판정을 거친 후보만 넘긴다.
+    밀린 기록의 글은 판정 부실은 아니지만 첫째 제목 미달(RECORD_LOW)이거나 전체 미달(RECORD_WHOLE_MISS)인 글이다.
+    둘 다면 RECORD_LOW로 센다. verdict가 None(「판정 없음」)이면 쓸 만한 기록의 글이 그대로 제목이다. ai는 판정을
+    거친 후보만 넘긴다.
     """
     usable = _usable(record)
     if usable is not None:
-        if verdict is None or not (verdict.weak or verdict.whole_miss):
+        if verdict is None or not (verdict.title_low or verdict.whole_miss):
             return usable.text, "RECORD"
     if ai is not None:
         return ai, "AI"
     if usable is not None and verdict is not None and not verdict.weak:
-        return usable.text, "RECORD_WHOLE_MISS"
+        return usable.text, "RECORD_LOW" if verdict.title_low else "RECORD_WHOLE_MISS"
     if fragment is not None:
         return fragment, "FRAGMENT"
     return None, "NONE"

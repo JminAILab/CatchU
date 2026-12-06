@@ -21,7 +21,11 @@ MATERIAL_LINES_PER_FILE: Final = 5
 # 고르기 질문 하나의 선택지 상한(OpenAI Decisions의 2~255개).
 MAX_CHOICES: Final = 255
 # 문턱(BR3.2·BR3.4·BR5.2). FR10 확인에서 0.9로 시작한다(BR9.3).
+# RECORD_THRESHOLD는 판정 부실(작업 사실 둘째 줄을 지우고 제목에서도 뺀다)과 전체 미달의 문턱이다.
 RECORD_THRESHOLD: Final = 0.5
+# 기록의 글이 첫째 제목이 되는 문턱. 이보다 낮으면 전체 미달처럼 AI 후보 뒤로 밀린다. 2026-12-06 팀장 결정으로
+# 0.5에서 올렸다(#706): 커밋 메시지로 된 제목은 무슨 작업인지 감이 잘 오지 않아서. 작업 사실 둘째 줄에는 쓰지 않는다.
+RECORD_TITLE_THRESHOLD: Final = 0.9
 TITLE_THRESHOLD: Final = 0.9
 SENTENCE_THRESHOLD: Final = 0.9
 # 판정 출력 상한(비기능 설계 「상한」). Claude 판정만 `max_tokens`로 쓴다.

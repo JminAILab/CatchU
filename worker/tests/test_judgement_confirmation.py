@@ -238,6 +238,11 @@ def test_s25_confirmation_sheet_lists_candidates_values_and_empty_marks(
     assert titled["sentences"][0]["judged"] == 0.95
     assert titled["judgement"] == "ANSWERED"
     assert titled["answers"]["RECORD_WHAT"] == 0.95
+    assert titled["recordVerdict"] == {
+        "weak": False,
+        "titleLow": False,
+        "wholeMiss": False,
+    }
     # 기록의 글이 제목이어도 TITLE_CHOICE가 고른 AI 후보를 적는다(BR9.1).
     assert titled["title"] == RECORD_TITLE
     assert titled["chosenAiTitle"] == "alpha 값 변경"

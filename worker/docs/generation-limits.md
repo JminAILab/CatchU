@@ -83,7 +83,7 @@
 | `judgementSkipped`·`materialSkipped` | 생성은 됐지만 시간·Catch 판정 상한으로 판정하지 않은 Catch, 시간·상한으로 재료 판정을 건너뛴 큰 후보 |
 | `belowThresholdTitles`·`belowThresholdSentences` | 판정이 0.9 미만이라 쓰지 않은 후보·문장 |
 | `secondLinesRemoved` | 판정 부실로 작업 사실 둘째 줄을 지운 Catch |
-| `titleFromRecord`·`titleFromAi`·`titleFromRecordWholeMiss`·`titleFromFragment`·`titleNone` | 제목 출처별 Catch 수(기록의 글·AI 후보·전체 미달 기록의 글·조각 제목·없음) |
+| `titleFromRecord`·`titleFromAi`·`titleFromRecordLow`·`titleFromRecordWholeMiss`·`titleFromFragment`·`titleNone` | 제목 출처별 Catch 수(기록의 글·AI 후보·첫째 제목 미달로 밀린 기록의 글·전체 미달만으로 밀린 기록의 글·조각 제목·없음). 첫째 제목 미달이면서 전체 미달이면 `titleFromRecordLow`로 센다([#706](https://github.com/JminAILab/CatchU/issues/706)) |
 | `aiDropReasons` | AI 응답에서 모양·근거 줄·글자 수로 버린 후보·문장(`dropped:TOO_LONG` 등, 위 원인 코드와 같은 꼴) |
 
 기록의 글·AI 후보·문장·판정 답·키는 남기지 않는다. 시간 부족·상한으로 판정하지 않은 Catch가 있으면 경고 수준이다.
