@@ -48,6 +48,7 @@ export const CONNECTION_TEXT = {
   confirmAction: "해제하기",
   cancel: "취소",
   sending: "연결을 해제하고 있습니다.",
+  cancelled: "연결 해제를 취소했습니다",
   disconnected: "연결을 모두 해제했습니다",
   disconnectFailed: "연결을 해제하지 못했습니다. 다시 시도해 주세요",
   disconnectUnknown: "해제 결과를 확인하지 못했습니다. 상태를 확인한 뒤 다시 시도해 주세요",
@@ -218,7 +219,8 @@ export async function copyConnectionUrl(copy: (text: string) => Promise<boolean>
 }
 
 export type DisconnectPhase = "idle" | "confirming" | "sending";
-export type ConnectionNotice = { tone: "done" | "error"; text: string };
+/** done은 해제 성공, info는 해제하지 않고 확인 상자를 닫았다는 안내다. 둘 다 낭독 자리(status)에 넣고, error만 alert로 알린다. */
+export type ConnectionNotice = { tone: "done" | "info" | "error"; text: string };
 
 /** 전체 해제 결과. 204만 성공이다(BR7.2). */
 export function classifyDisconnect(result: ClientResult): ConnectionNotice {
