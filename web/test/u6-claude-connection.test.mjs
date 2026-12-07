@@ -67,6 +67,9 @@ test("S21 복사: mcpUrl을 그대로 넘기고 성공·실패를 각각 표시�
   const failed = view({ copyResult: "failed" });
   assert.ok(failed.includes(CONNECTION_TEXT.copyFailed) && failed.includes('role="alert"'));
   assert.ok(!view().includes(CONNECTION_TEXT.copied) && !view().includes(CONNECTION_TEXT.copyFailed));
+  // 낭독 자리는 복사 전부터 있고 글자만 들어간다(#680: 자리와 글자를 함께 넣으면 화면 낭독기가 읽지 않았다).
+  assert.ok(view().includes('<div role="status" data-testid="claude-connection-copy-status"></div>'));
+  assert.match(ok, /<div role="status" data-testid="claude-connection-copy-status"><p [^>]*data-testid="claude-connection-copied">/);
   // 공통 복사 함수의 실패 경로와 이어지는지 본다.
   assert.equal(await copyText(undefined, MCP_URL), false);
   assert.equal(await copyText({ writeText: async () => { throw new Error("synthetic denied"); } }, MCP_URL), false);
@@ -78,9 +81,10 @@ test("S21 해제 확인: [전체 연결 해제] → 확인창 → 보내는 중�
   const confirming = view({ phase: "confirming" });
   assert.ok(confirming.includes(CONNECTION_TEXT.confirm) && confirming.includes('role="alertdialog"'));
   assert.ok(confirming.includes('data-testid="claude-connection-confirm-button"') && confirming.includes('data-testid="claude-connection-cancel-button"'));
-  assert.ok(!confirming.includes("disabled") && !confirming.includes("claude-connection-disconnect-button"));
+  assert.ok(!confirming.includes("disabled=") && !confirming.includes("claude-connection-disconnect-button"));
   const sending = view({ phase: "sending" });
-  assert.equal((sending.match(/disabled=""/g) ?? []).length, 2);
+  assert.equal((sending.match(/aria-disabled="true"/g) ?? []).length, 2);
+  assert.ok(!sending.includes('disabled=""'), "disabled는 누른 버튼의 초점을 문서로 떨어뜨리므로 쓰지 않는다(#680)");
   assert.ok(sending.includes(CONNECTION_TEXT.sending));
   assert.ok(!sending.includes(CONNECTION_TEXT.disconnected), "요청 중을 성공으로 보이지 않는다");
 });
@@ -201,6 +205,55 @@ test("S21 화면: 해제 확인 뒤 DELETE를 보내고 204면 상태를 다시 
   assert.deepEqual(sent.map((request) => [request.method, request.path, request.body]), [
     ["GET", CONNECTION_PATH, undefined], ["DELETE", CONNECTION_PATH, undefined], ["GET", CONNECTION_PATH, undefined],
   ]);
+});
+
+test("#680 초점: 확인 상자가 열리면 [취소]로, 취소·실패로 닫히면 [전체 연결 해제]로, 해제에 성공하면 완료 안내로 옮긴다", async (t) => {
+  await signIn(t);
+  let fail = true;
+  recordFetch(t, (request) => {
+    if (request.method !== "DELETE") return { body: statusOf("ACTIVE") };
+    return fail ? API_ERROR(500, "INTERNAL_ERROR") : { status: 204 };
+  });
+  const { harness, element } = mountPanel(t);
+  await until(() => element().props.lookup !== null);
+  const focused = [];
+  const props = element().props;
+  for (const name of ["cancelRef", "disconnectRef", "noticeRef"]) props[name].current = { focus: () => focused.push(name) };
+  const settle = () => { element(); harness.effects(); };
+  settle();
+  assert.deepEqual(focused, [], "처음 그릴 때는 초점을 옮기지 않는다");
+  props.onOpen(); settle();
+  props.onCancel(); settle();
+  assert.deepEqual(focused, ["cancelRef", "disconnectRef"]);
+  props.onOpen(); settle();
+  props.onConfirm(); settle();
+  assert.equal(focused.length, 3, "보내는 중에는 초점을 옮기지 않는다");
+  await until(() => element().props.notice !== null);
+  settle();
+  assert.deepEqual(focused.slice(3), ["disconnectRef"], "실패하면 다시 누를 수 있는 버튼으로 돌아간다");
+  fail = false;
+  props.onOpen(); settle();
+  props.onConfirm(); settle();
+  await until(() => element().props.notice !== null);
+  settle();
+  assert.deepEqual(focused.slice(4), ["cancelRef", "noticeRef"], "성공하면 다시 읽는 동안에도 남는 완료 안내로 옮긴다");
+  const done = view({ lookup: null, notice: element().props.notice });
+  assert.match(done, /<p tabindex="-1"[^>]*role="status"[^>]*data-testid="claude-connection-notice">/);
+});
+
+test("#680 복사: 다시 복사하면 지난 안내를 지웠다가 넣어 같은 결과도 다시 읽히게 한다", async (t) => {
+  await signIn(t);
+  recordFetch(t, () => ({ body: statusOf("ACTIVE") }));
+  const original = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", { configurable: true, value: { clipboard: { writeText: async () => {} } } });
+  t.after(() => Object.defineProperty(globalThis, "navigator", original));
+  const { element } = mountPanel(t);
+  await until(() => element().props.lookup !== null);
+  element().props.onCopy();
+  await until(() => element().props.copyResult === "copied");
+  element().props.onCopy();
+  assert.equal(element().props.copyResult, null);
+  await until(() => element().props.copyResult === "copied");
 });
 
 test("S21 화면: 해제가 실패하면 오류를 보이고 상태를 그대로 두며, 조회 실패는 다시 불러오기로 같은 조회만 한다", async (t) => {

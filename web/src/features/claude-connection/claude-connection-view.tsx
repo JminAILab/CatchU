@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import authStyles from "@/components/auth/auth.module.css";
 import { LoadingState, LookupFailedState } from "@/components/status/status";
 import { CONNECTION_TEXT, formatExpiresAt, type ConnectionLookup, type ConnectionNotice, type CopyResult, type DisconnectPhase } from "./claude-connection";
@@ -13,10 +14,14 @@ type ClaudeConnectionViewProps = {
   onConfirm: () => void;
   onCancel: () => void;
   onRetry: () => void;
+  /** 초점을 옮길 자리. 옮기는 때는 패널이 정한다. */
+  disconnectRef?: Ref<HTMLButtonElement>;
+  cancelRef?: Ref<HTMLButtonElement>;
+  noticeRef?: Ref<HTMLParagraphElement>;
 };
 
 /** 연결 관리 화면(BR7.1·BR7.2·BR7.5). 상태를 갖지 않는 표시 부분이다. 서버 값은 React 텍스트로만 그린다. */
-export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy, onOpen, onConfirm, onCancel, onRetry }: ClaudeConnectionViewProps) {
+export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy, onOpen, onConfirm, onCancel, onRetry, disconnectRef, cancelRef, noticeRef }: ClaudeConnectionViewProps) {
   return (
     <main className={`${authStyles.page} ${authStyles.accountPage}`}>
       <div className={authStyles.accountStack}>
@@ -38,7 +43,10 @@ export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy
             <div className={styles.actions}>
               <button type="button" className={styles.secondary} onClick={onCopy} data-testid="claude-connection-copy-button">{CONNECTION_TEXT.copy}</button>
             </div>
-            {copyResult === "copied" && <p className={styles.pending} role="status" data-testid="claude-connection-copied">{CONNECTION_TEXT.copied}</p>}
+            {/* 낭독 자리는 미리 두고 글자만 넣는다. 자리와 글자를 함께 넣으면 화면 낭독기가 읽지 않는다. */}
+            <div role="status" data-testid="claude-connection-copy-status">
+              {copyResult === "copied" && <p className={styles.pending} data-testid="claude-connection-copied">{CONNECTION_TEXT.copied}</p>}
+            </div>
             {copyResult === "failed" && <p className={styles.error} role="alert" data-testid="claude-connection-copy-failed">{CONNECTION_TEXT.copyFailed}</p>}
           </>
         )}
@@ -49,15 +57,17 @@ export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy
               <h2 id="claude-disconnect-title" className={authStyles.accountDangerTitle}>Claude 연결 해제</h2>
               <p className={authStyles.accountDangerDescription}>이 계정의 Claude 연결을 모두 해제합니다. 캐치카드와 자료는 삭제되지 않습니다.</p>
               {phase === "idle" && (
-                <button type="button" className={styles.danger} onClick={onOpen} data-testid="claude-connection-disconnect-button">{CONNECTION_TEXT.disconnect}</button>
+                <button type="button" ref={disconnectRef} className={styles.danger} onClick={onOpen} data-testid="claude-connection-disconnect-button">{CONNECTION_TEXT.disconnect}</button>
               )}
               {phase !== "idle" && (
-                <div className={styles.confirm} role="alertdialog" aria-labelledby="claude-disconnect-confirm-text" data-testid="claude-connection-confirm">
+                <div className={styles.confirm} role="alertdialog" aria-labelledby="claude-disconnect-confirm-text" data-testid="claude-connection-confirm"
+                  onKeyDown={(event) => { if (event.key === "Escape" && phase !== "sending") onCancel(); }}>
                   <p id="claude-disconnect-confirm-text" className={styles.confirmText}>{CONNECTION_TEXT.confirm}</p>
+                  {/* 보내는 중에는 disabled 대신 aria-disabled로 막는다. disabled는 누른 버튼의 초점을 문서로 떨어뜨린다. */}
                   <div className={styles.actions}>
-                    <button type="button" className={styles.secondary} onClick={onCancel} disabled={phase === "sending"}
+                    <button type="button" ref={cancelRef} className={styles.secondary} onClick={phase === "sending" ? undefined : onCancel} aria-disabled={phase === "sending" || undefined}
                       data-testid="claude-connection-cancel-button">{CONNECTION_TEXT.cancel}</button>
-                    <button type="button" className={styles.danger} onClick={onConfirm} disabled={phase === "sending"}
+                    <button type="button" className={styles.danger} onClick={phase === "sending" ? undefined : onConfirm} aria-disabled={phase === "sending" || undefined}
                       data-testid="claude-connection-confirm-button">{CONNECTION_TEXT.confirmAction}</button>
                   </div>
                   {phase === "sending" && <p className={styles.pending} role="status">{CONNECTION_TEXT.sending}</p>}
@@ -66,7 +76,7 @@ export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy
             </section>
       )}
         {notice && (
-          <p className={notice.tone === "error" ? styles.error : styles.pending} role={notice.tone === "error" ? "alert" : "status"}
+          <p ref={noticeRef} tabIndex={-1} className={notice.tone === "error" ? styles.error : styles.pending} role={notice.tone === "error" ? "alert" : "status"}
             data-testid="claude-connection-notice">{notice.text}</p>
         )}
       </div>
