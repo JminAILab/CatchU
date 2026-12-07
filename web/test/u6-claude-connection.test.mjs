@@ -15,6 +15,10 @@ const { ClaudeConnectionView } = await load("features/claude-connection/claude-c
 const { ClaudeConnectionPanel } = await load("features/claude-connection/claude-connection-panel.tsx");
 const { copyText } = await load("lib/copy-text.ts");
 
+// 확인 상자가 닫힐 때의 초점 복귀는 다음 화면 차례에 돈다. Node에는 그 함수가 없어 빈 것으로 두고, 초점 시험만 직접 돌린다.
+globalThis.requestAnimationFrame ??= () => 0;
+globalThis.cancelAnimationFrame ??= () => {};
+
 const MCP_URL = "https://catchu.example/v1/mcp";
 const EXPIRES_AT = "2026-11-09T03:04:05.000Z";
 const statusOf = (state) => ({ state, expiresAt: state === "NONE" ? null : EXPIRES_AT, mcpUrl: MCP_URL });
@@ -220,11 +224,25 @@ test("#680 초점: 확인 상자를 열 때는 초점을 옮기지 않고, 닫�
   await until(() => element().props.lookup !== null);
   let focused = 0;
   element().props.disconnectRef.current = { focus: () => { focused += 1; } };
-  const settle = () => { element(); harness.effects(); };
+  // 초점은 다음 화면이 그려질 때 돌아간다. 여기서는 그 차례를 직접 돌린다.
+  const frames = [];
+  const originalFrame = [globalThis.requestAnimationFrame, globalThis.cancelAnimationFrame];
+  globalThis.requestAnimationFrame = (callback) => frames.push(callback);
+  globalThis.cancelAnimationFrame = (id) => { frames[id - 1] = () => {}; };
+  t.after(() => { [globalThis.requestAnimationFrame, globalThis.cancelAnimationFrame] = originalFrame; });
+  const settle = () => {
+    element(); harness.effects();
+    const before = focused;
+    for (const callback of frames.splice(0)) callback();
+    return focused - before;
+  };
   settle();
   element().props.onOpen(); settle();
   assert.equal(focused, 0, "열 때는 초점을 옮기지 않는다. 새로 넣은 버튼으로 옮기면 NVDA 탐색 위치가 따라오지 않았다");
-  element().props.onCancel(); settle();
+  element().props.onCancel();
+  element(); harness.effects();
+  assert.equal(focused, 0, "닫힌 화면이 그려지기 전에는 초점을 옮기지 않는다");
+  assert.equal(settle(), 1);
   assert.equal(focused, 1);
   element().props.onOpen(); settle();
   element().props.onOpen(); settle();

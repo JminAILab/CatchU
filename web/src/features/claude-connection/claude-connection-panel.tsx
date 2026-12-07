@@ -28,7 +28,11 @@ export function ClaudeConnectionPanel() {
   useEffect(() => {
     const before = previousPhase.current;
     previousPhase.current = phase;
-    if (before !== "idle" && phase === "idle") disconnectRef.current?.focus();
+    if (before === "idle" || phase !== "idle") return;
+    // 상자가 사라지고 버튼이 「접힘」으로 바뀐 화면이 그려진 다음에 초점을 돌린다.
+    // [취소]·Esc는 같은 순간에 초점까지 돌아가서 NVDA가 「확장됨」으로 읽었고, 한 박자 늦게 돌아간 해제 완료 때는 「축소됨」으로 읽었다(#680).
+    const frame = requestAnimationFrame(() => disconnectRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
   }, [phase]);
 
   const copy = () => {
