@@ -230,21 +230,35 @@ test("#680 초점: 확인 상자를 열 때는 초점을 옮기지 않고, 닫�
   element().props.onOpen(); settle();
   assert.equal(element().props.phase, "idle", "열린 채 다시 누르면 닫는다");
   assert.equal(focused, 2);
+  // 닫힘 안내(#680): 초점이 그대로라 안내가 없으면 들리지 않는다. 낭독 자리에 넣고, 다시 열면 지워 같은 글자도 다시 읽히게 한다.
+  assert.deepEqual(element().props.notice, { tone: "info", text: CONNECTION_TEXT.cancelled });
+  const closed = renderToStaticMarkup(element());
+  assert.match(closed, /<div role="status" data-testid="claude-connection-notice-status"><p [^>]*data-testid="claude-connection-notice">연결 해제를 취소했습니다<\/p><\/div>/);
+  assert.equal(closed.split(CONNECTION_TEXT.cancelled).length, 2, "취소 안내는 한 곳에만 있다");
+  assert.ok(!closed.includes(CONNECTION_TEXT.confirm) && !closed.includes('role="alert"'));
+  assert.equal(element().props.keepDisconnect, false, "취소 안내는 해제 성공으로 세지 않는다");
+  element().props.onOpen(); settle();
+  assert.equal(element().props.notice, null, "다시 열면 취소 안내를 지운다");
+  const reopened = renderToStaticMarkup(element());
+  assert.ok(reopened.includes(CONNECTION_TEXT.confirm) && !reopened.includes(CONNECTION_TEXT.cancelled), "열림 안내와 닫힘 안내가 함께 있지 않다");
+  element().props.onCancel(); settle();
+  assert.deepEqual(element().props.notice, { tone: "info", text: CONNECTION_TEXT.cancelled }, "[취소]·Esc도 같은 안내다");
+  assert.equal(focused, 3);
   assert.deepEqual(sent.map((request) => request.method), ["GET"], "취소와 다시 누르기는 DELETE를 보내지 않는다");
   element().props.onOpen(); settle();
   element().props.onConfirm(); settle();
   element().props.onOpen(); settle();
   assert.equal(element().props.phase, "sending", "보내는 중에는 다시 눌러도 그대로다");
-  assert.equal(focused, 2, "보내는 중에는 초점을 옮기지 않는다");
+  assert.equal(focused, 3, "보내는 중에는 초점을 옮기지 않는다");
   await until(() => element().props.notice !== null);
   settle();
-  assert.equal(focused, 3, "실패하면 버튼으로 돌아간다");
+  assert.equal(focused, 4, "실패하면 버튼으로 돌아간다");
   fail = false;
   element().props.onOpen(); settle();
   element().props.onConfirm(); settle();
   await until(() => element().props.notice !== null);
   settle();
-  assert.equal(focused, 4, "성공해도 같은 버튼으로 돌아간다");
+  assert.equal(focused, 5, "성공해도 같은 버튼으로 돌아간다");
   // 다시 읽는 동안에도 버튼과 완료 안내가 화면에 남는다.
   const done = view({ lookup: null, notice: element().props.notice, keepDisconnect: element().props.keepDisconnect });
   assert.ok(done.includes('data-testid="claude-connection-disconnect-button"'));

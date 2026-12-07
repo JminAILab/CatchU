@@ -81,9 +81,9 @@ export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy
               </div>
             </section>
       )}
-        {/* 완료 안내도 미리 둔 낭독 자리에 글자만 넣는다. 오류는 alert로 따로 알린다. */}
+        {/* 완료 안내와 취소 안내도 미리 둔 낭독 자리에 글자만 넣는다. 오류는 alert로 따로 알린다. */}
         <div role="status" data-testid="claude-connection-notice-status">
-          {notice?.tone === "done" && <p className={styles.pending} data-testid="claude-connection-notice">{notice.text}</p>}
+          {notice && notice.tone !== "error" && <p className={styles.pending} data-testid="claude-connection-notice">{notice.text}</p>}
         </div>
         {notice?.tone === "error" && <p className={styles.error} role="alert" data-testid="claude-connection-notice">{notice.text}</p>}
       </div>
