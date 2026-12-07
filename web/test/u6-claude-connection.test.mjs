@@ -246,13 +246,71 @@ test("#680 초점: 확인 상자를 열 때는 초점을 옮기지 않고, 닫�
   settle();
   assert.equal(focused, 4, "성공해도 같은 버튼으로 돌아간다");
   // 다시 읽는 동안에도 버튼과 완료 안내가 화면에 남는다.
-  const done = view({ lookup: null, notice: element().props.notice });
+  const done = view({ lookup: null, notice: element().props.notice, keepDisconnect: element().props.keepDisconnect });
   assert.ok(done.includes('data-testid="claude-connection-disconnect-button"'));
   assert.match(done, /<div role="status" data-testid="claude-connection-notice-status"><p [^>]*data-testid="claude-connection-notice">/);
   assert.ok(!view({ lookup: null }).includes("claude-connection-disconnect-button"), "처음 읽는 중에는 해제 구획을 보이지 않는다");
   assert.ok(view().includes('<div role="status" data-testid="claude-connection-notice-status"></div>'), "완료 안내 자리는 미리 있다");
   const error = view({ notice: { tone: "error", text: CONNECTION_TEXT.disconnectFailed } });
   assert.match(error, /<p [^>]*role="alert" data-testid="claude-connection-notice">/);
+});
+
+test("#680 재조회: 해제에 성공한 뒤 상태를 다시 읽는 중이거나 읽지 못해도 해제 구획이 남고, 버튼을 다시 눌러도 DELETE를 더 보내지 않는다", async (t) => {
+  await signIn(t);
+  let gets = 0;
+  let release;
+  const sent = recordFetch(t, async (request) => {
+    if (request.method === "DELETE") return { status: 204 };
+    gets += 1;
+    if (gets === 1) return { body: statusOf("ACTIVE") };
+    if (gets === 2) { await new Promise((resolve) => { release = resolve; }); return API_ERROR(500, "INTERNAL_ERROR"); }
+    return { body: statusOf("NONE") };
+  });
+  const { harness, element } = mountPanel(t);
+  await until(() => element().props.lookup !== null);
+  let focused = 0;
+  element().props.disconnectRef.current = { focus: () => { focused += 1; } };
+  const settle = () => { element(); harness.effects(); };
+  const html = () => renderToStaticMarkup(element());
+  const deletes = () => sent.filter((request) => request.method === "DELETE").length;
+  settle();
+  assert.equal(element().props.keepDisconnect, false);
+  element().props.onOpen(); settle();
+  element().props.onConfirm(); settle();
+  await until(() => element().props.notice !== null);
+  settle();
+  await until(() => release !== undefined);
+  // 다시 읽는 중(지연): 완료 안내와 버튼이 함께 있다.
+  assert.equal(element().props.lookup, null);
+  assert.equal(element().props.keepDisconnect, true);
+  assert.ok(html().includes("claude-connection-disconnect-button") && html().includes(CONNECTION_TEXT.disconnected) && html().includes(CONNECTION_TEXT.loading));
+  // 버튼을 다시 누르면 완료 안내는 지워지지만 구획과 확인 상자는 남는다.
+  element().props.onOpen(); settle();
+  assert.equal(element().props.notice, null);
+  assert.ok(html().includes("claude-connection-disconnect-button") && html().includes("claude-connection-confirm-button"), "안내가 지워져도 구획이 사라지지 않는다");
+  element().props.onOpen(); settle();
+  assert.equal(focused, 2, "성공 때와 다시 눌러 닫을 때 버튼으로 돌아간다");
+  assert.equal(deletes(), 1, "열고 닫기만으로는 DELETE를 보내지 않는다");
+  // 다시 읽기 실패: 조회 실패 안내와 해제 구획이 함께 있고, 해제는 실패로 바뀌지 않는다.
+  release(); 
+  await until(() => element().props.lookup !== null);
+  settle();
+  assert.deepEqual(element().props.lookup, { kind: "failed" });
+  assert.ok(html().includes(CONNECTION_TEXT.lookupFailed) && html().includes("claude-connection-disconnect-button"));
+  assert.ok(!html().includes(CONNECTION_TEXT.disconnectFailed) && !html().includes(CONNECTION_TEXT.disconnectUnknown), "조회 실패를 해제 실패로 보이지 않는다");
+  element().props.onOpen(); settle();
+  assert.ok(html().includes("claude-connection-confirm-button"));
+  element().props.onCancel(); settle();
+  assert.equal(focused, 3);
+  assert.equal(deletes(), 1);
+  // [다시 불러오기]로 읽으면 상태가 돌아오고 DELETE는 여전히 한 번이다.
+  element().props.onRetry(); settle();
+  await until(() => element().props.lookup !== null);
+  assert.deepEqual(element().props.lookup, loaded("NONE"));
+  assert.deepEqual(sent.map((request) => request.method), ["GET", "DELETE", "GET", "GET"]);
+  // 해제한 적이 없으면 조회 실패 때 구획을 보이지 않는다(기존 동작).
+  assert.ok(!view({ lookup: { kind: "failed" } }).includes("claude-connection-disconnect-button"));
+  assert.ok(view({ lookup: { kind: "failed" }, keepDisconnect: true, notice: { tone: "done", text: CONNECTION_TEXT.disconnected } }).includes(CONNECTION_TEXT.disconnected));
 });
 
 test("#680 복사: 다시 복사하면 지난 안내를 지웠다가 넣어 같은 결과도 다시 읽히게 한다", async (t) => {

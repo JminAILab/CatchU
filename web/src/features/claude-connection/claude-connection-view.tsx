@@ -14,12 +14,14 @@ type ClaudeConnectionViewProps = {
   onConfirm: () => void;
   onCancel: () => void;
   onRetry: () => void;
+  /** 해제에 성공한 적이 있으면 상태를 읽는 중이거나 읽지 못해도 해제 구획을 남긴다. */
+  keepDisconnect?: boolean;
   /** 초점을 옮길 자리. 옮기는 때는 패널이 정한다. */
   disconnectRef?: Ref<HTMLButtonElement>;
 };
 
 /** 연결 관리 화면(BR7.1·BR7.2·BR7.5). 상태를 갖지 않는 표시 부분이다. 서버 값은 React 텍스트로만 그린다. */
-export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy, onOpen, onConfirm, onCancel, onRetry, disconnectRef }: ClaudeConnectionViewProps) {
+export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy, onOpen, onConfirm, onCancel, onRetry, keepDisconnect = false, disconnectRef }: ClaudeConnectionViewProps) {
   return (
     <main className={`${authStyles.page} ${authStyles.accountPage}`}>
       <div className={authStyles.accountStack}>
@@ -50,8 +52,9 @@ export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy
         )}
 
       </div>
-      {/* 해제에 성공해 상태를 다시 읽는 동안에도 이 구획을 남긴다. 사라지면 초점이 문서로 빠진다(#680). */}
-      {(lookup?.kind === "loaded" || (lookup === null && notice?.tone === "done")) && (
+      {/* 해제에 성공한 뒤에는 다시 읽는 중이거나 그 조회가 실패해도 이 구획을 남긴다. 사라지면 초점이 문서로 빠진다(#680).
+          완료 안내(notice)는 버튼을 다시 누르면 지워지므로 남길지를 안내에 묶지 않는다. */}
+      {(lookup?.kind === "loaded" || keepDisconnect) && (
             <section className={`${styles.section} ${authStyles.accountDanger}`} aria-labelledby="claude-disconnect-title">
               <h2 id="claude-disconnect-title" className={authStyles.accountDangerTitle}>Claude 연결 해제</h2>
               <p className={authStyles.accountDangerDescription}>이 계정의 Claude 연결을 모두 해제합니다. 캐치카드와 자료는 삭제되지 않습니다.</p>

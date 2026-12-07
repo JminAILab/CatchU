@@ -15,13 +15,15 @@ import { useConnectionLookup } from "./use-connection-lookup";
  *
  * 초점(#680): 해제 확인은 화면 안에 끼워 넣는 상자다. 열릴 때는 초점을 옮기지 않고 [전체 연결 해제]에 둔다.
  * 방금 넣은 버튼으로 초점을 옮기면 NVDA의 탐색 위치가 따라오지 않아, 초점은 [취소]인데 Enter가 [해제하기]를 누른 일이 있었다.
- * 상자가 닫히면(취소·성공·실패) 그 안에 있던 초점을 [전체 연결 해제]로 되돌린다. 이 버튼은 다시 읽는 동안에도 화면에 남는다.
+ * 상자가 닫히면(취소·성공·실패) 그 안에 있던 초점을 [전체 연결 해제]로 되돌린다.
+ * 해제에 성공한 뒤에는 상태를 다시 읽는 중이든 그 조회가 실패했든, 완료 안내가 지워졌든 이 버튼을 화면에 남긴다(disconnected).
  */
 export function ClaudeConnectionPanel() {
   const { lookup, reload } = useConnectionLookup();
   const [phase, setPhase] = useState<DisconnectPhase>("idle");
   const [notice, setNotice] = useState<ConnectionNotice | null>(null);
   const [copyResult, setCopyResult] = useState<CopyResult | null>(null);
+  const [disconnected, setDisconnected] = useState(false);
   const disconnectRef = useRef<HTMLButtonElement>(null);
   const previousPhase = useRef<DisconnectPhase>(phase);
 
@@ -40,7 +42,7 @@ export function ClaudeConnectionPanel() {
   const confirm = () => confirmDisconnect({
     member: (path, request) => api.member(path, request),
     setPhase,
-    setNotice,
+    setNotice: (next) => { setNotice(next); if (next?.tone === "done") setDisconnected(true); },
     reload,
   });
 
@@ -48,6 +50,6 @@ export function ClaudeConnectionPanel() {
     <ClaudeConnectionView lookup={lookup} phase={phase} notice={notice} copyResult={copyResult} onCopy={copy}
       onOpen={() => { if (phase === "idle") { setNotice(null); setPhase("confirming"); } else if (phase === "confirming") setPhase("idle"); }} onConfirm={() => { void confirm(); }}
       onCancel={() => setPhase("idle")} onRetry={reload}
-      disconnectRef={disconnectRef} />
+      keepDisconnect={disconnected} disconnectRef={disconnectRef} />
   );
 }
