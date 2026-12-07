@@ -78,10 +78,12 @@ test("S21 복사: mcpUrl을 그대로 넘기고 성공·실패를 각각 표시�
 test("S21 해제 확인: [전체 연결 해제] → 확인창 → 보내는 중에는 버튼을 막고 성공으로 보이지 않는다", () => {
   const idle = view();
   assert.ok(idle.includes('data-testid="claude-connection-disconnect-button"') && !idle.includes("claude-connection-confirm-button"));
+  assert.ok(idle.includes('aria-expanded="false"') && idle.includes('<div id="claude-disconnect-confirm" aria-live="polite"></div>'), "확인 상자가 들어갈 낭독 자리는 미리 있다");
   const confirming = view({ phase: "confirming" });
-  assert.ok(confirming.includes(CONNECTION_TEXT.confirm) && confirming.includes('role="alertdialog"'));
+  assert.ok(confirming.includes(CONNECTION_TEXT.confirm) && confirming.includes('role="group"') && confirming.includes('aria-expanded="true"'));
   assert.ok(confirming.includes('data-testid="claude-connection-confirm-button"') && confirming.includes('data-testid="claude-connection-cancel-button"'));
-  assert.ok(!confirming.includes("disabled=") && !confirming.includes("claude-connection-disconnect-button"));
+  assert.ok(!confirming.includes("disabled=") && confirming.includes("claude-connection-disconnect-button"), "확인 중에도 [전체 연결 해제]를 남겨 초점을 둔다");
+  assert.ok(confirming.indexOf("claude-connection-cancel-button") < confirming.indexOf("claude-connection-confirm-button"), "Tab 순서는 취소가 먼저다");
   const sending = view({ phase: "sending" });
   assert.equal((sending.match(/aria-disabled="true"/g) ?? []).length, 2);
   assert.ok(!sending.includes('disabled=""'), "disabled는 누른 버튼의 초점을 문서로 떨어뜨리므로 쓰지 않는다(#680)");
@@ -207,38 +209,50 @@ test("S21 화면: 해제 확인 뒤 DELETE를 보내고 204면 상태를 다시 
   ]);
 });
 
-test("#680 초점: 확인 상자가 열리면 [취소]로, 취소·실패로 닫히면 [전체 연결 해제]로, 해제에 성공하면 완료 안내로 옮긴다", async (t) => {
+test("#680 초점: 확인 상자를 열 때는 초점을 옮기지 않고, 닫히면(취소·실패·성공) [전체 연결 해제]로 되돌린다", async (t) => {
   await signIn(t);
   let fail = true;
-  recordFetch(t, (request) => {
+  const sent = recordFetch(t, (request) => {
     if (request.method !== "DELETE") return { body: statusOf("ACTIVE") };
     return fail ? API_ERROR(500, "INTERNAL_ERROR") : { status: 204 };
   });
   const { harness, element } = mountPanel(t);
   await until(() => element().props.lookup !== null);
-  const focused = [];
-  const props = element().props;
-  for (const name of ["cancelRef", "disconnectRef", "noticeRef"]) props[name].current = { focus: () => focused.push(name) };
+  let focused = 0;
+  element().props.disconnectRef.current = { focus: () => { focused += 1; } };
   const settle = () => { element(); harness.effects(); };
   settle();
-  assert.deepEqual(focused, [], "처음 그릴 때는 초점을 옮기지 않는다");
-  props.onOpen(); settle();
-  props.onCancel(); settle();
-  assert.deepEqual(focused, ["cancelRef", "disconnectRef"]);
-  props.onOpen(); settle();
-  props.onConfirm(); settle();
-  assert.equal(focused.length, 3, "보내는 중에는 초점을 옮기지 않는다");
+  element().props.onOpen(); settle();
+  assert.equal(focused, 0, "열 때는 초점을 옮기지 않는다. 새로 넣은 버튼으로 옮기면 NVDA 탐색 위치가 따라오지 않았다");
+  element().props.onCancel(); settle();
+  assert.equal(focused, 1);
+  element().props.onOpen(); settle();
+  element().props.onOpen(); settle();
+  assert.equal(element().props.phase, "idle", "열린 채 다시 누르면 닫는다");
+  assert.equal(focused, 2);
+  assert.deepEqual(sent.map((request) => request.method), ["GET"], "취소와 다시 누르기는 DELETE를 보내지 않는다");
+  element().props.onOpen(); settle();
+  element().props.onConfirm(); settle();
+  element().props.onOpen(); settle();
+  assert.equal(element().props.phase, "sending", "보내는 중에는 다시 눌러도 그대로다");
+  assert.equal(focused, 2, "보내는 중에는 초점을 옮기지 않는다");
   await until(() => element().props.notice !== null);
   settle();
-  assert.deepEqual(focused.slice(3), ["disconnectRef"], "실패하면 다시 누를 수 있는 버튼으로 돌아간다");
+  assert.equal(focused, 3, "실패하면 버튼으로 돌아간다");
   fail = false;
-  props.onOpen(); settle();
-  props.onConfirm(); settle();
+  element().props.onOpen(); settle();
+  element().props.onConfirm(); settle();
   await until(() => element().props.notice !== null);
   settle();
-  assert.deepEqual(focused.slice(4), ["cancelRef", "noticeRef"], "성공하면 다시 읽는 동안에도 남는 완료 안내로 옮긴다");
+  assert.equal(focused, 4, "성공해도 같은 버튼으로 돌아간다");
+  // 다시 읽는 동안에도 버튼과 완료 안내가 화면에 남는다.
   const done = view({ lookup: null, notice: element().props.notice });
-  assert.match(done, /<p tabindex="-1"[^>]*role="status"[^>]*data-testid="claude-connection-notice">/);
+  assert.ok(done.includes('data-testid="claude-connection-disconnect-button"'));
+  assert.match(done, /<div role="status" data-testid="claude-connection-notice-status"><p [^>]*data-testid="claude-connection-notice">/);
+  assert.ok(!view({ lookup: null }).includes("claude-connection-disconnect-button"), "처음 읽는 중에는 해제 구획을 보이지 않는다");
+  assert.ok(view().includes('<div role="status" data-testid="claude-connection-notice-status"></div>'), "완료 안내 자리는 미리 있다");
+  const error = view({ notice: { tone: "error", text: CONNECTION_TEXT.disconnectFailed } });
+  assert.match(error, /<p [^>]*role="alert" data-testid="claude-connection-notice">/);
 });
 
 test("#680 복사: 다시 복사하면 지난 안내를 지웠다가 넣어 같은 결과도 다시 읽히게 한다", async (t) => {

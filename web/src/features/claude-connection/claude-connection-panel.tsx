@@ -13,9 +13,9 @@ import { useConnectionLookup } from "./use-connection-lookup";
  * 연결 관리 화면(`/profile/claude`, BR7.5). 상태와 MCP 주소 복사, 확인 뒤 전체 해제를 둔다.
  * 해제 버튼은 상태와 상관없이 둔다. 연결 행이 없어도(NONE) 승인만 하고 교환하지 않은 코드를 지울 수 있고, 반복해도 204다(BR7.2).
  *
- * 초점(#680): 해제 확인은 화면 안에 끼워 넣는 상자이고, 열리면 [전체 연결 해제] 버튼이, 닫히면 확인 버튼이 화면에서 사라진다.
- * 그대로 두면 초점이 문서로 빠지므로 열릴 때는 [취소]로, 취소·실패로 닫힐 때는 [전체 연결 해제]로 옮긴다.
- * 해제에 성공하면 상태를 다시 읽는 동안 그 버튼도 사라지므로 화면에 남는 완료 안내로 옮긴다.
+ * 초점(#680): 해제 확인은 화면 안에 끼워 넣는 상자다. 열릴 때는 초점을 옮기지 않고 [전체 연결 해제]에 둔다.
+ * 방금 넣은 버튼으로 초점을 옮기면 NVDA의 탐색 위치가 따라오지 않아, 초점은 [취소]인데 Enter가 [해제하기]를 누른 일이 있었다.
+ * 상자가 닫히면(취소·성공·실패) 그 안에 있던 초점을 [전체 연결 해제]로 되돌린다. 이 버튼은 다시 읽는 동안에도 화면에 남는다.
  */
 export function ClaudeConnectionPanel() {
   const { lookup, reload } = useConnectionLookup();
@@ -23,17 +23,13 @@ export function ClaudeConnectionPanel() {
   const [notice, setNotice] = useState<ConnectionNotice | null>(null);
   const [copyResult, setCopyResult] = useState<CopyResult | null>(null);
   const disconnectRef = useRef<HTMLButtonElement>(null);
-  const cancelRef = useRef<HTMLButtonElement>(null);
-  const noticeRef = useRef<HTMLParagraphElement>(null);
   const previousPhase = useRef<DisconnectPhase>(phase);
 
   useEffect(() => {
     const before = previousPhase.current;
     previousPhase.current = phase;
-    if (before === phase) return;
-    if (phase === "confirming") cancelRef.current?.focus();
-    else if (phase === "idle") (notice?.tone === "done" ? noticeRef : disconnectRef).current?.focus();
-  }, [phase, notice]);
+    if (before !== "idle" && phase === "idle") disconnectRef.current?.focus();
+  }, [phase]);
 
   const copy = () => {
     if (lookup?.kind !== "loaded") return;
@@ -50,8 +46,8 @@ export function ClaudeConnectionPanel() {
 
   return (
     <ClaudeConnectionView lookup={lookup} phase={phase} notice={notice} copyResult={copyResult} onCopy={copy}
-      onOpen={() => { setNotice(null); setPhase("confirming"); }} onConfirm={() => { void confirm(); }}
+      onOpen={() => { if (phase === "idle") { setNotice(null); setPhase("confirming"); } else if (phase === "confirming") setPhase("idle"); }} onConfirm={() => { void confirm(); }}
       onCancel={() => setPhase("idle")} onRetry={reload}
-      disconnectRef={disconnectRef} cancelRef={cancelRef} noticeRef={noticeRef} />
+      disconnectRef={disconnectRef} />
   );
 }
