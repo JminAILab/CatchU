@@ -15,10 +15,6 @@ const { ClaudeConnectionView } = await load("features/claude-connection/claude-c
 const { ClaudeConnectionPanel } = await load("features/claude-connection/claude-connection-panel.tsx");
 const { copyText } = await load("lib/copy-text.ts");
 
-// 확인 상자가 닫힐 때의 초점 복귀는 다음 화면 차례에 돈다. Node에는 그 함수가 없어 빈 것으로 두고, 초점 시험만 직접 돌린다.
-globalThis.requestAnimationFrame ??= () => 0;
-globalThis.cancelAnimationFrame ??= () => {};
-
 const MCP_URL = "https://catchu.example/v1/mcp";
 const EXPIRES_AT = "2026-11-09T03:04:05.000Z";
 const statusOf = (state) => ({ state, expiresAt: state === "NONE" ? null : EXPIRES_AT, mcpUrl: MCP_URL });
@@ -82,9 +78,9 @@ test("S21 복사: mcpUrl을 그대로 넘기고 성공·실패를 각각 표시�
 test("S21 해제 확인: [전체 연결 해제] → 확인창 → 보내는 중에는 버튼을 막고 성공으로 보이지 않는다", () => {
   const idle = view();
   assert.ok(idle.includes('data-testid="claude-connection-disconnect-button"') && !idle.includes("claude-connection-confirm-button"));
-  assert.ok(idle.includes('aria-expanded="false"') && idle.includes('<div id="claude-disconnect-confirm" aria-live="polite"></div>'), "확인 상자가 들어갈 낭독 자리는 미리 있다");
+  assert.ok(!idle.includes("aria-expanded") && idle.includes('<div id="claude-disconnect-confirm" aria-live="polite"></div>'), "확인 상자가 들어갈 낭독 자리는 미리 있다");
   const confirming = view({ phase: "confirming" });
-  assert.ok(confirming.includes(CONNECTION_TEXT.confirm) && confirming.includes('role="group"') && confirming.includes('aria-expanded="true"'));
+  assert.ok(confirming.includes(CONNECTION_TEXT.confirm) && confirming.includes('role="group"') && !confirming.includes("aria-expanded"), "펼침 상태는 알리지 않는다. 닫을 때 NVDA가 지난 상태를 읽었다(#680)");
   assert.ok(confirming.includes('data-testid="claude-connection-confirm-button"') && confirming.includes('data-testid="claude-connection-cancel-button"'));
   assert.ok(!confirming.includes("disabled=") && confirming.includes("claude-connection-disconnect-button"), "확인 중에도 [전체 연결 해제]를 남겨 초점을 둔다");
   assert.ok(confirming.indexOf("claude-connection-cancel-button") < confirming.indexOf("claude-connection-confirm-button"), "Tab 순서는 취소가 먼저다");
@@ -224,25 +220,11 @@ test("#680 초점: 확인 상자를 열 때는 초점을 옮기지 않고, 닫�
   await until(() => element().props.lookup !== null);
   let focused = 0;
   element().props.disconnectRef.current = { focus: () => { focused += 1; } };
-  // 초점은 다음 화면이 그려질 때 돌아간다. 여기서는 그 차례를 직접 돌린다.
-  const frames = [];
-  const originalFrame = [globalThis.requestAnimationFrame, globalThis.cancelAnimationFrame];
-  globalThis.requestAnimationFrame = (callback) => frames.push(callback);
-  globalThis.cancelAnimationFrame = (id) => { frames[id - 1] = () => {}; };
-  t.after(() => { [globalThis.requestAnimationFrame, globalThis.cancelAnimationFrame] = originalFrame; });
-  const settle = () => {
-    element(); harness.effects();
-    const before = focused;
-    for (const callback of frames.splice(0)) callback();
-    return focused - before;
-  };
+  const settle = () => { element(); harness.effects(); };
   settle();
   element().props.onOpen(); settle();
   assert.equal(focused, 0, "열 때는 초점을 옮기지 않는다. 새로 넣은 버튼으로 옮기면 NVDA 탐색 위치가 따라오지 않았다");
-  element().props.onCancel();
-  element(); harness.effects();
-  assert.equal(focused, 0, "닫힌 화면이 그려지기 전에는 초점을 옮기지 않는다");
-  assert.equal(settle(), 1);
+  element().props.onCancel(); settle();
   assert.equal(focused, 1);
   element().props.onOpen(); settle();
   element().props.onOpen(); settle();

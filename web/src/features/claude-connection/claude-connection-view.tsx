@@ -55,8 +55,9 @@ export function ClaudeConnectionView({ lookup, phase, notice, copyResult, onCopy
             <section className={`${styles.section} ${authStyles.accountDanger}`} aria-labelledby="claude-disconnect-title">
               <h2 id="claude-disconnect-title" className={authStyles.accountDangerTitle}>Claude 연결 해제</h2>
               <p className={authStyles.accountDangerDescription}>이 계정의 Claude 연결을 모두 해제합니다. 캐치카드와 자료는 삭제되지 않습니다.</p>
-              {/* 확인 상자가 열려도 이 버튼을 그대로 두고 초점도 여기에 둔다. 다시 누르면 상자를 닫는다. */}
-              <button type="button" ref={disconnectRef} className={styles.danger} onClick={onOpen} aria-expanded={phase !== "idle"} aria-controls="claude-disconnect-confirm"
+              {/* 확인 상자가 열려도 이 버튼을 그대로 두고 초점도 여기에 둔다. 다시 누르면 상자를 닫는다.
+                  aria-expanded는 두지 않는다. 상자를 닫고 초점이 돌아올 때 NVDA가 지난 상태(「확장됨」)를 읽었다(#680). */}
+              <button type="button" ref={disconnectRef} className={styles.danger} onClick={onOpen}
                 data-testid="claude-connection-disconnect-button">{CONNECTION_TEXT.disconnect}</button>
               {/* 낭독 자리는 미리 두고 확인 상자를 그 안에 넣는다. 초점을 옮기지 않고도 확인 문구가 들리게 한다. */}
               <div id="claude-disconnect-confirm" aria-live="polite">
