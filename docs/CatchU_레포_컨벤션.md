@@ -38,7 +38,7 @@ CatchU는 GitHub 기록에서 증거카드를 뽑는다. 그 대상이 될 수 �
 CatchU/
 ├─ web/      Next.js — 사용자 화면
 ├─ api/      NestJS — API 서버
-├─ worker/   Python 큐 소비자(상태 확인만 FastAPI) — GitHub 기록 수집·Catch 초안 만들기
+├─ worker/   Python 큐 소비자(상태 확인만 FastAPI) — GitHub 기록 수집·캐치카드 후보 만들기
 └─ docs/     문서 정본
 ```
 
@@ -299,3 +299,5 @@ chore: worker 의존성에 httpx 추가
 - **2026-11-20** — §2 「main의 검증」의 자동 배포 문장을 사실에 맞게 고쳤다([#342](https://github.com/JminAILab/CatchU/issues/342)). catchu.dev는 2026-11-18에 EKS로 옮겼고 2026-11-19부터 main 병합이 EKS를 교체하는데, 이 문장은 개발 서버 자동 배포로 적혀 있었다. 개발 서버 배포 경로를 지우는 PR에서 함께 고쳤다. 필수 검사 `images`·`cd-scripts`와 배포 PR 전 dev CI 수동 실행은 그대로다.
 
 - **2026-11-20** — [팀장 리뷰](https://github.com/JminAILab/CatchU/pull/624#pullrequestreview-5989038307)에 따라 §1의 세부 구성·AWS 서비스 미정 표현을 현재 안내로 고쳤다. 10/6 배포 대상 변경 결정은 그대로 둔다.
+
+- **2026-12-07** — §1 트리의 worker 줄 「Catch 초안 만들기」를 「캐치카드 후보 만들기」로 고쳤다(팀장 결정, [#677](https://github.com/JminAILab/CatchU/issues/677)). 2026-12-02 결과물 이름이 「Catch」에서 「캐치카드」로 바뀌었는데, 이 줄의 Catch 초안은 결과물이 아니라 서버에 등록되기 전에 worker가 작업마다 만든 묶음이다. 그래서 [용어](CatchU_용어.md)의 「후보」에 무엇의 후보인지를 붙였다. 스택 결정과 디렉터리 구조는 바뀌지 않았다.
