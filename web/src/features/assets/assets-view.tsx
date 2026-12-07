@@ -177,7 +177,7 @@ export function AssetsView(props: AssetsViewProps) {
         ) : props.dataMode !== "api" && repositoryId && !selectedRepository ? (
           <StateMessage title="저장소를 찾을 수 없습니다">필터에서 다른 저장소를 선택해 주세요.</StateMessage>
         ) : authorDescription !== "all" && filteredItems.length === 0 ? (
-          // BR5.5: 작성자 설명 조건으로 거른 결과가 비면 「아직 표시할 캐치카드가 없습니다」보다 먼저 보이고 저장소 연결 문구는 붙이지 않는다.
+          // BR5.5: 작성자 설명 조건으로 거른 결과가 비면 「아직 표시할 캐치카드가 없습니다」보다 먼저 보이고 저장소 등록 문구는 붙이지 않는다.
           <StateMessage title={`${repositoryId ? "이 저장소에 " : ""}${emptyAuthorDescriptionTitles[authorDescription]}`}>
             작성자 설명을 전체로 바꾸면 다른 캐치카드를 볼 수 있습니다.
           </StateMessage>

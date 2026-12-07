@@ -15,7 +15,7 @@ const startBlockedReason = githubStartBlockedReason(authSessionIntegrationEnable
 /**
  * 홈의 GitHub 연동 상태와(연결됨이면) 접수 이력 유무를 읽어 표시 상태로 바꾼다(#155).
  * - 세션·재조회별로 결과를 나눠, 이전 회원이나 이전 조회의 응답으로 홈을 그리지 않는다(`startHomeLookup`·`currentHomeLookup`).
- * - [다시 불러오기]는 같은 조회만 다시 보낸다. GitHub 연결·저장소 연결·분석 요청을 실행하지 않는다.
+ * - [다시 불러오기]는 같은 조회만 다시 보낸다. GitHub 연결·저장소 등록·분석 요청을 실행하지 않는다.
  */
 export function useHomeReadiness(): { view: HomeView; retry: () => void } {
   const session = useSyncExternalStore(accessTokenStore.subscribe, accessTokenStore.get, () => EMPTY_ACCESS_TOKEN_STATE);
