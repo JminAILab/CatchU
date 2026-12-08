@@ -32,6 +32,8 @@ const { recipientBands, readableRect } = await load("features/landing/playback/r
 const { planFit, viewportGutter } = await load("features/landing/playback/viewport-fit.ts");
 const { endingHolds } = await load("features/landing/playback/ending-pin.ts");
 const { routes } = await load("lib/routes.ts");
+const { STATUS_LABEL, NOT_ANALYZED_LABEL } = await load("features/repository-management/repository-status.ts");
+const { TEXT: requestText } = await load("features/analysis-request/analysis-request-store.ts");
 
 const html = renderToStaticMarkup(createElement(LandingPage));
 const plainText = (markup) => markup.replace(/<[^>]+>/g, "");
@@ -269,10 +271,181 @@ test("포인터 경로: 도착 전에는 움직이고, 클릭 뒤 사라지며, 
   const clicked = samplePointer(actions, offset + 2450, 1, points, initial);
   assert.deepEqual([clicked.phase, clicked.clicked, clicked.pressed], ["click", true, true]);
   const second = samplePointer(actions, offset + 5350, 1, points, initial);
-  assert.equal(second.action.target, "analyze-repository");
+  assert.equal(second.action.target, "consent-request");
   assert.ok(second.x > 100 && second.x < 300, "같은 장면의 앞 동작 자리에서 이어 움직인다");
   assert.equal(samplePointer(actions, offset + 6900, 1, points, initial), null, "마지막 동작이 끝나면 사라진다");
   assert.equal(samplePointer(actions, offset + 2000, 2, points, initial), null, "다른 장면에서는 그리지 않는다");
+});
+
+// #687: 기능 1과 대표 시연의 둘째·셋째 장면은 내 자산 「저장소 관리」의 흐름을 그린다(README 「근거」).
+//   「등록된 저장소」 행의 [분석 요청] → 그 단추가 연 동의 모달의 [동의하고 분석 요청] → 같은 행의 분석 상태와 [캐치카드 보기].
+// 기대: 저장소를 고르는 단계가 없다. 포인터는 범위에 적은 단추를 그 순서로 누르고, 누를 때 그 단추가 보인다. 그린 글자는 앱 글자와 같다.
+// 실패 조건: 라디오·선택 결과가 다시 생김, 모달이 [분석 요청]을 누르기 전에 열림, 상태·[캐치카드 보기]가 요청한 행 밖에 그려짐,
+//   앱 문구가 바뀌었는데 시연이 옛 글자로 남음, 자막·단계 설명이 옛 순서(선택 → 분석하기)를 말함, 장면 수·반복·13단계가 바뀜.
+// 잘림·겹침과 동작 줄이기의 결과 화면은 브라우저에서 확인한다(README 「검사」).
+const demoMarkup = (key) => demos.find((demo) => demo.includes(`data-player="${key}"`)) ?? "";
+const frameMarkup = (key, scene) => demoMarkup(key).split(/<div aria-hidden="true" class="frame14[^"]*" data-scene="/).find((part) => part.startsWith(`${scene}"`)) ?? "";
+/** 저장소 장면: [요청 장면, 상태 장면] */
+const repositoryScenes = { hero: [frameMarkup("hero", 1), frameMarkup("hero", 2)], records: [frameMarkup("records", 0), frameMarkup("records", 1)] };
+const repositoryActions = { hero: demoConfig.hero.actions.slice(1, 3), records: demoConfig.records.actions.slice(0, 2) };
+const openTag = (markup, target) => markup.match(new RegExp(`<[a-z0-9]+ [^>]*data-target="${target}"[^>]*>`))?.[0] ?? "";
+const timeOf = (tag, name) => Number(tag.match(new RegExp(` ${name}="(\\d+)"`))?.[1] ?? Number.NaN);
+const rowMarkup = (frame) => frame.match(/<div class="rm-row">(.*?)<\/div>/s)?.[1] ?? "";
+const rowName = (frame) => rowMarkup(frame).match(/<b class="rm-name">([^<]+)<\/b>/)?.[1];
+const dialogMarkup = (frame) => frame.slice(Math.max(0, frame.indexOf('<div class="rm-dialog ')));
+const sourceText = (path) => readFileSync(new URL(path, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const storySource = () => sourceText("../src/features/landing/playback/story-controller.ts");
+
+test("저장소 장면: 저장소를 고르는 단계 없이 「등록된 저장소」 행의 [분석 요청]에서 시작한다", () => {
+  for (const [key, [requestScene, statusScene]] of Object.entries(repositoryScenes)) {
+    assert.ok(requestScene && statusScene, `${key}: 저장소 장면이 없다`);
+    // 기능 1은 결과 화면(요약)까지, 대표 시연은 저장소 장면 두 개를 본다.
+    const markup = key === "records" ? demoMarkup("records") : requestScene + statusScene;
+    assert.doesNotMatch(markup, /radio|repository-choice|selection-|aria-checked/, `${key}: 저장소를 고르는 그림이 남아 있다`);
+    const text = plainText(markup);
+    for (const gone of ["선택됨", "분석 대상 선택", "저장소 선택", "선택한 저장소", "선택만으로", "분석하기", "연결된 저장소"]) assert.ok(!text.includes(gone), `${key}: 「${gone}」이 남아 있다`);
+    assert.match(requestScene, /<span class="rm-tab rm-tab-on">등록된 저장소<\/span>/);
+    assert.match(rowMarkup(requestScene), /<span class="secondary16" data-target="request">분석 요청<\/span>/, `${key}: [분석 요청]이 행에 없다`);
+    assert.equal(repositoryActions[key][0][0].target, "request", `${key}: 첫 클릭이 행의 [분석 요청]이 아니다`);
+  }
+});
+
+test("저장소 장면: 동의는 [분석 요청]이 연 모달에서 하고, 분석 상태와 [캐치카드 보기]는 요청한 그 행에 보인다", () => {
+  for (const [key, [requestScene, statusScene]] of Object.entries(repositoryScenes)) {
+    const [[request, consent], statusActions] = repositoryActions[key];
+    const dialog = dialogMarkup(requestScene);
+    const opened = timeOf(dialog.match(/^<div class="rm-dialog rm-keep"[^>]*>/)?.[0] ?? "", "data-from");
+    assert.ok(request.click < opened && opened <= request.end, `${key}: 모달은 [분석 요청]을 누른 뒤에 열린다`);
+    assert.ok(!rowMarkup(requestScene).includes("consent-request"), `${key}: [동의하고 분석 요청]은 행이 아니라 모달에 있다`);
+    const consentTag = openTag(dialog, "consent-request");
+    assert.ok(consentTag.startsWith('<span class="action16"'), `${key}: 모달 안에 [동의하고 분석 요청]이 없다`);
+    assert.equal(consent.target, "consent-request");
+    assert.ok(opened <= consent.start && consent.click < timeOf(consentTag, "data-disable-after"), `${key}: 누를 때 모달이 열려 있고 단추를 누를 수 있다`);
+    assert.match(plainText(dialog), /^분석 요청×.*분석 안내.*동의하고 분석 요청요청 중…분석 요청을 접수했습니다/s, `${key}: 모달의 차례`);
+
+    assert.equal(statusScene.split('<div class="rm-row">').length - 1, 1, `${key}: 상태 장면의 행은 하나다`);
+    assert.equal(rowName(statusScene), rowName(requestScene), `${key}: 상태는 요청한 행에 보인다`);
+    const row = rowMarkup(statusScene);
+    assert.match(row, /<span class="rm-badge"[^>]*>… 분석 중<\/span><span class="rm-badge rm-success"[^>]*>✓ 성공<\/span>/, `${key}: 행의 분석 상태`);
+    const show = statusActions.at(-1);
+    const showTag = openTag(row, "show-catches");
+    assert.ok(showTag, `${key}: [캐치카드 보기]가 요청한 행에 없다`);
+    const success = timeOf(row.match(/<span class="rm-badge rm-success"[^>]*>/)?.[0] ?? "", "data-from");
+    assert.equal(timeOf(showTag, "data-from"), success, `${key}: [캐치카드 보기]는 성공 표시와 함께 나타난다`);
+    assert.ok(success <= show.start, `${key}: 포인터가 가기 전에 [캐치카드 보기]가 보인다`);
+  }
+});
+
+test("저장소 장면: 포인터가 범위의 단추를 그 순서로 누르고, 자막과 재생 단계 설명이 같은 순서를 말한다", () => {
+  const targets = (actions) => actions.map((action) => `${action.kind}:${action.target}`);
+  assert.deepEqual(repositoryActions.hero.map(targets), [["click:request", "click:consent-request"], ["click:show-catches"]]);
+  assert.deepEqual(repositoryActions.records.map(targets), [["click:request", "click:consent-request"], ["click:refresh-status", "click:show-catches"]]);
+  const label = { request: "분석 요청", "consent-request": "동의하고 분석 요청", "refresh-status": "상태 새로고침", "show-catches": "캐치카드 보기" };
+  for (const [key, scenes] of Object.entries(repositoryScenes)) {
+    scenes.forEach((frame, index) => {
+      for (const { target } of repositoryActions[key][index]) {
+        const tag = openTag(frame, target);
+        assert.ok(tag, `${key}: ${target} 대상이 없다`);
+        assert.ok(plainText(frame.slice(frame.indexOf(tag) + tag.length)).startsWith(label[target]), `${key}: ${target}의 글자`);
+      }
+    });
+  }
+
+  const inOrder = (text, words) => {
+    let at = -1;
+    for (const word of words) {
+      const next = text.indexOf(word, at + 1);
+      assert.ok(next > at, `「${text}」에서 「${word}」의 순서`);
+      at = next;
+    }
+  };
+  inOrder(demoConfig.hero.captions[1], ["등록된 저장소", "분석 요청", "분석 안내", "동의하고 분석 요청"]);
+  inOrder(demoConfig.hero.captions[2], ["같은 행", "캐치카드 보기"]);
+  inOrder(demoConfig.records.captions[0], ["등록된 저장소", "분석 요청", "분석 안내", "동의하고 분석 요청"]);
+  inOrder(demoConfig.records.captions[1], ["분석 중", "상태 새로고침", "같은 행", "캐치카드 보기"]);
+  const steps = [...storySource().matchAll(/^\s*\["records", "([^"]+)", \[.*\], "([^"]+)"\],$/gm)].map((match) => `${match[1]}: ${match[2]}`);
+  assert.equal(steps.length, 4);
+  inOrder(steps.join(" | "), ["등록된 저장소", "분석 요청", "동의 모달", "분석 안내", "동의하고 분석 요청", "같은 행", "상태 새로고침", "같은 행", "캐치카드 보기"]);
+  for (const text of [...demoConfig.hero.captions.slice(1, 3), ...demoConfig.records.captions.slice(0, 2), ...steps]) assert.doesNotMatch(text, /선택|분석하기/, `옛 흐름: ${text}`);
+});
+
+test("저장소 장면을 바꿔도 대표 시연 7장면·3회와 기능 1~4의 13단계(4·3·2·4)·시각은 그대로다", () => {
+  assert.deepEqual(demoConfig.hero.durations, [6000, 8000, 8500, 6000, 7000, 9600, 6500]);
+  assert.equal(HERO_REPEATS, 3);
+  assert.deepEqual(demoConfig.records.durations, [17500, 9500, 5000]);
+  const source = storySource();
+  const keys = [...source.matchAll(/^\s*\["(records|evidence|verification|publication)", "/gm)].map((match) => match[1]);
+  assert.deepEqual(["records", "evidence", "verification", "publication"].map((key) => keys.filter((value) => value === key).length), [4, 3, 2, 4]);
+  const segments = [...source.matchAll(/^\s*\["records", "[^"]+", (\[.*\]), "[^"]+"\],$/gm)].map((match) => JSON.parse(match[1]));
+  assert.deepEqual(segments, [[[0, 0, 2600, 2600], [0, 5000, 5000, 200]], [[0, 10500, 14000, 3000]], [[1, 1500, 5000, 3500]], [[1, 7200, 9300, 2100], [2, 0, 0, 250]]]);
+  const times = (actions) => actions.map(({ start, arrive, click, end }) => [start, arrive, click, end]);
+  assert.deepEqual(repositoryActions.hero.map(times), [[[1200, 1900, 2400, 2850], [5000, 5700, 6400, 6850]], [[5700, 6400, 7100, 7550]]]);
+  assert.deepEqual(repositoryActions.records.map(times), [[[900, 1550, 2000, 2450], [11000, 11650, 12200, 12650]], [[2800, 3450, 3900, 4350], [7500, 8150, 8600, 9050]]]);
+});
+
+test("저장소 장면의 글자는 앱(저장소 관리·분석 요청)의 글자와 같다", () => {
+  const management = sourceText("../src/features/repository-management/repository-management.tsx");
+  const panels = sourceText("../src/features/repository-management/repository-panels.tsx");
+  const section = sourceText("../src/features/analysis-request/analysis-request-section.tsx");
+  const notice = sourceText("../../api/src/analysis-intake/analysis-notice.ts");
+  const glyph = (icon) => panels.match(new RegExp(`\\b${icon}: "([^"]+)"`))?.[1];
+  const consentSentence = "[동의하고 분석 요청]을 누르면 위 안내에 동의하고 이 저장소의 분석을 요청합니다. 이 동의는 이번 요청에만 쓰입니다.";
+  // [그린 글자, 앱이 그 글자를 그리는 근거]
+  const pairs = [
+    ["저장소 관리", management.includes(">저장소 관리</h2>")],
+    ["✓ GitHub 연결됨", management.includes('<span aria-hidden="true">✓</span> GitHub 연결됨</span>')],
+    ["등록된 저장소", management.includes('{ id: "registered", label: "등록된 저장소" }')],
+    ["URL로 추가", management.includes('{ id: "add", label: "URL로 추가" }')],
+    ["등록된 저장소 1개", panels.includes("`등록된 저장소 ${total}개`")],
+    ["상태 새로고침", panels.includes(">상태 새로고침</button>")],
+    ["저장소 상태를 다시 불러오고 있습니다.", panels.includes(">저장소 상태를 다시 불러오고 있습니다.</p>")],
+    ["○ 분석 전", panels.includes('<span aria-hidden="true">○</span> {NOT_ANALYZED_LABEL}') && NOT_ANALYZED_LABEL === "분석 전"],
+    ["… 분석 중", panels.includes("{GLYPH[icon]}</span> {STATUS_LABEL[icon]}") && glyph("analyzing") === "…" && STATUS_LABEL.analyzing === "분석 중"],
+    ["✓ 성공", glyph("success") === "✓" && STATUS_LABEL.success === "성공"],
+    ["분석 요청", panels.includes("{who}분석 요청</button>") && management.includes('request: "분석 요청"')],
+    ["캐치카드 보기", panels.includes("{who}캐치카드 보기</button>")],
+    ["×", management.includes('aria-label="닫기" onClick={closeDialog}>×</button>')],
+    ["닫기", management.includes("onClick={closeDialog}>닫기</button>")],
+    ["분석 안내", section.includes(': "분석 안내"}</h3>')],
+    ["분석할 저장소:", section.includes('"분석할 저장소: "')],
+    ["요청 중인 저장소:", section.includes('"요청 중인 저장소: "')],
+    ["저장소:", section.includes(': "저장소: "}')],
+    [consentSentence, section.includes(`"${consentSentence}"`)],
+    ["동의하고 분석 요청", /\n\s+동의하고 분석 요청\n/.test(section)],
+    ["요청 중…", section.includes(">요청 중…</button>")],
+    ["분석 요청을 접수했습니다. 분석이 끝난 것은 아닙니다.", requestText.accepted === "분석 요청을 접수했습니다. 분석이 끝난 것은 아닙니다."],
+  ];
+  const drawn = new Set();
+  for (const frame of [...repositoryScenes.hero, ...repositoryScenes.records]) {
+    // 창 머리줄(브라우저 자리)은 앱 글자가 아니다. 그 아래 화면만 본다.
+    const content = frame.slice(frame.indexOf('class="app-content'));
+    for (const [, text] of content.matchAll(/>([^<>]+)</g)) if (text.trim()) drawn.add(text.trim());
+  }
+  const allowed = new Map(pairs);
+  for (const text of drawn) {
+    if (text === "sample-project") continue; // 가상 예시 저장소 이름
+    if (text.endsWith("\u00a0⋯")) {
+      // 분석 안내는 고지 원문(api의 REAL_NOTICE) 한 줄의 첫 문장만 옮기고 「⋯」로 줄인다.
+      assert.ok(notice.includes(`'${text.slice(0, -2)} `), `고지 원문에 없는 문장: ${text}`);
+      continue;
+    }
+    assert.ok(allowed.has(text), `앱에 없는 글자를 그렸다: ${text}`);
+  }
+  for (const [text, inApp] of pairs) {
+    assert.ok(inApp, `앱 글자가 바뀌었다(시연도 함께 고친다): ${text}`);
+    assert.ok(drawn.has(text), `시연에 없다: ${text}`);
+  }
+});
+
+test("저장소 장면도 그림이다: 시연 코드는 요청·이동·저장을 하지 않는다", () => {
+  for (const file of ["demos/demo-parts.tsx", "demos/hero-demo.tsx", "demos/records-demo.tsx"]) {
+    const code = sourceText(`../src/features/landing/${file}`);
+    assert.doesNotMatch(code, /\bfetch\(|XMLHttpRequest|sendBeacon|useRouter|router\.|location\.|href=|onClick|onSubmit|<form|<button|<a\s|localStorage|sessionStorage/, `${file}: 시연이 실제 동작에 연결됐다`);
+    for (const [, from] of code.matchAll(/^import .* from "([^"]+)";$/gm)) assert.ok(from === "react" || from === "./demo-parts", `${file}: 시연 그림이 ${from}을 부른다`);
+  }
+  for (const frame of [...repositoryScenes.hero, ...repositoryScenes.records]) {
+    assert.doesNotMatch(frame, /<(a|button|input|textarea|select|form|dialog)[\s>]|\son[a-z]+=|tabindex|role="(button|dialog|tab)"/, "저장소 장면에 누를 수 있는 요소가 있다");
+  }
 });
 
 test("스크롤 단계: 흐른 시간은 원래 시간표의 정해진 구간으로 옮겨진다", () => {
