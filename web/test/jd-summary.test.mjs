@@ -145,7 +145,7 @@ test("BR3.5 고정 서버 안내는 원문 옆에 한 번만 표시하고 다른
   const html = render(run([requirement]));
   assert.equal(html.split(fixedText).length - 1, 1, "고정 안내는 원문 옆과 결과 칸에 중복 표시하지 않는다");
   assert.match(html, /<p[^>]*>  - 합성 요구사항  <\/p><p[^>]*><span[^>]*>서버 안내<\/span> 이번에 찾은 자료가 없어 이 요구사항의 표기를 찾지 못했습니다\.<\/p>/);
-  const unconfirmedColumn = html.slice(html.indexOf("<h5>자료로 확인되지 않는 점</h5>"), html.indexOf("<h5>면접 질문</h5>"));
+  const unconfirmedColumn = html.slice(html.indexOf("자료로 확인되지 않는 점</h5>"), html.indexOf("근거</h5>"));
   assert.doesNotMatch(unconfirmedColumn, /이번에 찾은 자료가 없어/);
   assert.match(unconfirmedColumn, /이번에 찾은 자료에서 &#x27;SQL&#x27; 표기를 찾지 못함/);
   assert.match(unconfirmedColumn, /AI 해석/); assert.match(unconfirmedColumn, /합성 확인 과제/);
@@ -154,7 +154,8 @@ test("BR3.5 고정 서버 안내는 원문 옆에 한 번만 표시하고 다른
   const empty = render(run([row({ resultKind: "EMPTY", evidenceItems: [], interviewQuestions: [], unconfirmedPoints: [otherNotice] })]));
   assert.ok(!empty.includes(fixedText), "EMPTY만으로 검색 조각 0개를 추정하지 않는다");
   const sameTextInterpretation = render(run([row({ unconfirmedPoints: [gated("UNCONFIRMED", "AI_INTERPRETATION", fixedText)] })]));
-  assert.ok(sameTextInterpretation.indexOf(fixedText) > sameTextInterpretation.indexOf("<h5>자료로 확인되지 않는 점</h5>"), "같은 글의 AI 해석을 서버 안내로 바꾸지 않는다");
+  assert.ok(sameTextInterpretation.indexOf(fixedText) > sameTextInterpretation.indexOf("자료로 확인되지 않는 점</h5>"), "같은 글의 AI 해석을 서버 안내로 바꾸지 않는다");
+  assert.ok(html.indexOf("면접 질문</h5>") < html.indexOf("자료로 확인되지 않는 점</h5>") && html.indexOf("자료로 확인되지 않는 점</h5>") < html.indexOf("근거</h5>"), "면접관이 읽는 차례: 면접 질문 → 자료로 확인되지 않는 점 → 근거");
 });
 
 test("5. R-01 개별 생성 실패는 최초 조회와 재열람 모두 같은 문구이고 전체 시한만 구분한다", async () => {
