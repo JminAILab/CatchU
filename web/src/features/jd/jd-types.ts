@@ -29,6 +29,12 @@ export type JdRecipientContext = {
   onAccessLost: (code: LinkAccessCode) => void;
 };
 
+/** JD 목록·실행 기록의 시각. 서버 값(ISO)을 읽는 사람의 시간대로 보인다. 날짜로 읽히지 않으면 받은 글자를 그대로 둔다. */
+export const jdDateText = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("ko-KR", { dateStyle: "medium", timeStyle: "short" });
+};
+
 export const JD_LIMITS = Object.freeze({ title: 200, body: 20000, requirements: 20, line: 2000 });
 export const REQUIREMENT_FAILED_TEXT = "이 요구사항을 처리하지 못했습니다.";
 export const DEADLINE_TEXT = "전체 처리 시한이 지나 완료하지 못했습니다.";

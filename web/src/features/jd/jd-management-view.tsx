@@ -1,13 +1,9 @@
 import { useFocusAfterSave } from "../../lib/focus-after-save.ts";
 import type { JdManagementModel, JdManagementState } from "./jd-management-model";
+import { jdDateText as dateText } from "./jd-types";
 import styles from "./jd.module.css";
 import { usePcLayout } from "../../lib/pc-layout";
 
-/** 목록의 수정 시각. 서버 값(ISO)을 읽는 사람의 시간대로 보인다. 날짜로 읽히지 않으면 받은 글자를 그대로 둔다. */
-const dateText = (value: string) => {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("ko-KR", { dateStyle: "medium", timeStyle: "short" });
-};
 
 /**
  * `pc`는 PC 배치(760px 이상)인지다. 시험에서만 넘기고 화면에서는 폭으로 정한다.
