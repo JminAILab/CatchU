@@ -128,7 +128,7 @@ bash deploy/aws/scripts/db-admin.sh deploy/aws/db/usage-count.sql
 ```sql
 -- 회원 수(지금 남아 있는 회원)
 SELECT count(*) AS members FROM member_account;
--- 실제 분석 수: 끝난 상태별, 분석한 회원 수
+-- 실제 분석 수: 상태별, 분석한 회원 수
 SELECT a.processing, count(*) AS requests, count(DISTINCT r.member_id) AS members
   FROM analysis_request r JOIN analysis_attempt a ON a.attempt_id = r.current_attempt_id
  WHERE a.source_mode = 'LIVE' GROUP BY a.processing ORDER BY a.processing;
@@ -149,7 +149,7 @@ filter @message like /qna\.completed/ | stats count() as questions
 - 팀원 4명과 시험 계정이 섞여 있다. 빼려면 팀원이 자기 계정 수를 알려 줘야 한다.
 - 탈퇴한 회원의 가입·분석·발행은 세어지지 않는다.
 - 가입 시각이 없어 날짜별 가입 수는 낼 수 없다. 분석·발행은 시각 열로 날짜별 수를 낼 수 있다.
-- 분석한 회원 수는 끝난 상태별로만 나온다. 한 회원이 여러 상태에 있을 수 있어 상태끼리 더하지 않는다.
+- 분석한 회원 수는 상태별로만 나온다. 한 회원이 여러 상태에 있을 수 있어 상태끼리 더하지 않는다.
 - 질문 수는 스트림을 연 질문만 센다(열기 전 거부는 `qna.rejected`로 따로 남는다). api 로그 형식이 바뀌면 검색 글자도 바꿔야 한다.
 - 질문 수는 답의 성공·실패를 가르지 않는다(`qna.completed`는 질문마다 끝날 때 한 줄 찍힌다, `api/src/rag-answer/rag-answer-log.ts`).
 
