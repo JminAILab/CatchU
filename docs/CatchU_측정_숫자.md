@@ -1,7 +1,7 @@
 # CatchU 측정 숫자 — 커버리지·분석 한 건·이용 수 (2026-11-16)
 
 > 지위: **기록**. 이력서·면접에서 말할 숫자를 잰 날·판본·명령·한계와 함께 한곳에 모았다([#566](https://github.com/JminAILab/CatchU/issues/566)). 숫자는 그 날·그 판본·그 명령에서만 맞다. 다시 재면 날짜와 함께 행을 더하고 앞선 행은 고치지 않는다.
-> 품질 목표 달성이나 배포 환경(EKS) 성능을 확인한 문서가 아니다. 커버리지는 로컬에서 쟀고, 분석 한 건은 팀장 PC에서 실제 GitHub·Claude로 한 번 돌린 값이다.
+> 품질 목표 달성이나 배포 환경(EKS) 성능을 확인한 문서가 아니다. 커버리지는 로컬에서 쟀고, 분석 한 건은 팀장 PC에서 실제 GitHub·Claude로 한 번 돌린 값이다. 실제 이용 수는 EKS 운영 DB와 로그에서 센 개수다.
 
 ## 1. 한눈에
 
@@ -12,7 +12,11 @@
 | worker 시험 커버리지 | 97%(실행문 9,613개 중 296개 빠짐), 시험 2,753개 | 같음 | 불러오지 않은 파일도 0%로 넣은 값이다. 커버리지를 켜면 큐 소비자 시험 4개가 시간 초과로 실패한다(끄면 통과) |
 | 분석 한 건의 시간 | 접수부터 반영까지 27분 6초 | 2026-11-14, `dev` `5ded74b8` + 총량 상한 128MB | CatchU 저장소(커밋 1,636·PR 363) 한 건, 팀장 PC 로컬. 작은 저장소는 20초\~9분이었다 |
 | 분석 한 건의 Claude 비용 | 약 0.28달러(Catch 199개, 개당 약 0.0014달러) | 같음 | 생성(Claude Haiku 5.5)만 센 값이다. 판정(OpenAI)·서버 비용은 들어 있지 않다 |
-| 실제 이용 수 | 아직 세지 않음 | 12/8과 자원 삭제 직전에 센다(5절) | 탈퇴한 회원과 14일 지난 질문은 셀 수 없다 |
+| 실제 이용: 회원 | 10명 | 2026-12-15 0시 20분(한국 시간), EKS 운영 DB | 팀원·시험 계정을 가리지 않은 전체 회원이다. 탈퇴한 회원은 빠진다 |
+| 실제 이용: 분석 | 15건(정상 완료 9·부분 실패 4·정상 0건 1·실패 1) | 같음 | |
+| 실제 이용: 캐치카드 | 729개(회원 6명) | 같음 | |
+| 실제 이용: 발행 | 7개(회원 3명) | 같음 | 중지한 발행도 센다 |
+| 실제 이용: 질문 | 9번 | 2026-12-01 \~ 12-15(한국 시간) api 로그 | 로그가 14일만 남아 그 앞은 없다. 답에 실패한 질문도 센다 |
 
 ## 2. 시험 커버리지
 
@@ -88,7 +92,7 @@
 
 ## 5. 실제 이용 수 — 언제 어떻게 셀지
 
-지금은 세지 않았다. 개발 서버의 가입·자료는 EKS로 옮기지 않으므로([전환 절차](../deploy/aws/cutover.md)) 세는 대상은 EKS로 옮긴 뒤의 이용이다.
+2026-12-15에 한 번 셌다(아래 「센 값」). 개발 서버의 가입·자료는 EKS로 옮기지 않으므로([전환 절차](../deploy/aws/cutover.md)) 세는 대상은 EKS로 옮긴 뒤의 이용이다.
 
 **남는 것과 사라지는 것**
 
@@ -113,12 +117,18 @@
 
 **세는 방법**
 
-DB는 읽기만 하는 아래 SQL을 쓴다. EKS에서는 이 내용을 `deploy/aws/db/` 아래 `.sql` 파일로 두고 DB 관리 Pod로 실행한다([k8s 안내](../deploy/aws/k8s/README.md) 「DB 관리 Pod」).
+DB는 읽기만 하는 아래 SQL을 쓴다. EKS에서는 이 SQL을 담은 [`deploy/aws/db/usage-count.sql`](../deploy/aws/db/usage-count.sql)을 저장소 루트에서 DB 관리 Pod로 실행한다([k8s 안내](../deploy/aws/k8s/README.md) 「DB 관리 Pod」).
+
+```bash
+bash deploy/aws/scripts/db-admin.sh deploy/aws/db/usage-count.sql
+```
+
+파일에는 아래 SELECT 넷이 글자 그대로 있고 셋을 더했다. 어떤 값도 바꾸지 못하게 하는 `SET TRANSACTION READ ONLY`, 표를 가진 migration 계정으로 읽게 하는 `SET LOCAL ROLE catchu_migrator`, 결과가 어느 조회의 것인지 알리는 이름표(`\echo`)다.
 
 ```sql
 -- 회원 수(지금 남아 있는 회원)
 SELECT count(*) AS members FROM member_account;
--- 실제 분석 수: 끝난 상태별, 분석한 회원 수
+-- 실제 분석 수: 상태별, 분석한 회원 수
 SELECT a.processing, count(*) AS requests, count(DISTINCT r.member_id) AS members
   FROM analysis_request r JOIN analysis_attempt a ON a.attempt_id = r.current_attempt_id
  WHERE a.source_mode = 'LIVE' GROUP BY a.processing ORDER BY a.processing;
@@ -139,8 +149,29 @@ filter @message like /qna\.completed/ | stats count() as questions
 - 팀원 4명과 시험 계정이 섞여 있다. 빼려면 팀원이 자기 계정 수를 알려 줘야 한다.
 - 탈퇴한 회원의 가입·분석·발행은 세어지지 않는다.
 - 가입 시각이 없어 날짜별 가입 수는 낼 수 없다. 분석·발행은 시각 열로 날짜별 수를 낼 수 있다.
+- 분석한 회원 수는 상태별로만 나온다. 한 회원이 여러 상태에 있을 수 있어 상태끼리 더하지 않는다.
 - 질문 수는 스트림을 연 질문만 센다(열기 전 거부는 `qna.rejected`로 따로 남는다). api 로그 형식이 바뀌면 검색 글자도 바꿔야 한다.
-- SQL은 로컬 시험 DB의 표·열 이름으로 확인했고, EKS에서 실행해 보지는 않았다.
+- 질문 수는 답의 성공·실패를 가르지 않는다(`qna.completed`는 질문마다 끝날 때 한 줄 찍힌다, `api/src/rag-answer/rag-answer-log.ts`).
+
+**센 값**
+
+2026-12-15 0시 20분(한국 시간)에 팀장이 위 파일을 DB 관리 Pod로 실행해 셌다. 질문은 1분 뒤 위 Logs Insights 조회로 셌다. 로그가 14일만 남아 12월 1일 0시 21분부터의 질문이다.
+
+| 무엇 | 수 | 그 회원 수 |
+|---|---|---|
+| 회원(지금 남아 있는) | 10 | |
+| 실제 분석(`source_mode = 'LIVE'`) 정상 완료(`SUCCEEDED`) | 9 | 4 |
+| 실제 분석 부분 실패(`PARTIAL_FAILED`) | 4 | 4 |
+| 실제 분석 정상 0건(`EMPTY`) | 1 | 1 |
+| 실제 분석 실패(`FAILED`) | 1 | 1 |
+| 캐치카드(`catch_asset`) | 729 | 6 |
+| 발행(`publication`) | 7 | 3 |
+| 질문(`qna.completed` 줄) | 9 | |
+
+이 값을 읽을 때:
+
+- 분석한 회원 수는 상태별로만 나와 더하지 않는다.
+- 마지막 값은 자원 삭제 직전에 다시 센다(위 「세는 날」).
 
 ## 6. 재지 못한 것
 
@@ -149,5 +180,5 @@ filter @message like /qna\.completed/ | stats count() as questions
 | 판정(OpenAI) 비용 | 2026-11-14 실측 기록에 판정 호출의 토큰 합이 없다. worker 로그에는 호출마다 입력·출력 토큰이 남으므로(`판정 공급자 응답` 줄) 다음 실측 때 함께 더하면 된다 |
 | 질문 한 번의 시간·토큰 | api 로그에만 남고 모아 둔 값이 없다(4절) |
 | EKS에서의 분석 시간 | 2026-11-14 실측은 로컬이다. EKS 측정은 [#480](https://github.com/JminAILab/CatchU/issues/480)의 남은 완료 기준이다 |
-| 실제 이용 수 | 5절의 날에 센다 |
+| 실제 이용 수의 마지막 값 | 자원 삭제 직전에 센다(5절 「세는 날」) |
 | 실제 브라우저에서의 web 동작 범위 | 브라우저 시험 도구를 쓰지 않는다 |
