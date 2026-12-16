@@ -102,7 +102,7 @@
 | 분석 | DB `analysis_request`(접수 시각 `submitted_at`)와 `analysis_attempt`(끝난 상태) | 회원 탈퇴 때 함께 지워진다 |
 | Catch | DB `catch_asset` | 같음 |
 | 발행 | DB `publication`(발행 시각 `published_at`) | 같음. 발행을 중지해도 행은 남는다 |
-| 질문 | api 로그의 `qna.completed` 줄(CloudWatch 로그 그룹 `/catchu/eks/app`) | 14일 뒤. 하루 횟수 계수기(Redis)는 한국 시간 자정에 지워져 쓰지 않는다 |
+| 질문 | api 로그의 `qna.completed`·`qna.stream-failed` 줄(CloudWatch 로그 그룹 `/catchu/eks/app`) | 14일 뒤. 하루 횟수 계수기(Redis)는 한국 시간 자정에 지워져 쓰지 않는다 |
 | 링크 열람 | 남기지 않는다 | 셀 수 없다. 세는 기능을 만들지 않는다 |
 
 제출 확인 뒤 자원을 지우면 DB와 로그가 모두 없어진다([배포 안내](../deploy/aws/README.md) 「삭제 순서」).
@@ -141,7 +141,7 @@ SELECT count(*) AS publications, count(DISTINCT member_id) AS members FROM publi
 질문 수는 CloudWatch Logs Insights에서 로그 그룹 `/catchu/eks/app`, 기간 14일로 센다.
 
 ```
-filter @message like /qna\.completed/ | stats count() as questions
+filter @message like /qna\.(completed|stream-failed)/ | stats count() as questions
 ```
 
 **이 숫자의 한계**
@@ -151,7 +151,7 @@ filter @message like /qna\.completed/ | stats count() as questions
 - 가입 시각이 없어 날짜별 가입 수는 낼 수 없다. 분석·발행은 시각 열로 날짜별 수를 낼 수 있다.
 - 분석한 회원 수는 상태별로만 나온다. 한 회원이 여러 상태에 있을 수 있어 상태끼리 더하지 않는다.
 - 질문 수는 스트림을 연 질문만 센다(열기 전 거부는 `qna.rejected`로 따로 남는다). api 로그 형식이 바뀌면 검색 글자도 바꿔야 한다.
-- 질문 수는 답의 성공·실패를 가르지 않는다(`qna.completed`는 질문마다 끝날 때 한 줄 찍힌다, `api/src/rag-answer/rag-answer-log.ts`).
+- 질문 수는 답의 성공·실패를 가르지 않는다. 답을 끝까지 처리하면 결과가 성공이든 실패든 `qna.completed`가 한 줄 찍힌다. 스트림을 연 뒤 예상 밖 예외로 끝나면 `qna.completed` 없이 `qna.stream-failed`만 한 줄 찍힌다(`api/src/rag-answer/qna.controller.ts`의 `stream()`). 그래서 둘을 함께 센다.
 
 **센 값**
 
@@ -171,6 +171,7 @@ filter @message like /qna\.completed/ | stats count() as questions
 이 값을 읽을 때:
 
 - 분석한 회원 수는 상태별로만 나와 더하지 않는다.
+- 이때 질문은 `qna.completed`만 셌다. 2026-12-17에 같은 구간을 두 종류로 다시 읽었더니 `qna.completed` 9줄(처음 12/6, 마지막 12/13, 한국 시간), `qna.stream-failed` 0줄이라 질문 9번은 그대로다. 다시 읽을 때는 Logs Insights 대신 같은 로그 그룹에 `aws logs filter-log-events --filter-pattern`을 썼다.
 - 마지막 값은 자원 삭제 직전에 다시 센다(위 「세는 날」).
 
 ## 6. 재지 못한 것
