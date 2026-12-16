@@ -131,7 +131,7 @@ CatchU는 화면, 서버, 분석기 세 부분으로 나뉘어 AWS 위에서 돈
 
 - **Claude는 두 모델을 나눠 쓴다.** 캐치카드의 글과 AI 요약은 Sonnet 5.5가, 질문의 답과 채용 공고의 근거는 Haiku 5.5가 쓴다.
 
-- **GitHub에서 읽는 것과 바깥 AI로 보내는 것을 좁혔다.** GitHub에는 공개 정보만 읽는 권한으로 연결한다. 분석할 때 바깥 AI(Claude, OpenAI)로 보내는 것은 본인 커밋의 바뀐 줄과 파일 경로, 본인 PR 제목이나 커밋 메시지 첫 줄까지다. 메일 주소나 토큰처럼 보이는 값은 가리고 보내며, 요청할 때마다 이것을 알리고 동의를 받는다([안내문](api/src/analysis-intake/analysis-notice.ts), [가리는 방식](worker/docs/generation.md#보내기-전)).
+- **GitHub에서 읽는 것과 바깥 AI로 보내는 것을 좁혔다.** GitHub에는 공개 정보만 읽는 권한으로 연결한다. 분석할 때 바깥 AI에는 다른 사람의 커밋을 보내지 않고, 메일 주소나 토큰처럼 보이는 값은 가린다. 무엇을 보내는지는 분석을 요청할 때마다 알리고 동의를 받는다([안내문](api/src/analysis-intake/analysis-notice.ts), [가리는 방식](worker/docs/generation.md#보내기-전)).
 
 - **로그는 한곳에 모으고, 토큰처럼 보이는 값이 든 줄은 버린다.** 제품을 계속 고쳐 가려고 화면, 서버, 분석기의 로그를 CloudWatch에 14일 동안 모은다. 배포한 환경에서 보통 줄 하나와 가짜 토큰이 든 줄 둘을 일부러 찍어, 보통 줄만 도착하는 것을 확인했다([로그를 모으는 설정](deploy/aws/logging/README.md), [2026-11-18에 확인한 기록](https://github.com/JminAILab/CatchU/issues/276#issuecomment-6970235553)).
 
