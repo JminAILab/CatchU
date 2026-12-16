@@ -64,7 +64,7 @@ PR 커밋 목록은 PR 하나를 끝까지 읽은 뒤에만 남긴다. 읽는 �
 
 ## 변경 내용
 
-변경 내용은 필수 조회, 파일 모드 확인, 선택 조회 셋으로 나눠 계획한다(`RelationObservations.detail_tiers`의 `needed`·`unit_first`·`outside_pull_requests`·`evidence`, 모드 확인은 `mode_checks`). 한 커밋은 한 단계에만 든다. 다른 계정의 커밋은 필수 조회에서만 조회하고, 병합 커밋은 어디서도 조회하지 않는다. 아래 순서로 부른다.
+변경 내용은 필수 조회, 파일 모드 확인, 선택 조회 셋으로 나눠 계획한다(`RelationObservations.detail_tiers`의 `needed`·`unit_first`·`outside_pull_requests`·`evidence`, 모드 확인은 `mode_checks`). 한 커밋은 한 단계에만 든다. 다른 계정의 커밋은 필수 조회에서만 조회하고, 병합 커밋은 어디서도 조회하지 않는다. 결과에 쓰이지 않는 소속 커밋은 어느 단계에도 넣지 않는다(`assigned_skipped`, [소속 커밋 빼기 「수집」](commit-assignment.md#수집)). 아래 순서로 부른다.
 
 | 단계 | 대상 | 상한에 걸리면 |
 |---|---|---|
