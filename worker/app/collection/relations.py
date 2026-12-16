@@ -46,7 +46,7 @@
    조회 때문에 호출 수·총량 상한에 걸리지는 않는다. 다만 선택 조회를 건너뛰려는 때 수집 시간
    마감이 이미 지났으면 시간 상한 실패로 멈춘다. 시간은 여유를 둘 뿐이라 네트워크가 느리면 수집
    시간 상한에 걸릴 수 있다.
-   `RelationOptions.assigned_commits`(이미 다른 Catch에 속한 커밋)를 주면 그 가운데 변경 내용이 후보
+   `RelationOptions.assigned_commits`(이미 다른 캐치카드에 속한 커밋)를 주면 그 가운데 변경 내용이 후보
    판정과 생성에 쓰일 수 없는 커밋은 선택 조회에서 빼고 NOT_REQUESTED로 둔다(`_assigned_skips`,
    [소속 커밋 빼기](../../docs/commit-assignment.md)). 상세 조회 개수에 세지 않고 한계도 남기지 않는다.
 
@@ -118,7 +118,7 @@ class RelationOptions:
     """
 
     extra_base_branches: tuple[str, ...] = ()
-    # 이미 다른 Catch에 속한 커밋 SHA(맥락 조회의 assignedCommitShas). 후보 판정에 넘기는 집합과 같은
+    # 이미 다른 캐치카드에 속한 커밋 SHA(맥락 조회의 assignedCommitShas). 후보 판정에 넘기는 집합과 같은
     # 값이어야 한다. 비어 있으면 상세 조회가 이 설정이 없던 때와 같다.
     assigned_commits: frozenset[str] = frozenset()
 
