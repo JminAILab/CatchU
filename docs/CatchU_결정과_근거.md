@@ -39,7 +39,7 @@
 
 | 질문 | 답 | 근거 |
 |---|---|---|
-| 어떤 방식으로 일했나 | AI-DLC 방식이다. 의도 정리부터 요구사항·설계·코드 생성까지 단계마다 AI가 질문하고 산출물을 쓰면 팀장이나 담당 팀원이 승인하거나 돌려보냈다. 단계별 질문·답·승인 기록을 `aidlc/`에 남겼다. | [루트 README](../README.md) 「AI-DLC로 만든 방식」 · [AGENTS.md](../AGENTS.md) |
+| 어떤 방식으로 일했나 | AI-DLC 방식이다. 의도 정리부터 요구사항·설계·코드 생성까지 단계마다 AI가 질문하고 산출물을 쓰면 팀장이나 담당 팀원이 승인하거나 돌려보냈다. 단계별 질문·답·승인 기록을 `aidlc/`에 남겼다. | [루트 README](../README.md) 「AI 코딩 도구와 어떻게 일했나」 · [AGENTS.md](../AGENTS.md) |
 | 사람이 얼마나 개입했나 | 감사 기록에 단계 승인 126회, 돌려보냄 70회가 있다. 작업 묶음(intent)별 승인·돌려보냄은 첫 제품 정의 5·1, 10월 MVP 24·4, 12월 범위 55·43, Catch 개편 19·10, 새 Catch 21·8, 문서 개편 2·4다. | `aidlc/spaces/default/intents/<intent>/audit/` 파일의 `GATE_APPROVED`·`GATE_REJECTED` 줄 수(2026-11-16에 셈) |
 | 돌려보낼 때 무엇을 적었나 | 예를 들어 새 Catch의 화면 초안 단계는 세 번 돌려보냈고, 세 번째에는 고칠 곳 여덟 가지를 글로 적었다(다른 저장소 링크의 표시, 화면 낭독기용 제목, 설명 없는 Catch를 발행할 때의 안내 등). | [새 Catch 감사 기록](../aidlc/spaces/default/intents/261109-new-catch/audit)의 `rough-mockups` 단계 `GATE_REJECTED` 세 건(2026-11-09) |
 | 사람이 정한 것은 무엇인가 | 범위와 방향은 팀장 결정으로 날짜와 함께 문서에 남겼다. 스택 확정(09-13), 앱 안 장애 복구를 두지 않음(10-06), 서비스 LLM(10-14), 포트폴리오 MVP로 방향 전환(10-22), 판정 AI 없음(10-24), Catch 경계는 PR 그대로(11-02), 새 Catch로 바꿈(11-09)이 그 예다. 설계 갈림길은 고른 안과 버린 안을 함께 적었다. | [레포 컨벤션](CatchU_레포_컨벤션.md) 결정 이력 · [11월 개발 범위 결정](CatchU_11월_범위_결정.md) 「검토했지만 채택하지 않은 안」·결정 이력 · [Catch 개편 입력](ai-dlc-input-catch/CatchU_Catch_개편_입력.md) §3 · [새 Catch 입력](ai-dlc-input-catch/CatchU_새_Catch_입력.md) §3·§8 · [12월 설계 결정](../aidlc/spaces/default/intents/260925-intent-12/inception/domain-design/decisions.md) |
@@ -47,9 +47,9 @@
 | AI에게 준 규칙은 어디 있나 | 저장소의 [AGENTS.md](../AGENTS.md)와 그것이 가리키는 작업관리·코딩 절차·보안 점검 문서다. 권한·입력·화면 출력·인증·외부 호출·LLM 코드를 고칠 때 지킬 보안 기준을 따로 두었다. | [작업관리](CatchU_작업관리.md) · [코딩 절차](CatchU_coding_procedures.md) · [보안 점검](CatchU_security_checks.md) |
 | AI-DLC를 처음부터 끝까지 같은 방식으로 썼나 | 아니다. 세 번 바꿨다. 2026-09-23에는 절차가 복잡해 진행이 늦어져서, 코딩은 이슈·`dev` PR로 하고 AI-DLC는 계약·기록에 쓰기로 했다. 2026-10-23 팀 회의에서 11월 개발은 AI-DLC 팀 방식으로 정했다. 2026-11-14에 그 방식을 끝내고, AI가 작업 크기에 맞는 AI-DLC 스킬을 권하면 담당이 고르는 방식으로 바꿨다. | [작업관리 결정 이력](CatchU_work_management_history.md) 2026-09-23·11-14 · [11월 개발 범위 결정](CatchU_11월_범위_결정.md) 「11월 진행 방식」 · [레포 컨벤션](CatchU_레포_컨벤션.md) 결정 이력 2026-11-14 |
 | 도구가 맞지 않을 때는 어떻게 했나 | 예를 들어 AI-DLC의 Unit 합치기 명령이 실제 Unit을 거부했다. 격리 저장소에서 원인을 확인한 뒤, 단계 진행과 승인은 AI-DLC로 하고 합치기만 PR로 하기로 했다. 버린 안 셋과 이유도 적었다. | [레포 컨벤션](CatchU_레포_컨벤션.md) 결정 이력 2026-10-28 |
-| 어떤 AI 도구를 썼나 | 개발·기획 보조에 Claude Max와 ChatGPT Pro를 썼다(2026-09-09 답). 저장소에는 Codex와 Claude Code용 AI-DLC 하네스가 함께 있다. 제품이 부르는 AI(Claude API, Voyage AI 임베딩)는 이것과 별개다. | [실현 가능성 검토 질문·답](../aidlc/spaces/default/intents/260909-catchu-definition-review/ideation/feasibility/feasibility-questions.md) Q4 · [루트 README](../README.md) 「구조」 · [12월 요구사항](../aidlc/spaces/default/intents/260925-intent-12/inception/requirements-analysis/requirements.md) NFR2 |
+| 어떤 AI 도구를 썼나 | 개발·기획 보조에 Claude Max와 ChatGPT Pro를 썼다(2026-09-09 답). 저장소에는 Codex와 Claude Code용 AI-DLC 하네스가 함께 있다. 제품이 부르는 AI(Claude API, Voyage AI 임베딩)는 이것과 별개다. | [실현 가능성 검토 질문·답](../aidlc/spaces/default/intents/260909-catchu-definition-review/ideation/feasibility/feasibility-questions.md) Q4 · [AGENTS.md](../AGENTS.md) 「저장소 지도」 · [12월 요구사항](../aidlc/spaces/default/intents/260925-intent-12/inception/requirements-analysis/requirements.md) NFR2 |
 | 제품의 AI 출력은 어떻게 믿게 했나 | 모델은 고르기만 하고 맞는지는 코드가 확인한다. 분석 쪽은 모델이 가리킨 줄과 이름이 실제 자료에 있는지 대조해 틀린 항목을 버린다. 면접관 쪽은 인용 기능으로 근거를 붙이고 검사에 걸린 항목을 버린다. | [생성 호출 한도와 운영 로그](../worker/docs/generation-limits.md) 「모델」·「운영 로그」 · [11월 개발 범위 결정](CatchU_11월_범위_결정.md) 「근거와 AI 출력 검사」 |
-| 누가 무엇을 했나 | 팀장은 분석 worker, AI 생성 관문, 발행본 검색과 요약·질의응답, Catch 개편, 배포·CI, 통합을 맡았다. 팀원 셋은 각각 회원·GitHub 연결·Claude 연결, 공유 링크·발행·PDF 자료, Catch 확인·저장소 등록·JD를 맡았다. | [루트 README](../README.md) 「팀」 |
+| 누가 무엇을 했나 | 팀장은 분석 worker, AI 생성 관문, 발행본 검색과 요약·질의응답, Catch 개편, 배포·CI, 통합을 맡았다. 팀원 셋은 각각 회원·GitHub 연결·Claude 연결, 공유 링크·발행·PDF 자료, Catch 확인·저장소 등록·JD를 맡았다. | [루트 README](../README.md) 「누가 무엇을 맡았나」 |
 
 ## 3. 구조와 자료 흐름
 
