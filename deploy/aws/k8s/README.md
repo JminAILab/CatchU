@@ -81,6 +81,8 @@ bash deploy/aws/scripts/db-admin.sh deploy/aws/db/roles.sql
 
 기본 권한은 migration이 새로 만드는 표마다 앱 계정에 DELETE를 준다. 그래서 `deploy.sh`가 migration 뒤마다 동의 기록(`analysis_consent`)의 직접 삭제 권한을 확인·회수·재확인한다(「앱 교체(deploy.sh)」).
 
+**이용 수 SQL([`usage-count.sql`](../db/usage-count.sql)).** 실제 이용 수(회원·분석·캐치카드·발행)를 세는 SQL이다. 읽기만 하는 트랜잭션에서 migration 계정으로 바꿔 개수만 읽고, 아무것도 바꾸지 않는다. 세는 날과 센 값은 [측정 숫자](../../../docs/CatchU_측정_숫자.md) 5절에 있다.
+
 ## 적용(2단계)
 
 **적용 전 확인.** NetworkPolicy(`network-policy.yaml`·`ops/network-policy.yaml`)와 api의 `TRUST_PROXY_CIDRS`에는 eksctl이 `cluster.yaml`로 정하는 대역을 적어 두었다(퍼블릭 192.168.0.0/19·192.168.32.0/19, 프라이빗 192.168.64.0/19·192.168.96.0/19). 클러스터를 만든 뒤 실제 대역과 같은지 본다. 다르면 세 파일을 고치는 PR을 먼저 낸다.

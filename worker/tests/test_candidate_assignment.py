@@ -25,11 +25,11 @@ from candidate_scenarios import (
     pull_identity,
     root_commit,
 )
-from github_synthetic import BASE, MEMBER, sha, status_only
+from github_synthetic import BASE, MEMBER, FakeTransport, detail_path, sha, status_only
 
 from app.candidates import build_candidates, group
 from app.candidates.grouping import AssignedChange, _without_assigned
-from app.collection import CollectionOutcome
+from app.collection import CollectionOutcome, DetailStatus, RelationOptions
 from app.contract import Verdict, check_message
 from app.generation.material import gather
 from app.processing import GenerationOutput, compose_result
@@ -314,3 +314,135 @@ def test_material_lookup_with_a_different_set_is_a_defect() -> None:
     built = build(outcome, {d.sha for d in DIRECT[:3]})
     with pytest.raises(ValueError):
         gather(LIVE, outcome, built, frozenset())
+
+
+# 수집에서 소속 커밋의 변경 내용 건너뛰기: 결과에 쓰이지 않는 소속 커밋의 상세는 부르지 않는다.
+# 기대값은 「소속 커밋을 받든 받지 않든 후보 판정 결과가 같다」는 것이다(commit-assignment.md 「수집」).
+
+# 열린 PR #30: 본인 커밋 s1 ← s2 ← s3. s2만 소속이면 s2는 남은 본인 커밋 둘 사이에 낀다.
+S1 = own(81, ROOT, "app/form.py", 3)
+S2 = own(82, S1.sha, "app/style.css", 4)
+S3 = own(83, S2.sha, "app/form.py", 5)
+SANDWICH = Scenario(
+    default_branch=(root_commit(),),
+    pulls=(Pull(30, MEMBER, (S1, S2, S3), state="open", created=2),),
+)
+
+
+def collected_skipping(
+    scenario: Scenario, assigned: set[str]
+) -> tuple[CollectionOutcome, FakeTransport]:
+    outcome, transport = collect_case(
+        scenario, options=RelationOptions(assigned_commits=frozenset(assigned))
+    )
+    return outcome, transport
+
+
+def detail_calls(transport: FakeTransport) -> set[str]:
+    return {path for path in transport.paths if path.startswith(f"{BASE}/commits/")}
+
+
+def status_of(outcome: CollectionOutcome, sha_value: str) -> DetailStatus:
+    assert outcome.relations is not None
+    found = [
+        record.changes_status
+        for record in (*outcome.commits, *outcome.relations.commits)
+        if record.sha == sha_value
+    ]
+    assert found
+    return found[0]
+
+
+SKIP_CASES = [
+    (SAME_PULL, {C1.sha}),
+    (SAME_PULL, {C2.sha}),
+    (SAME_PULL, {C3.sha}),
+    (SAME_PULL, {C1.sha, C2.sha, C3.sha}),
+    (INTEGRATION, {each.sha for each in UNIT}),
+    (LINEAR, {d.sha for d in DIRECT[:3]}),
+    (INTERLEAVED, {X1.sha, X2.sha}),
+    (SANDWICH, {S2.sha}),
+]
+
+
+@pytest.mark.parametrize(("scenario", "assigned"), SKIP_CASES)
+def test_skipping_assigned_details_keeps_the_same_result(
+    scenario: Scenario, assigned: set[str]
+) -> None:
+    """상세를 다 받은 수집과 소속 커밋을 건너뛴 수집이 같은 후보·미제공 수·한계를 낸다."""
+    full = collected(scenario)
+    skipping, _ = collected_skipping(scenario, assigned)
+    assert skipping.completed
+    assert skipping.coverage_limits == full.coverage_limits
+    expected = build(full, assigned)
+    actual = build(skipping, assigned)
+    assert compose(actual) == compose(expected)
+    materials = gather(LIVE, skipping, actual, frozenset(assigned))
+    assert [m.own_commits for m in materials] == [
+        m.own_commits for m in gather(LIVE, full, expected, frozenset(assigned))
+    ]
+
+
+def test_assigned_commits_in_pull_requests_are_not_fetched(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """PR 커밋 목록에 든 소속 커밋은 커밋 묶음이 될 수 없어 상세를 부르지 않는다. 한계도 남기지 않는다."""
+    caplog.set_level(logging.INFO)
+    assigned = {each.sha for each in UNIT}
+    _, full_transport = collect_case(INTEGRATION)
+    outcome, transport = collected_skipping(INTEGRATION, assigned)
+    assert detail_calls(transport) == {detail_path(NEW.sha)}
+    assert detail_calls(full_transport) == {detail_path(c.sha) for c in (*UNIT, NEW)}
+    assert len(transport.calls) == len(full_transport.calls) - len(UNIT)
+    assert all(
+        status_of(outcome, sha) is DetailStatus.NOT_REQUESTED for sha in assigned
+    )
+    assert outcome.relations is not None
+    assert outcome.relations.detail_tiers.assigned_skipped == tuple(
+        c.sha for c in reversed(UNIT)
+    )
+    assert "assignedSkipped=5" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("scenario", "assigned"),
+    [(LINEAR, {d.sha for d in DIRECT[:3]}), (INTERLEAVED, {X1.sha, X2.sha})],
+)
+def test_assigned_commits_outside_pull_requests_are_still_fetched(
+    scenario: Scenario, assigned: set[str]
+) -> None:
+    """PR 밖 소속 커밋은 남은 커밋을 커밋 묶음으로 잇는 다리가 될 수 있어 지금처럼 받는다."""
+    _, full_transport = collect_case(scenario)
+    outcome, transport = collected_skipping(scenario, assigned)
+    assert transport.paths == full_transport.paths
+    assert outcome.relations is not None
+    assert outcome.relations.detail_tiers.assigned_skipped == ()
+
+
+@pytest.mark.parametrize(
+    ("assigned", "fetched"),
+    [({C1.sha}, False), ({C3.sha}, False), ({C2.sha}, True)],
+)
+def test_assigned_commit_between_own_commits_is_fetched(
+    assigned: set[str], fetched: bool
+) -> None:
+    """남은 본인 커밋 둘 사이의 부모 사슬에 낀 소속 커밋은 받는다(생성 제목이 사이 커밋의 변경 파일을 본다)."""
+    (target,) = assigned
+    _, transport = collected_skipping(SAME_PULL, assigned)
+    assert (detail_path(target) in detail_calls(transport)) is fetched
+
+
+def test_skipped_assigned_commits_stay_not_requested_when_collection_stops() -> None:
+    """상세 조회 도중 멈춰도 건너뛴 소속 커밋은 닿지 못한 것(NOT_REACHED)으로 바꾸지 않는다."""
+    broken = replace(INTEGRATION, overrides={detail_path(NEW.sha): status_only(500)})
+    outcome, _ = collected_skipping(broken, {each.sha for each in UNIT})
+    assert not outcome.completed
+    assert all(
+        status_of(outcome, each.sha) is DetailStatus.NOT_REQUESTED for each in UNIT
+    )
+
+
+@pytest.mark.parametrize("value", [{sha(1)}, frozenset({1}), (sha(1),)])
+def test_assigned_commits_option_must_be_a_frozenset_of_text(value: Any) -> None:
+    with pytest.raises(ValueError):
+        RelationOptions(assigned_commits=value)
