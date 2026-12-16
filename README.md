@@ -58,7 +58,7 @@ AI로 만드는 일은 쉬워졌다. 어려운 것은 정말 돌아가는지 아
 
 [자세한 기록](docs/CatchU_겪고_정한_일.md#ai가-쓴-문장은-걸러서-남긴다-ljm0850)
 
-다섯의 자세한 기록과 그 밖의 여덟 가지(DB 잠금의 상한, 탈퇴한 뒤에 남던 파일, 로그인하고 보던 링크로 돌아오기 등)는 [겪고 정한 일](docs/CatchU_겪고_정한_일.md)에 있다.
+다섯의 자세한 기록과 그 밖의 아홉 가지(다시 분석할 때 자료 모으는 시간을 절반 아래로 줄인 일, DB 잠금의 상한, 탈퇴한 뒤에 남던 파일, 로그인하고 보던 링크로 돌아오기 등)는 [겪고 정한 일](docs/CatchU_겪고_정한_일.md)에 있다.
 
 ## 누가 무엇을 맡았나
 
@@ -153,7 +153,7 @@ CatchU는 화면, 서버, 분석기 세 부분으로 나뉘어 AWS 위에서 돈
 
 ### 규모
 
-2026-08-18에 첫 커밋을 했다. 2026-12-16에 센 수로 네 사람이 올려 병합한 PR이 [463개](https://github.com/JminAILab/CatchU/pulls?q=is%3Apr+is%3Amerged+-author%3Aapp%2Fdependabot), 이슈가 [249개](https://github.com/JminAILab/CatchU/issues?q=is%3Aissue)다. 배포 브랜치인 `main`에는 18번 합쳤고, 합칠 때마다 자동 [배포 작업](https://github.com/JminAILab/CatchU/actions/workflows/deploy-dev-server.yml?query=branch%3Amain+event%3Apush)이 돌았다.
+2026-08-18에 첫 커밋을 했다. 2026-12-16에 센 수로 네 사람이 올려 병합한 PR이 [463개](https://github.com/JminAILab/CatchU/pulls?q=is%3Apr+is%3Amerged+-author%3Aapp%2Fdependabot), 이슈가 [249개](https://github.com/JminAILab/CatchU/issues?q=is%3Aissue)다. 배포 브랜치인 `main`에는 2026-12-17까지 19번 합쳤고, 합칠 때마다 자동 [배포 작업](https://github.com/JminAILab/CatchU/actions/workflows/deploy-dev-server.yml?query=branch%3Amain+event%3Apush)이 돌았다.
 
 ### 실제로 쓰였나
 
