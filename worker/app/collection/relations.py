@@ -46,6 +46,9 @@
    조회 때문에 호출 수·총량 상한에 걸리지는 않는다. 다만 선택 조회를 건너뛰려는 때 수집 시간
    마감이 이미 지났으면 시간 상한 실패로 멈춘다. 시간은 여유를 둘 뿐이라 네트워크가 느리면 수집
    시간 상한에 걸릴 수 있다.
+   `RelationOptions.assigned_commits`(이미 다른 Catch에 속한 커밋)를 주면 그 가운데 변경 내용이 후보
+   판정과 생성에 쓰일 수 없는 커밋은 선택 조회에서 빼고 NOT_REQUESTED로 둔다(`_assigned_skips`,
+   [소속 커밋 빼기](../../docs/commit-assignment.md)). 상세 조회 개수에 세지 않고 한계도 남기지 않는다.
 
 어느 단계든 200이 아닌 응답(빈 Git 저장소의 커밋 목록 409는 빼고: #117)·오류·상한이면 다른
 호출처럼 수집을 멈춘다. 비교 API(250건 경로와 경계 비교)·추가 기준 브랜치의 404·409·422와 diff
@@ -115,6 +118,9 @@ class RelationOptions:
     """
 
     extra_base_branches: tuple[str, ...] = ()
+    # 이미 다른 Catch에 속한 커밋 SHA(맥락 조회의 assignedCommitShas). 후보 판정에 넘기는 집합과 같은
+    # 값이어야 한다. 비어 있으면 상세 조회가 이 설정이 없던 때와 같다.
+    assigned_commits: frozenset[str] = frozenset()
 
     def __post_init__(self) -> None:
         if not isinstance(self.extra_base_branches, tuple):
@@ -122,6 +128,10 @@ class RelationOptions:
         if not all(_valid_branch(name) for name in self.extra_base_branches):
             # 이름은 저장소 글자이므로 메시지에 넣지 않는다.
             raise ValueError("추가 기준 브랜치 이름 형식이 맞지 않는다")
+        if not isinstance(self.assigned_commits, frozenset) or not all(
+            isinstance(sha, str) for sha in self.assigned_commits
+        ):
+            raise ValueError("소속 커밋은 SHA 문자열의 frozenset이어야 한다")
 
 
 class Lookup(StrEnum):
@@ -227,6 +237,9 @@ class DetailTiers:
     # 선택 2: 나머지 본인 커밋. 근거·작업 사실에 쓰고, 후보 처리가 본인 커밋이 모두 빈 커밋인 단위를
     # 기준 미달(BELOW_CRITERIA)로 셀 때도 쓴다. 받지 못한 커밋은 빈 커밋으로 보지 않는다.
     evidence: tuple[str, ...] = ()
+    # 부르지 않는 소속 커밋(RelationOptions.assigned_commits 가운데 변경 내용이 쓰일 수 없는 것).
+    # NOT_REQUESTED로 남고, 수집이 멈춰도 NOT_REACHED로 바꾸지 않는다.
+    assigned_skipped: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -1119,9 +1132,12 @@ class RelationCollector:
     def _collect_details(self, gateway: GitHubGateway, data: CollectedData) -> None:
         index = self._commit_index(data)
         needed = self._needed_details(data, index)
-        planned = set(needed)
+        skipped_assigned = self._assigned_skips(data, index, set(needed))
+        planned = set(needed) | skipped_assigned
         unit_first = tuple(
-            sha for sha in self._unit_first_details(index) if sha not in planned
+            sha
+            for sha in self._unit_first_details(index, skipped_assigned)
+            if sha not in planned
         )
         planned.update(unit_first)
         if "PULL_REQUEST" in self._allowed:
@@ -1161,6 +1177,10 @@ class RelationCollector:
             unit_first=unit_first,
             outside_pull_requests=outside,
             evidence=evidence,
+            assigned_skipped=tuple(
+                record.sha
+                for record in newest_first(index[sha] for sha in skipped_assigned)
+            ),
         )
         fetched = 0
         for sha in needed:
@@ -1191,21 +1211,26 @@ class RelationCollector:
                     "COMMIT", _skipped_details_limit(self._limits.max_commit_details)
                 )
 
-    def _unit_first_details(self, index: dict[str, CommitRecord]) -> tuple[str, ...]:
+    def _unit_first_details(
+        self, index: dict[str, CommitRecord], skipped: frozenset[str] = frozenset()
+    ) -> tuple[str, ...]:
         """단위마다 먼저 변경 내용을 받을 기여 커밋 하나(최근 것부터).
 
         받은 PR 커밋 목록마다 그 목록의 가장 최근 본인 병합 아닌 커밋을 고른다. 연결 PR 조회가
         이 저장소 PR을 돌려준 커밋은 그 PR마다 가장 최근 본인 커밋을 고른다. 다만 목록에서 이미
         골랐거나, 커밋 목록을 끝까지 받아 목록의 원래 커밋만 기여 근거가 되는 PR은 고르지 않는다.
         단위의 가장 최근 커밋이 필수 조회에 들었으면 부르는 쪽이 빼며, 그 단위에서 다른 커밋을
-        고르지 않는다.
+        고르지 않는다. 받지 않을 소속 커밋(skipped)은 고르지 않는다.
         """
 
         def newest_own(shas: Iterable[str]) -> str | None:
             own = newest_first(
                 index[sha]
                 for sha in shas
-                if sha in index and self._own(index[sha]) and not is_merge(index[sha])
+                if sha in index
+                and sha not in skipped
+                and self._own(index[sha])
+                and not is_merge(index[sha])
             )
             return own[0].sha if own else None
 
@@ -1234,6 +1259,99 @@ class RelationCollector:
                 chosen.append(first)
         return tuple(
             record.sha for record in newest_first(index[sha] for sha in _unique(chosen))
+        )
+
+    def _assigned_skips(
+        self,
+        data: CollectedData,
+        index: Mapping[str, CommitRecord],
+        needed: set[str],
+    ) -> frozenset[str]:
+        """변경 내용을 받지 않을 소속 커밋. 받든 받지 않든 후보 판정과 생성 결과가 같은 커밋만 고른다.
+
+        후보 판정은 단위를 정한 뒤 소속 변경을 빼므로([소속 커밋 빼기](../../docs/commit-assignment.md)),
+        소속 커밋의 변경 내용은 다음 셋에만 쓰인다. 셋 가운데 하나에라도 쓰일 수 있으면 받는다.
+        - 같은 변경 비교(`grouping._union_same_changes`): 필수 조회(needed)에 든 커밋.
+        - 커밋 묶음(`grouping._neighbor_links`): PR 밖이 확정된 본인 커밋끼리 변경 파일로 잇는다.
+          받은 PR 커밋 목록에 있거나, 받은 PR의 merge_commit_sha이거나, 연결 PR 조회가 PR을 돌려준
+          커밋은 PR 밖이 될 수 없다(`grouping._observe`). 그 밖의 소속 커밋은 받는다.
+        - 생성 제목의 사이 커밋(`title._walk`): 부모가 하나인 사슬을 따라 위와 아래 모두 소속 아닌 본인
+          커밋에 닿는 커밋은 받는다. 같은 후보의 두 재료 커밋 사이에 낄 수 있어서다. 어느 후보인지는
+          수집 때 모르므로 단위를 가리지 않고 넓게 본다.
+        """
+        assigned = self._options.assigned_commits
+        if not assigned:
+            return frozenset()
+        in_pulls: set[str] = set()
+        for entry in self._pull_commits.values():
+            if entry.status is DetailStatus.FETCHED:
+                in_pulls.update(entry.commits)
+        in_pulls.update(
+            pull.merge_commit_sha
+            for pull in data.pull_requests
+            if pull.merge_commit_sha is not None
+        )
+        in_pulls.update(
+            sha
+            for sha, lookup in self._associated.items()
+            if lookup.status is Lookup.FOUND
+        )
+        candidates = {
+            sha
+            for sha in assigned
+            if sha in index
+            and sha not in needed
+            and sha in in_pulls
+            and self._own(index[sha])
+            and not is_merge(index[sha])
+        }
+        if not candidates:
+            return frozenset()
+
+        def target(sha: str) -> bool:
+            # 제목 사슬의 끝이 될 수 있는 커밋: 소속 아닌 본인 병합 아닌 커밋. 사슬의 끝은 후보의 재료
+            # 커밋이고, 재료는 남은 변경의 본인 커밋이다(병합 커밋은 변경에 들지 않는다).
+            record = index.get(sha)
+            return (
+                record is not None
+                and sha not in assigned
+                and self._own(record)
+                and not is_merge(record)
+            )
+
+        children: dict[str, list[str]] = {}
+        for sha, record in index.items():
+            if len(record.parents) == 1:
+                children.setdefault(record.parents[0], []).append(sha)
+
+        def reaches_above(sha: str) -> bool:
+            seen: set[str] = set()
+            record = index[sha]
+            while len(record.parents) == 1:
+                parent = record.parents[0]
+                if target(parent):
+                    return True
+                if parent in seen or parent not in index:
+                    return False
+                seen.add(parent)
+                record = index[parent]
+            return False
+
+        def reaches_below(sha: str) -> bool:
+            stack = list(children.get(sha, ()))
+            seen: set[str] = set()
+            while stack:
+                child = stack.pop()
+                if child in seen:
+                    continue
+                seen.add(child)
+                if target(child):
+                    return True
+                stack.extend(children.get(child, ()))
+            return False
+
+        return frozenset(
+            sha for sha in candidates if not (reaches_above(sha) and reaches_below(sha))
         )
 
     def _needed_details(
@@ -1457,9 +1575,16 @@ class RelationCollector:
             *tiers.evidence,
         }
 
+        skipped = set(tiers.assigned_skipped)
+
         def unreached(record: CommitRecord) -> bool:
-            return record.changes_status is DetailStatus.NOT_REQUESTED and (
-                record.sha in planned or (self._own(record) and not is_merge(record))
+            return (
+                record.changes_status is DetailStatus.NOT_REQUESTED
+                and record.sha not in skipped
+                and (
+                    record.sha in planned
+                    or (self._own(record) and not is_merge(record))
+                )
             )
 
         for index, record in enumerate(data.commits):
