@@ -456,7 +456,7 @@ def _log_relations(
         "관계 조회 종료: requestId=%s attemptId=%s stoppedDuring=%s "
         "pullRequestLists=%d lookups=%d found=%d empty=%d limited=%d notReached=%d "
         "foreignBaseIgnored=%d lookupOnlyPullRequests=%d relationCommits=%d details=%d "
-        "beyondRange=%d",
+        "beyondRange=%d assignedSkipped=%d",
         request.request_id,
         request.attempt_id,
         observations.stopped_during or "-",
@@ -475,4 +475,5 @@ def _log_relations(
         len(observations.commits),
         statuses.count(DetailStatus.FETCHED),
         statuses.count(DetailStatus.BEYOND_RANGE),
+        len(observations.detail_tiers.assigned_skipped),
     )

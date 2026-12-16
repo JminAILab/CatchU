@@ -90,8 +90,9 @@ class LiveGenerator:
             limits=assembly.collection_limits,
             started_at=self._picked_at,
             # 관계 조회는 후보 판정에 꼭 필요하다(없으면 판정이 결함으로 멈춘다). 추가 기준 브랜치를 넘길
-            # 공급원이 없어 기본값(없음)을 쓴다.
-            relations=RelationOptions(),
+            # 공급원이 없어 기본값(없음)을 쓴다. 소속 커밋 집합은 아래 후보 판정과 같은 값을 넘겨,
+            # 결과에 쓰이지 않는 소속 커밋의 변경 내용을 받지 않게 한다.
+            relations=RelationOptions(assigned_commits=self._found.assigned_commits),
             # allow_private_repository는 넘기지 않는다: 운영은 공개 저장소만 모은다(FR10 확인 명령만 예외).
         )
         # 맥락 조회로 받은 소속 커밋 집합을 후보 판정과 생성 재료 찾기에 같은 값으로 넘긴다(CR2 BR1.6).
