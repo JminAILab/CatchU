@@ -135,7 +135,7 @@
 
 - 모두 미국 처리라 1.1배가 붙는다. Claude는 `inference_geo`를 `us`로 고정했고(`worker/app/generation/claude.py`, `api/src/ai-generation/claude-citation-client.ts`), 판정은 미국 지역 주소로 부른다(`worker/app/judgement/openai_judge.py`).
 - 계산식: (입력 토큰 × 입력 단가 + 출력 토큰 × 출력 단가) ÷ 1,000,000 × 1.1.
-- 판정 로그에는 입력 토큰의 합만 있고(`worker/app/judgement/openai_judge.py`) 그 가운데 캐시 쓰기·읽기 몫은 없다. Decisions는 1,024토큰 이상인 입력을 따로 정하지 않아도 캐시에 쓴다. 캐시에서 읽으려면 앞서 보낸 입력과 앞부분이 1,024토큰 이상 똑같아야 한다. 판정 지시문은 400자가 안 돼 그보다 짧고, 그 뒤에 붙는 자료는 후보마다 다르다. 판정 호출은 한 분석에서 후보 하나에 종류마다 한 번이다(`worker/app/generation/flow.py`, `worker/app/judgement/answers.py`의 `ask`). 그래서 판정 비용은 캐시 읽기가 없었다고 보고, 모두 0.10달러로 친 값부터 모두 0.125달러로 친 값까지로 적는다. 캐시 읽기가 있었다면 실제 비용은 이 범위보다 낮다.
+- 판정 로그에는 입력 토큰의 합만 있고(`worker/app/judgement/openai_judge.py`) 그 가운데 캐시 쓰기·읽기 몫은 없다. Decisions는 1,024토큰 이상인 입력을 따로 정하지 않아도 캐시에 쓴다. 캐시에서 읽으려면 앞서 보낸 요청과 앞부분이 1,024토큰 이상 같아야 한다. 판정 요청끼리 같은 부분은 400자가 안 되는 지시문뿐이고, 그 뒤 자료는 후보마다 다르다. 한 분석에서 같은 후보를 같은 판정에 두 번 넣지도 않는다(`worker/app/generation/flow.py`, `worker/app/judgement/answers.py`의 `ask`). 그래서 판정 비용은 캐시 읽기가 없었다고 보고, 모두 0.10달러로 친 값부터 모두 0.125달러로 친 값까지로 적는다. 캐시 읽기가 있었다면 실제 비용은 이 범위보다 낮다.
 - Haiku 5.5는 입력이 10만 토큰을 넘는 호출의 단가가 5배다. worker의 생성 호출은 자료와 지시문을 합쳐 32,000바이트까지만 보내고(`worker/app/generation/limits.py`의 `max_prompt_bytes`), api의 Haiku 호출은 평균 입력이 약 2,700\~4,800토큰이라 기본 단가로 계산했다.
 
 ## 4. 질문 한 번의 시간과 토큰
