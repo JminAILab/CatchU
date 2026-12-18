@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="338" viewBox="0 0 680 338" role="img" font-family="Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif">
+<title>CatchU를 쓰는 흐름</title>
+<desc>지원자가 캐치, 캐치카드, 프리셋, 발행본의 차례로 만들어 링크를 보낸다. 면접관은 로그인 없이 읽고, 근거를 GitHub에서 열고, 질문하고, 로그인하면 채용 공고를 넣어 볼 수 있다.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#B4441F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0.5" y="0.5" width="679" height="337" rx="10" fill="#FFFFFF" stroke="#D0D7DE"/>
+<rect x="18" y="16" width="644" height="128" rx="8" fill="none" stroke="#A8A59C" stroke-dasharray="5 4"/>
+<text x="34" y="42" font-size="16" font-weight="600" fill="#24292F" text-anchor="start">지원자</text>
+<rect x="34" y="58" width="138" height="66" rx="5" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="103.0" y="86.0" font-size="16" font-weight="600" fill="#26215C" text-anchor="middle">캐치</text>
+<text x="103.0" y="109.0" font-size="14" fill="#3C3489" text-anchor="middle">한 일과 근거 모음</text>
+<rect x="192" y="58" width="138" height="66" rx="5" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="261.0" y="86.0" font-size="16" font-weight="600" fill="#26215C" text-anchor="middle">캐치카드</text>
+<text x="261.0" y="109.0" font-size="14" fill="#3C3489" text-anchor="middle">까닭을 직접 적음</text>
+<rect x="350" y="58" width="138" height="66" rx="5" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="419.0" y="86.0" font-size="16" font-weight="600" fill="#26215C" text-anchor="middle">프리셋</text>
+<text x="419.0" y="109.0" font-size="14" fill="#3C3489" text-anchor="middle">보낼 것을 묶음</text>
+<rect x="508" y="58" width="138" height="66" rx="5" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="577.0" y="86.0" font-size="16" font-weight="600" fill="#26215C" text-anchor="middle">발행본</text>
+<text x="577.0" y="109.0" font-size="14" fill="#3C3489" text-anchor="middle">그때 내용으로 고정</text>
+<path d="M174 91L189 91" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M332 91L347 91" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M490 91L505 91" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M577 146L577 190" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="590" y="173" font-size="14" font-weight="600" fill="#24292F" text-anchor="start">링크</text>
+<rect x="18" y="194" width="644" height="128" rx="8" fill="none" stroke="#A8A59C" stroke-dasharray="5 4"/>
+<text x="34" y="220" font-size="16" font-weight="600" fill="#24292F" text-anchor="start">면접관</text>
+<rect x="34" y="236" width="138" height="66" rx="5" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="103.0" y="264.0" font-size="16" font-weight="600" fill="#04342C" text-anchor="middle">읽기</text>
+<text x="103.0" y="287.0" font-size="14" fill="#085041" text-anchor="middle">로그인 없이</text>
+<rect x="192" y="236" width="138" height="66" rx="5" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="261.0" y="264.0" font-size="16" font-weight="600" fill="#04342C" text-anchor="middle">근거 열기</text>
+<text x="261.0" y="287.0" font-size="14" fill="#085041" text-anchor="middle">GitHub 원본으로</text>
+<rect x="350" y="236" width="138" height="66" rx="5" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="419.0" y="264.0" font-size="16" font-weight="600" fill="#04342C" text-anchor="middle">질문하기</text>
+<text x="419.0" y="287.0" font-size="14" fill="#085041" text-anchor="middle">발행본에서만 답함</text>
+<rect x="508" y="236" width="138" height="66" rx="5" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="577.0" y="264.0" font-size="16" font-weight="600" fill="#04342C" text-anchor="middle">채용 공고 넣기</text>
+<text x="577.0" y="287.0" font-size="14" fill="#085041" text-anchor="middle">로그인이 필요함</text>
+</svg>
