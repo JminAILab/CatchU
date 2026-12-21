@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="742" viewBox="0 0 680 742" role="img" font-family="Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif">
+<title>CatchU의 시스템 구성도</title>
+<desc>브라우저는 화면(web, Next.js)을 받고 서버(api, NestJS)에 요청한다. 자기 Claude는 Claude 연결(MCP)로 서버에서 읽기만 한다. AWS 안의 쿠버네티스(EKS)에 화면, 서버, 분석기(worker, Python, 3개)가 있다. 분석 요청은 네 걸음으로 간다. 서버가 대기열(Valkey, BullMQ)에 요청을 넣고, 분석기가 꺼내고, 분석기가 결과를 넣고, 서버가 결과를 받는다. 분석기는 동의 범위와 GitHub 토큰을 서버에 요청해 받는다. DB(PostgreSQL, pgvector)에는 서버만 붙는다. 파일 저장소(S3)에는 서버가 PDF를 두고 분석기는 읽기만 한다. 바깥 서비스로 GitHub, Claude API, OpenAI, Voyage AI를 부른다.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#B4441F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#24292F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0.5" y="0.5" width="679" height="741" rx="10" fill="#FFFFFF" stroke="#D0D7DE"/>
+<rect x="34" y="16" width="220" height="62" rx="5" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text x="144.0" y="42.0" font-size="16" font-weight="600" fill="#2C2C2A" text-anchor="middle">브라우저</text>
+<text x="144.0" y="65.0" font-size="14" fill="#444441" text-anchor="middle">지원자와 면접관</text>
+<rect x="286" y="16" width="200" height="62" rx="5" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text x="386.0" y="42.0" font-size="16" font-weight="600" fill="#2C2C2A" text-anchor="middle">자기 Claude</text>
+<text x="386.0" y="65.0" font-size="14" fill="#444441" text-anchor="middle">연결한 사람만</text>
+<rect x="18" y="116" width="644" height="426" rx="8" fill="none" stroke="#A8A59C" stroke-dasharray="5 4"/>
+<text x="650" y="138" font-size="16" font-weight="600" fill="#24292F" text-anchor="end">AWS</text>
+<rect x="30" y="148" width="620" height="104" rx="8" fill="none" stroke="#A8A59C" stroke-dasharray="5 4"/>
+<text x="640" y="170" font-size="14" font-weight="600" fill="#24292F" text-anchor="end">쿠버네티스 (EKS)</text>
+<rect x="42" y="178" width="112" height="62" rx="5" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text x="98.0" y="204.0" font-size="16" font-weight="600" fill="#2C2C2A" text-anchor="middle">화면 (web)</text>
+<text x="98.0" y="227.0" font-size="14" fill="#444441" text-anchor="middle">Next.js</text>
+<rect x="170" y="178" width="166" height="62" rx="5" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="253.0" y="204.0" font-size="16" font-weight="600" fill="#26215C" text-anchor="middle">서버 (api)</text>
+<text x="253.0" y="227.0" font-size="14" fill="#3C3489" text-anchor="middle">NestJS</text>
+<rect x="486" y="178" width="154" height="62" rx="5" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="563.0" y="204.0" font-size="16" font-weight="600" fill="#04342C" text-anchor="middle">분석기 (worker)</text>
+<text x="563.0" y="227.0" font-size="14" fill="#085041" text-anchor="middle">Python, 3개</text>
+<path d="M98 80L98 175" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="107" y="102" font-size="14" fill="#57534E" text-anchor="start">화면 받기</text>
+<path d="M206 80L206 175" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="215" y="102" font-size="14" fill="#57534E" text-anchor="start">요청</text>
+<path d="M316 80L316 175" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="325" y="102" font-size="14" fill="#57534E" text-anchor="start">Claude 연결(MCP), 읽기만</text>
+<path d="M484 222L339 222" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="411" y="194" font-size="14" fill="#57534E" text-anchor="middle">동의 범위와</text>
+<text x="411" y="212" font-size="14" fill="#57534E" text-anchor="middle">GitHub 토큰 요청</text>
+<rect x="42" y="338" width="112" height="80" rx="5" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text x="98.0" y="364" font-size="16" font-weight="600" fill="#2C2C2A" text-anchor="middle">DB</text>
+<text x="98.0" y="386" font-size="14" fill="#444441" text-anchor="middle">PostgreSQL</text>
+<text x="98.0" y="405" font-size="14" fill="#444441" text-anchor="middle">pgvector</text>
+<rect x="342" y="354" width="140" height="64" rx="5" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text x="412.0" y="381.0" font-size="16" font-weight="600" fill="#2C2C2A" text-anchor="middle">대기열</text>
+<text x="412.0" y="404.0" font-size="14" fill="#444441" text-anchor="middle">Valkey, BullMQ</text>
+<rect x="42" y="462" width="262" height="64" rx="5" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text x="173.0" y="489.0" font-size="16" font-weight="600" fill="#2C2C2A" text-anchor="middle">파일 저장소 (S3)</text>
+<text x="173.0" y="512.0" font-size="14" fill="#444441" text-anchor="middle">올린 PDF, 발행본의 PDF 사본</text>
+<path d="M176 242L176 378L157 378" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M190 242L190 459" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M630 242L630 494L307 494" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="468" y="484" font-size="14" fill="#57534E" text-anchor="middle">PDF 읽기만</text>
+<path d="M248 242L248 402L338 402" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#f)"/>
+<path d="M340 372L312 372L312 244" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#f)"/>
+<path d="M484 372L512 372L512 244" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#f)"/>
+<path d="M574 242L574 402L486 402" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#f)"/>
+<rect x="199.8" y="271" width="96.5" height="26" rx="13" fill="#FFFFFF" stroke="#24292F"/><circle cx="212.8" cy="284" r="9" fill="#24292F"/><text x="212.8" y="288.5" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="256.0" y="289" font-size="14" font-weight="600" fill="#24292F" text-anchor="middle">요청 넣기</text>
+<rect x="473.0" y="271" width="78.0" height="26" rx="13" fill="#FFFFFF" stroke="#24292F"/><circle cx="486.0" cy="284" r="9" fill="#24292F"/><text x="486.0" y="288.5" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="520.0" y="289" font-size="14" font-weight="600" fill="#24292F" text-anchor="middle">꺼내기</text>
+<rect x="525.8" y="313" width="96.5" height="26" rx="13" fill="#FFFFFF" stroke="#24292F"/><circle cx="538.8" cy="326" r="9" fill="#24292F"/><text x="538.8" y="330.5" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="582.0" y="331" font-size="14" font-weight="600" fill="#24292F" text-anchor="middle">결과 넣기</text>
+<rect x="263.8" y="313" width="96.5" height="26" rx="13" fill="#FFFFFF" stroke="#24292F"/><circle cx="276.8" cy="326" r="9" fill="#24292F"/><text x="276.8" y="330.5" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="320.0" y="331" font-size="14" font-weight="600" fill="#24292F" text-anchor="middle">결과 받기</text>
+<text x="412" y="442" font-size="14" fill="#57534E" text-anchor="middle">분석 요청이 가는 차례: 1 → 4</text>
+<path d="M340 544L340 571" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="352" y="563" font-size="14" fill="#57534E" text-anchor="start">서버와 분석기가 부른다</text>
+<rect x="18" y="576" width="644" height="152" rx="8" fill="none" stroke="#A8A59C" stroke-dasharray="5 4"/>
+<rect x="34" y="590" width="262" height="60" rx="5" fill="#FFFFFF" stroke="#8C8A83"/>
+<text x="48" y="626" font-size="16" font-weight="600" fill="#24292F" text-anchor="start">GitHub</text>
+<text x="118" y="615" font-size="14" fill="#57534E"><tspan fill="#0F6E56" font-weight="600">분석기</tspan> 공개 저장소 읽기</text>
+<text x="118" y="637" font-size="14" fill="#57534E"><tspan fill="#534AB7" font-weight="600">서버</tspan> 계정 연결</text>
+<rect x="308" y="590" width="338" height="60" rx="5" fill="#FFFFFF" stroke="#8C8A83"/>
+<text x="322" y="626" font-size="16" font-weight="600" fill="#24292F" text-anchor="start">Claude API</text>
+<text x="424" y="615" font-size="14" fill="#57534E"><tspan fill="#0F6E56" font-weight="600">분석기</tspan> 캐치카드의 글 쓰기</text>
+<text x="424" y="637" font-size="14" fill="#57534E"><tspan fill="#534AB7" font-weight="600">서버</tspan> 요약, 답, 채용 공고의 근거</text>
+<rect x="34" y="656" width="262" height="60" rx="5" fill="#FFFFFF" stroke="#8C8A83"/>
+<text x="48" y="692" font-size="16" font-weight="600" fill="#24292F" text-anchor="start">OpenAI</text>
+<text x="118" y="692" font-size="14" fill="#57534E"><tspan fill="#0F6E56" font-weight="600">분석기</tspan> 쓴 글 거르기</text>
+<rect x="308" y="656" width="338" height="60" rx="5" fill="#FFFFFF" stroke="#8C8A83"/>
+<text x="322" y="692" font-size="16" font-weight="600" fill="#24292F" text-anchor="start">Voyage AI</text>
+<text x="424" y="692" font-size="14" fill="#57534E"><tspan fill="#534AB7" font-weight="600">서버</tspan> 검색용 임베딩</text>
+</svg>
